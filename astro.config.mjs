@@ -17,6 +17,7 @@ export default defineConfig({
     '/categories/best-pactice': '/categories/best-practices',
     '/games/wildborn': '/lumiquest/',
     '/games/lumiquest': '/lumiquest/',
+    '/games/north-bengal-drive': '/north-bengal-drive/',
   },
   vite: {
     plugins: [tailwindcss()],

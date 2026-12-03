@@ -1,5 +1,7 @@
 // Registry for the /games section. Add an entry here (plus its page) to list a new game.
 
+export type GameCategory = '3d' | 'strategy' | 'puzzle';
+
 export interface GameEntry {
   slug: string;
   title: string;
@@ -7,16 +9,48 @@ export interface GameEntry {
   description: string;
   href: string;
   status: 'playable' | 'in progress';
+  featured?: boolean;
+  genreLabel: string;
+  categories: GameCategory[];
   tags: string[];
   /** Accent color used on the card. */
   accent: string;
-  /** Which generated banner the card shows. */
-  banner: 'hexmap' | 'skyline' | 'glyphs' | 'sea' | 'orbits' | 'lumi' | 'cosmos';
+  /** Which generated banner or image the card shows. */
+  banner: 'hexmap' | 'skyline' | 'glyphs' | 'sea' | 'orbits' | 'lumi' | 'cosmos' | 'image';
+  image?: string;
+  imageAlt?: string;
+  highlights?: { label: string; value: string }[];
   /** Third-party art credits shown on the card. */
   credits?: { label: string; href: string; license: string }[];
 }
 
 export const games: GameEntry[] = [
+  {
+    slug: 'north-bengal-drive',
+    title: 'North Bengal Drive',
+    tagline: "From Siliguri's plains to Mirik's misty tea hills.",
+    description:
+      'Explore a 3D open world built from real OpenStreetMap roads and Himalayan foothill elevation across Bagdogra, Siliguri, Sukna, Tindharia and Mirik. Drive cars, ride a motorbike, fly a helicopter, take a boat, or walk through monsoon rain with umbrellas and living traffic.',
+    href: '/north-bengal-drive/',
+    status: 'playable',
+    featured: true,
+    genreLabel: '3D Open World',
+    categories: ['3d'],
+    tags: ['3D', 'Open world', 'Driving', 'Real OSM map', 'Single player'],
+    accent: '#34d399',
+    banner: 'image',
+    image: '/games/north-bengal-drive.jpg',
+    imageAlt: 'Driving along a sunlit hillside road surrounded by tea hills and trees in North Bengal Drive',
+    highlights: [
+      { label: 'Modes', value: 'Drive · Bike · Walk · Fly' },
+      { label: 'World', value: 'Real OSM roads & DEM terrain' },
+      { label: 'Atmosphere', value: 'Monsoon rain · Traffic · Day/Night' },
+    ],
+    credits: [
+      { label: 'OpenStreetMap', href: 'https://www.openstreetmap.org/copyright', license: 'ODbL' },
+      { label: 'MPFB2 / MakeHuman', href: 'https://static.makehumancommunity.org/', license: 'CC0' },
+    ],
+  },
   {
     slug: 'year-zero',
     title: 'Year Zero',
@@ -25,6 +59,8 @@ export const games: GameEntry[] = [
       'Found a people in Year Zero and guide them toward the stars across a storybook 3D world of hexes: towns that grow from huts to glass towers, chibi armies whose battles play out as little films, and rival rulers who receive you in their halls. Every world comes from a shareable seed, and the game writes a history from what you actually do: wars and betrayals, famines and plagues, rulers who earn their names, and the ruins of peoples who came before.',
     href: '/games/year-zero',
     status: 'playable',
+    genreLabel: '4X Strategy',
+    categories: ['3d', 'strategy'],
     tags: ['Strategy', '4X', '3D', 'Procedural', 'Single player'],
     accent: '#d9a441',
     banner: 'hexmap',
@@ -41,6 +77,8 @@ export const games: GameEntry[] = [
       'Lay roads, zone land and watch a city grow from a settlement into a megacity. Commuters jam the one road everyone shares, monsoon floods find the homes you built on the floodplain, and a city health report explains what your citizens want. Play a sandbox or take on challenges like Floodplain, No Cars and Island.',
     href: '/games/micro-city',
     status: 'playable',
+    genreLabel: 'City Builder',
+    categories: ['strategy'],
     tags: ['City builder', 'Simulation', 'Procedural', 'Single player'],
     accent: '#2f7de1',
     banner: 'skyline',
@@ -54,6 +92,8 @@ export const games: GameEntry[] = [
       'Three alien ships arrive and nobody understands a word they say. Decode a generated alien language from context, build a dictionary of hypotheses that might be wrong, talk back with glyph tiles, and find out why they came. Every seed brings a different species, script and secret.',
     href: '/games/first-contact',
     status: 'playable',
+    genreLabel: 'Language Puzzle',
+    categories: ['puzzle'],
     tags: ['Puzzle', 'Language', 'Mystery', 'Single player'],
     accent: '#6fd3ff',
     banner: 'glyphs',
@@ -67,6 +107,8 @@ export const games: GameEntry[] = [
       'Creatures with real genomes graze, hunt, flock and breed, and natural selection takes it from there: species split and die out, scavengers become hunters, giants appear. Play god with meteors, ice ages and mutation storms, follow a single creature, read the tree of life, or let the director run it.',
     href: '/games/primordial',
     status: 'playable',
+    genreLabel: 'Evolution Sim',
+    categories: ['strategy'],
     tags: ['Simulation', 'Evolution', 'Sandbox', 'Watchable'],
     accent: '#5fe0c8',
     banner: 'sea',
@@ -80,6 +122,8 @@ export const games: GameEntry[] = [
       'Fling probes through living star systems with twin suns, moons, asteroid belts and black holes. Pull back, watch the predicted path, let go, and use gravity assists to reach the target. Every level is generated, and solved by the autopilot before you see it.',
     href: '/games/slingshot',
     status: 'playable',
+    genreLabel: 'Physics Puzzle',
+    categories: ['puzzle'],
     tags: ['Puzzle', 'Physics', 'Space', 'Procedural'],
     accent: '#ffc46b',
     banner: 'orbits',
@@ -93,6 +137,8 @@ export const games: GameEntry[] = [
       'A cute 3D creature adventure. Create your ranger, choose a first companion and explore Brightwater Vale in first or third person. Bond with six original creatures through patience and Resonance, use their abilities to open new paths, and restore the Lost Beacon.',
     href: '/lumiquest/',
     status: 'playable',
+    genreLabel: '3D Adventure',
+    categories: ['3d'],
     tags: ['3D', 'Adventure', 'Creatures', 'Open world'],
     accent: '#ffd75a',
     banner: 'lumi',
@@ -105,6 +151,8 @@ export const games: GameEntry[] = [
       'Start with nothing and watch a galaxy form. Massive stars explode and seed the gas with the elements rocky worlds are made of; life begins, climbs toward minds, and civilizations rise, meet and fall. Seed life, strike worlds, protect a people, or just watch, and find out why the sky is so quiet.',
     href: '/games/tiny-universe',
     status: 'playable',
+    genreLabel: 'Galaxy Sandbox',
+    categories: ['strategy', 'puzzle'],
     tags: ['Sandbox', 'Simulation', 'Space', 'Procedural'],
     accent: '#a9b8ff',
     banner: 'cosmos',
