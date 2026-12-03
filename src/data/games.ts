@@ -52,6 +52,22 @@ export const games: GameEntry[] = [
     ],
   },
   {
+    slug: 'paper-glider-post',
+    title: 'Paper Glider Post',
+    tagline: 'Deliver the mail before the sun sets.',
+    description:
+      'Fly a folded paper airplane across a golden-hour sky archipelago of mossy windmill spires. Deliver letters to 12 floating postboxes in the 90-second Sunset Run, thread golden wind-rings for a speed surge and ride warm updrafts out of the cloud sea, or switch to Free Flight and just drift.',
+    href: '/play/paper-glider-post/',
+    status: 'playable',
+    genreLabel: '3D Flight',
+    categories: ['3d'],
+    tags: ['3D', 'Flight', 'Arcade', 'Cozy', 'Single player'],
+    accent: '#f3b63e',
+    banner: 'image',
+    image: '/games/paper-glider-post.jpg',
+    imageAlt: 'A paper airplane gliding over a sea of low-poly clouds toward mossy windmill spires at golden hour',
+  },
+  {
     slug: 'year-zero',
     title: 'Year Zero',
     tagline: 'A civilization that remembers.',

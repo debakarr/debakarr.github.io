@@ -398,6 +398,15 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
             class="game-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised"
           >
             <div class="relative h-52 overflow-hidden bg-[#0c1016] sm:h-56">
+              {game.banner === 'image' && game.image && (
+                <img
+                  src={game.image}
+                  alt={game.imageAlt ?? game.title}
+                  loading="lazy"
+                  decoding="async"
+                  class="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              )}
               {game.banner === 'hexmap' && (
                 <svg
                   viewBox={`0 0 ${art.width.toFixed(0)} ${art.height.toFixed(0)}`}

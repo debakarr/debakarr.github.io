@@ -22,6 +22,7 @@ export default defineConfig({
     '/games/slingshot': '/play/slingshot/',
     '/games/tiny-universe': '/play/tiny-universe/',
     '/games/character-lab': '/play/character-lab/',
+    '/games/paper-glider-post': '/play/paper-glider-post/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
     '/lumiquest': '/play/lumiquest/',
