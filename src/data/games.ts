@@ -84,6 +84,22 @@ export const games: GameEntry[] = [
     imageAlt: 'A red tugboat towing glowing sea-lanterns past a lighthouse bursting into light in a misty teal harbor at twilight',
   },
   {
+    slug: 'dune-skimmer',
+    title: 'Dune Skimmer',
+    tagline: 'Carve sunlit dunes and soar through ancient arches before dusk.',
+    description:
+      'Pilot a cream-and-terracotta hover sand-skiff across rolling sunset dunes. Carve downslope to build speed with golden sand plumes, launch off crests through colossal half-buried sandstone arches and 12 glowing Wind-Gates in the 90-second Solar Run, or drift endlessly across the desert.',
+    href: '/play/dune-skimmer/',
+    status: 'playable',
+    genreLabel: '3D Desert Surf',
+    categories: ['3d'],
+    tags: ['3D', 'Arcade', 'Flow', 'Desert', 'Single player'],
+    accent: '#f08a4b',
+    banner: 'image',
+    image: '/games/dune-skimmer.jpg',
+    imageAlt: 'A cream-and-terracotta sand-skiff carving down sunlit dunes with turquoise trails toward a sandstone arch and golden Wind-Gate',
+  },
+  {
     slug: 'year-zero',
     title: 'Year Zero',
     tagline: 'A civilization that remembers.',

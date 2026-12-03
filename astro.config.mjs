@@ -24,6 +24,7 @@ export default defineConfig({
     '/games/character-lab': '/play/character-lab/',
     '/games/paper-glider-post': '/play/paper-glider-post/',
     '/games/tideglass-harbor': '/play/tideglass-harbor/',
+    '/games/dune-skimmer': '/play/dune-skimmer/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
     '/lumiquest': '/play/lumiquest/',
