@@ -57,7 +57,7 @@ export const games: GameEntry[] = [
     tagline: 'A civilization that remembers.',
     description:
       'Found a people in Year Zero and guide them toward the stars across a storybook 3D world of hexes: towns that grow from huts to glass towers, chibi armies whose battles play out as little films, and rival rulers who receive you in their halls. Every world comes from a shareable seed, and the game writes a history from what you actually do: wars and betrayals, famines and plagues, rulers who earn their names, and the ruins of peoples who came before.',
-    href: '/games/year-zero',
+    href: '/play/year-zero/',
     status: 'playable',
     genreLabel: '4X Strategy',
     categories: ['3d', 'strategy'],
@@ -75,7 +75,7 @@ export const games: GameEntry[] = [
     tagline: 'Every city tells you why it is unhappy.',
     description:
       'Lay roads, zone land and watch a city grow from a settlement into a megacity. Commuters jam the one road everyone shares, monsoon floods find the homes you built on the floodplain, and a city health report explains what your citizens want. Play a sandbox or take on challenges like Floodplain, No Cars and Island.',
-    href: '/games/micro-city',
+    href: '/play/micro-city/',
     status: 'playable',
     genreLabel: 'City Builder',
     categories: ['strategy'],
@@ -90,7 +90,7 @@ export const games: GameEntry[] = [
     tagline: 'You are not trying to defeat them. You are trying to understand them.',
     description:
       'Three alien ships arrive and nobody understands a word they say. Decode a generated alien language from context, build a dictionary of hypotheses that might be wrong, talk back with glyph tiles, and find out why they came. Every seed brings a different species, script and secret.',
-    href: '/games/first-contact',
+    href: '/play/first-contact/',
     status: 'playable',
     genreLabel: 'Language Puzzle',
     categories: ['puzzle'],
@@ -105,7 +105,7 @@ export const games: GameEntry[] = [
     tagline: 'Seed a sea. Evolution does the rest.',
     description:
       'Creatures with real genomes graze, hunt, flock and breed, and natural selection takes it from there: species split and die out, scavengers become hunters, giants appear. Play god with meteors, ice ages and mutation storms, follow a single creature, read the tree of life, or let the director run it.',
-    href: '/games/primordial',
+    href: '/play/primordial/',
     status: 'playable',
     genreLabel: 'Evolution Sim',
     categories: ['strategy'],
@@ -120,7 +120,7 @@ export const games: GameEntry[] = [
     tagline: 'Bend your path around the planets.',
     description:
       'Fling probes through living star systems with twin suns, moons, asteroid belts and black holes. Pull back, watch the predicted path, let go, and use gravity assists to reach the target. Every level is generated, and solved by the autopilot before you see it.',
-    href: '/games/slingshot',
+    href: '/play/slingshot/',
     status: 'playable',
     genreLabel: 'Physics Puzzle',
     categories: ['puzzle'],
@@ -135,7 +135,7 @@ export const games: GameEntry[] = [
     tagline: 'Explore, befriend, discover.',
     description:
       'A cute 3D creature adventure. Create your ranger, choose a first companion and explore Brightwater Vale in first or third person. Bond with six original creatures through patience and Resonance, use their abilities to open new paths, and restore the Lost Beacon.',
-    href: '/lumiquest/',
+    href: '/play/lumiquest/',
     status: 'playable',
     genreLabel: '3D Adventure',
     categories: ['3d'],
@@ -149,7 +149,7 @@ export const games: GameEntry[] = [
     tagline: 'A universe you can play with.',
     description:
       'Start with nothing and watch a galaxy form. Massive stars explode and seed the gas with the elements rocky worlds are made of; life begins, climbs toward minds, and civilizations rise, meet and fall. Seed life, strike worlds, protect a people, or just watch, and find out why the sky is so quiet.',
-    href: '/games/tiny-universe',
+    href: '/play/tiny-universe/',
     status: 'playable',
     genreLabel: 'Galaxy Sandbox',
     categories: ['strategy', 'puzzle'],
