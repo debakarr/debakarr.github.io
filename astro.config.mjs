@@ -23,6 +23,7 @@ export default defineConfig({
     '/games/tiny-universe': '/play/tiny-universe/',
     '/games/character-lab': '/play/character-lab/',
     '/games/paper-glider-post': '/play/paper-glider-post/',
+    '/games/tideglass-harbor': '/play/tideglass-harbor/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
     '/lumiquest': '/play/lumiquest/',

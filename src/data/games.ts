@@ -68,6 +68,22 @@ export const games: GameEntry[] = [
     imageAlt: 'A paper airplane gliding over a sea of low-poly clouds toward mossy windmill spires at golden hour',
   },
   {
+    slug: 'tideglass-harbor',
+    title: 'Tideglass Harbor',
+    tagline: 'Tow the lanterns home and wake the lighthouses.',
+    description:
+      'Pilot a little red tugboat through a misty twilight harbor. Hook drifting sea-lanterns onto a golden tow-rope, chain up to four behind you, and reel them into four dark lighthouses to light their beams and push back the mist. Race the two-minute Harbor Shift or take your time in Cozy Drift.',
+    href: '/play/tideglass-harbor/',
+    status: 'playable',
+    genreLabel: '3D Cozy Arcade',
+    categories: ['3d'],
+    tags: ['3D', 'Boat', 'Arcade', 'Cozy', 'Single player'],
+    accent: '#ffb54d',
+    banner: 'image',
+    image: '/games/tideglass-harbor.jpg',
+    imageAlt: 'A red tugboat towing glowing sea-lanterns past a lighthouse bursting into light in a misty teal harbor at twilight',
+  },
+  {
     slug: 'year-zero',
     title: 'Year Zero',
     tagline: 'A civilization that remembers.',
