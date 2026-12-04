@@ -100,6 +100,22 @@ export const games: GameEntry[] = [
     imageAlt: 'A cream-and-terracotta sand-skiff carving down sunlit dunes with turquoise trails toward a sandstone arch and golden Wind-Gate',
   },
   {
+    slug: 'lunar-alibi',
+    title: 'Lunar Alibi',
+    tagline: 'Finish your tasks. Find the saboteur before the base goes dark.',
+    description:
+      'A top-down social-deduction game on a cel-shaded moon base. Crew race through mini-tasks across ten rooms while one or two saboteurs vent between rooms, kill the lights and trigger reactor meltdowns. Report bodies, check the security cameras and admin map, then argue it out in a 50-second meeting and vote. Play solo against smart bots, or share a five-letter room code and play online with friends, peer to peer.',
+    href: '/play/lunar-alibi/',
+    status: 'playable',
+    genreLabel: 'Social Deduction',
+    categories: ['strategy'],
+    tags: ['2D', 'Social deduction', 'Online multiplayer', 'Bots', 'Party'],
+    accent: '#4fd6e8',
+    banner: 'image',
+    image: '/games/lunar-alibi.jpg',
+    imageAlt: 'Cel-shaded astronauts around a holo-table and emergency button in a moon-base cafeteria, one crewmate lying on the floor with a blinking red beacon',
+  },
+  {
     slug: 'year-zero',
     title: 'Year Zero',
     tagline: 'A civilization that remembers.',

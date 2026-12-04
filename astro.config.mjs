@@ -25,6 +25,7 @@ export default defineConfig({
     '/games/paper-glider-post': '/play/paper-glider-post/',
     '/games/tideglass-harbor': '/play/tideglass-harbor/',
     '/games/dune-skimmer': '/play/dune-skimmer/',
+    '/games/lunar-alibi': '/play/lunar-alibi/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
     '/lumiquest': '/play/lumiquest/',
