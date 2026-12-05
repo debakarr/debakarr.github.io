@@ -1,36 +1,116 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const routes = [
+  { index: '01', label: 'Home', description: 'Masthead, flagship games, and selected notes', href: '/' },
+  { index: '02', label: 'Games', description: 'Browser-native worlds, simulations, and puzzles', href: '/games/' },
+  { index: '03', label: 'Writing', description: 'Full archive of DevOps, AWS, and algorithm articles', href: '/posts/' },
+];
 ---
 
-<BaseLayout title="404 — Debakar Roy">
-  <div class="error-wrap flex flex-col items-center gap-4 py-16 text-center sm:py-28">
-    <p class="font-mono text-[clamp(3.75rem,18vw,4.5rem)] font-bold leading-none text-accent">404</p>
-    <h1 class="text-[clamp(1.25rem,5vw,1.5rem)] font-semibold tracking-tight">This page went up in the cloud.</h1>
-    <p class="max-w-sm text-sm text-muted">
-      The page you're looking for doesn't exist or has been moved.
+<BaseLayout title="404 — Debakar Roy" description="The requested page could not be found.">
+  <section class="error-wrap max-w-xl pt-16 pb-24 sm:pt-28 sm:pb-32">
+    <p class="font-mono text-xs text-accent tabular-nums">Error 404</p>
+    <h1 class="error-title mt-4">Page not found</h1>
+    <p class="error-copy mt-4 text-base leading-7">
+      The requested route does not exist or has moved. Choose a section below to continue.
     </p>
-    <div class="mt-2 flex flex-wrap justify-center gap-3">
-      <a
-        href="/"
-        class="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:brightness-110 dark:text-zinc-950"
-      >
-        Back home
-      </a>
-      <a
-        href="/posts"
-        class="inline-flex min-h-11 items-center rounded-lg border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
-      >
-        Browse posts
-      </a>
-    </div>
-  </div>
+
+    <nav class="mt-10 border-t border-line" aria-label="Quick routes">
+      <ul class="m-0 list-none p-0">
+        {
+          routes.map((route) => (
+            <li class="border-b border-line">
+              <a
+                href={route.href}
+                class="error-row group flex min-h-12 items-baseline justify-between gap-4 py-4"
+              >
+                <span class="flex min-w-0 items-baseline gap-4">
+                  <span class="shrink-0 font-mono text-xs text-muted tabular-nums">{route.index}</span>
+                  <span class="min-w-0">
+                    <span class="error-label block text-[0.9375rem] font-medium text-ink">
+                      {route.label}
+                    </span>
+                    <span class="mt-0.5 block text-sm text-muted">{route.description}</span>
+                  </span>
+                </span>
+                <span aria-hidden="true" class="error-arrow shrink-0 font-mono text-sm text-muted">
+                  →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
 </BaseLayout>
 
 <style>
+  .error-title {
+    font-family: var(--font-display, 'Newsreader Variable', 'Newsreader', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2.375rem, 8vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .error-copy {
+    color: var(--ink-secondary, var(--muted));
+  }
+  .error-row {
+    transition-property: transform;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .error-label,
+  .error-arrow {
+    transition-property: color, transform;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .error-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+  @media (hover: hover) {
+    .error-row:hover {
+      transform: translateX(4px);
+    }
+    .error-row:hover .error-label,
+    .error-row:hover .error-arrow {
+      color: var(--accent);
+    }
+    .error-row:hover .error-arrow {
+      transform: translateX(2px);
+    }
+  }
   @media (max-height: 500px) {
     .error-wrap {
-      padding-top: 2rem;
+      padding-top: 1.75rem;
       padding-bottom: 2rem;
+    }
+    .error-title {
+      font-size: clamp(1.875rem, 5vw, 2.5rem);
+    }
+    .error-wrap nav {
+      margin-top: 1.25rem;
+    }
+    .error-row {
+      padding-top: 0.625rem;
+      padding-bottom: 0.625rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .error-row,
+    .error-label,
+    .error-arrow {
+      transition: none;
+    }
+    .error-row:hover,
+    .error-row:hover .error-arrow {
+      transform: none;
     }
   }
 </style>

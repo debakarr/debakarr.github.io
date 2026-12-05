@@ -3,6 +3,7 @@
 export type GameCategory = '3d' | 'strategy' | 'puzzle';
 
 export interface GameEntry {
+  index?: string;
   slug: string;
   title: string;
   tagline: string;
@@ -13,30 +14,31 @@ export interface GameEntry {
   genreLabel: string;
   categories: GameCategory[];
   tags: string[];
-  /** Accent color used on the card. */
+  /** Quiet catalog accent metadata (reserved for data consumers). */
   accent: string;
-  /** Which generated banner or image the card shows. */
-  banner:
-    | 'hexmap'
-    | 'skyline'
-    | 'glyphs'
-    | 'sea'
-    | 'orbits'
-    | 'lumi'
-    | 'cosmos'
-    | 'nichirin'
-    | 'redline'
-    | 'coastal'
-    | 'image';
-  image?: string;
-  imageAlt?: string;
+  /** Banner media kind — all shipped entries use real 16:9 WebP gameplay frames. */
+  banner: 'image';
+  image: string;
+  imageAlt: string;
+  engine?: string;
   highlights?: { label: string; value: string }[];
-  /** Third-party art credits shown on the card. */
+  /** Third-party art credits attributed on /games/. */
   credits?: { label: string; href: string; license: string }[];
+}
+
+export interface ReelChapter {
+  index: string;
+  slug: string;
+  title: string;
+  genreLabel: string;
+  summary: string;
+  href: string;
+  startSec: number;
 }
 
 export const games: GameEntry[] = [
   {
+    index: '01',
     slug: 'north-bengal-drive',
     title: 'North Bengal Drive',
     tagline: "From Siliguri's plains to Mirik's misty tea hills.",
@@ -50,12 +52,14 @@ export const games: GameEntry[] = [
     tags: ['3D', 'Open world', 'Driving', 'Real OSM map', 'Single player'],
     accent: '#34d399',
     banner: 'image',
-    image: '/games/north-bengal-drive.jpg',
-    imageAlt: 'Driving along a sunlit hillside road surrounded by tea hills and trees in North Bengal Drive',
+    image: '/games/north-bengal-drive.webp',
+    imageAlt:
+      'Driving a silver car along a sunlit hillside road surrounded by tea hills and tall trees in North Bengal Drive',
+    engine: 'Three.js',
     highlights: [
-      { label: 'Modes', value: 'Drive · Bike · Walk · Fly' },
+      { label: 'Modes', value: 'Drive, bike, walk, boat, fly' },
       { label: 'World', value: 'Real OSM roads & DEM terrain' },
-      { label: 'Atmosphere', value: 'Monsoon rain · Traffic · Day/Night' },
+      { label: 'Atmosphere', value: 'Monsoon rain, traffic, day/night' },
     ],
     credits: [
       { label: 'OpenStreetMap', href: 'https://www.openstreetmap.org/copyright', license: 'ODbL' },
@@ -63,6 +67,7 @@ export const games: GameEntry[] = [
     ],
   },
   {
+    index: '02',
     slug: 'nichirin-dawn',
     title: 'Nichirin Dawn',
     tagline: 'Breathe steady. Cut through the Taisho night.',
@@ -74,9 +79,14 @@ export const games: GameEntry[] = [
     categories: ['3d'],
     tags: ['3D', 'Action', 'Cel-shaded', 'Combat', 'Single player'],
     accent: '#ff6b57',
-    banner: 'nichirin',
+    banner: 'image',
+    image: '/games/nichirin-dawn.webp',
+    imageAlt:
+      'Tanjiro leaping through a glowing golden striated Hinokami katana arc beside Nezuko across rain-slicked flagstones beneath purple wisteria arches and amber paper lanterns in Nichirin Dawn',
+    engine: 'Three.js',
   },
   {
+    index: '03',
     slug: 'redline-coast',
     title: 'Redline Coast',
     tagline: 'Carve sunset hairpins, duel across a storm bridge, and jump the departing ferry.',
@@ -89,11 +99,13 @@ export const games: GameEntry[] = [
     tags: ['3D', 'Racing', 'Drift', 'Chase', 'Single player'],
     accent: '#38bdf8',
     banner: 'image',
-    image: '/games/redline-coast.jpg',
+    image: '/games/redline-coast.webp',
     imageAlt:
       'Matte midnight-blue twin-turbo coupe firing blue Stage 2 nitrous flames across a rain-slicked suspension bridge behind the matte-black Apex Rival hypercar',
+    engine: 'Three.js',
   },
   {
+    index: '04',
     slug: 'coastal-drift',
     title: 'Coastal Drift',
     tagline: 'Pure Canvas 2D Mode 7 pixel-art peninsula racing.',
@@ -105,9 +117,14 @@ export const games: GameEntry[] = [
     categories: ['3d'],
     tags: ['2.5D', 'Pixel art', 'Mode 7', 'Racing', 'Single player'],
     accent: '#ff9b42',
-    banner: 'coastal',
+    banner: 'image',
+    image: '/games/coastal-drift.webp',
+    imageAlt:
+      'Red retro pixel-art wedge coupe chasing a blue rival along a sunlit Mediterranean coastal peninsula road past terracotta villas and palm trees in Coastal Drift',
+    engine: 'Canvas 2D',
   },
   {
+    index: '05',
     slug: 'paper-glider-post',
     title: 'Paper Glider Post',
     tagline: 'Deliver the mail before the sun sets.',
@@ -120,10 +137,13 @@ export const games: GameEntry[] = [
     tags: ['3D', 'Flight', 'Arcade', 'Cozy', 'Single player'],
     accent: '#f3b63e',
     banner: 'image',
-    image: '/games/paper-glider-post.jpg',
-    imageAlt: 'A paper airplane gliding over a sea of low-poly clouds toward mossy windmill spires at golden hour',
+    image: '/games/paper-glider-post.webp',
+    imageAlt:
+      'A folded paper airplane gliding over a sea of low-poly clouds toward mossy windmill spires at golden hour in Paper Glider Post',
+    engine: 'Three.js',
   },
   {
+    index: '06',
     slug: 'tideglass-harbor',
     title: 'Tideglass Harbor',
     tagline: 'Tow the lanterns home and wake the lighthouses.',
@@ -136,10 +156,13 @@ export const games: GameEntry[] = [
     tags: ['3D', 'Boat', 'Arcade', 'Cozy', 'Single player'],
     accent: '#ffb54d',
     banner: 'image',
-    image: '/games/tideglass-harbor.jpg',
-    imageAlt: 'A red tugboat towing glowing sea-lanterns past a lighthouse bursting into light in a misty teal harbor at twilight',
+    image: '/games/tideglass-harbor.webp',
+    imageAlt:
+      'A red tugboat towing glowing sea-lanterns past a lighthouse bursting into light in a misty teal harbor at twilight in Tideglass Harbor',
+    engine: 'Three.js',
   },
   {
+    index: '07',
     slug: 'dune-skimmer',
     title: 'Dune Skimmer',
     tagline: 'Carve sunlit dunes and soar through ancient arches before dusk.',
@@ -152,10 +175,13 @@ export const games: GameEntry[] = [
     tags: ['3D', 'Arcade', 'Flow', 'Desert', 'Single player'],
     accent: '#f08a4b',
     banner: 'image',
-    image: '/games/dune-skimmer.jpg',
-    imageAlt: 'A cream-and-terracotta sand-skiff carving down sunlit dunes with turquoise trails toward a sandstone arch and golden Wind-Gate',
+    image: '/games/dune-skimmer.webp',
+    imageAlt:
+      'A cream-and-terracotta hover sand-skiff carving across sunlit desert dunes leaving turquoise ribbons toward a sandstone arch and golden sunset particles in Dune Skimmer',
+    engine: 'Three.js',
   },
   {
+    index: '08',
     slug: 'lunar-alibi',
     title: 'Lunar Alibi',
     tagline: 'Finish your tasks. Find the saboteur before the base goes dark.',
@@ -168,10 +194,13 @@ export const games: GameEntry[] = [
     tags: ['2D', 'Social deduction', 'Online multiplayer', 'Bots', 'Party'],
     accent: '#4fd6e8',
     banner: 'image',
-    image: '/games/lunar-alibi.jpg',
-    imageAlt: 'Cel-shaded astronauts around a holo-table and emergency button in a moon-base cafeteria, one crewmate lying on the floor with a blinking red beacon',
+    image: '/games/lunar-alibi.webp',
+    imageAlt:
+      'Cel-shaded astronauts gathered around a holo-table and emergency button in a moon-base cafeteria with a downed green crewmate beacon in Lunar Alibi',
+    engine: 'Canvas 2D · WebRTC',
   },
   {
+    index: '09',
     slug: 'year-zero',
     title: 'Year Zero',
     tagline: 'A civilization that remembers.',
@@ -183,13 +212,18 @@ export const games: GameEntry[] = [
     categories: ['3d', 'strategy'],
     tags: ['Strategy', '4X', '3D', 'Procedural', 'Single player'],
     accent: '#d9a441',
-    banner: 'hexmap',
+    banner: 'image',
+    image: '/games/year-zero.webp',
+    imageAlt:
+      'Hand-painted storybook 3D hex map with lush forests, winding blue river, mountains, and scout units surrounded by parchment fog of war in Year Zero',
+    engine: 'Three.js',
     credits: [
       { label: 'Kenney', href: 'https://kenney.nl/assets/hexagon-pack', license: 'CC0' },
       { label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' },
     ],
   },
   {
+    index: '10',
     slug: 'micro-city',
     title: 'Micro City',
     tagline: 'Every city tells you why it is unhappy.',
@@ -201,10 +235,15 @@ export const games: GameEntry[] = [
     categories: ['strategy'],
     tags: ['City builder', 'Simulation', 'Procedural', 'Single player'],
     accent: '#2f7de1',
-    banner: 'skyline',
+    banner: 'image',
+    image: '/games/micro-city.webp',
+    imageAlt:
+      'Isometric sunlit green river valley map with a starter road, building, toolbars, and minimap in Micro City',
+    engine: 'Canvas 2D',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
   },
   {
+    index: '11',
     slug: 'first-contact',
     title: 'First Contact',
     tagline: 'You are not trying to defeat them. You are trying to understand them.',
@@ -216,10 +255,15 @@ export const games: GameEntry[] = [
     categories: ['puzzle'],
     tags: ['Puzzle', 'Language', 'Mystery', 'Single player'],
     accent: '#6fd3ff',
-    banner: 'glyphs',
+    banner: 'image',
+    image: '/games/first-contact.webp',
+    imageAlt:
+      'Dark orbital observatory screen showing Earth, three approaching alien vessels, and a decoded transmission of glowing cyan glyphs in First Contact',
+    engine: 'TypeScript · SVG',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
   },
   {
+    index: '12',
     slug: 'primordial',
     title: 'Primordial',
     tagline: 'Seed a sea. Evolution does the rest.',
@@ -231,10 +275,15 @@ export const games: GameEntry[] = [
     categories: ['strategy'],
     tags: ['Simulation', 'Evolution', 'Sandbox', 'Watchable'],
     accent: '#5fe0c8',
-    banner: 'sea',
+    banner: 'image',
+    image: '/games/primordial.webp',
+    imageAlt:
+      'Deep teal primordial sea teeming with hundreds of glowing evolving organisms, algae blooms, and live speciation logs in Primordial',
+    engine: 'Canvas 2D',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
   },
   {
+    index: '13',
     slug: 'slingshot',
     title: 'Slingshot',
     tagline: 'Bend your path around the planets.',
@@ -246,10 +295,15 @@ export const games: GameEntry[] = [
     categories: ['puzzle'],
     tags: ['Puzzle', 'Physics', 'Space', 'Procedural'],
     accent: '#ffc46b',
-    banner: 'orbits',
+    banner: 'image',
+    image: '/games/slingshot.webp',
+    imageAlt:
+      'A glowing yellow star and orbiting planets inside a subtle violet nebula with a golden curved gravity-assist probe trajectory in Slingshot',
+    engine: 'Canvas 2D',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
   },
   {
+    index: '14',
     slug: 'lumiquest',
     title: 'LumiQuest',
     tagline: 'Explore, befriend, discover.',
@@ -261,9 +315,14 @@ export const games: GameEntry[] = [
     categories: ['3d'],
     tags: ['3D', 'Adventure', 'Creatures', 'Open world'],
     accent: '#ffd75a',
-    banner: 'lumi',
+    banner: 'image',
+    image: '/games/lumiquest.webp',
+    imageAlt:
+      'Sunlit cel-shaded village plaza in Brightwater Vale with the player ranger and orange fox companion Flamkit walking toward the outpost lodge in LumiQuest',
+    engine: 'Three.js',
   },
   {
+    index: '15',
     slug: 'tiny-universe',
     title: 'Tiny Universe',
     tagline: 'A universe you can play with.',
@@ -275,7 +334,68 @@ export const games: GameEntry[] = [
     categories: ['strategy', 'puzzle'],
     tags: ['Sandbox', 'Simulation', 'Space', 'Procedural'],
     accent: '#a9b8ff',
-    banner: 'cosmos',
+    banner: 'image',
+    image: '/games/tiny-universe.webp',
+    imageAlt:
+      'Observatory star-system inspector displaying orbiting planets around a warm star alongside atmospheric and biosphere readings in Tiny Universe',
+    engine: 'Canvas 2D',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
+  },
+];
+
+export const reelChapters: ReelChapter[] = [
+  {
+    index: '01',
+    slug: 'north-bengal-drive',
+    title: 'North Bengal Drive',
+    genreLabel: '3D Open World',
+    summary: 'Open-world driving',
+    href: '/north-bengal-drive/',
+    startSec: 0,
+  },
+  {
+    index: '02',
+    slug: 'redline-coast',
+    title: 'Redline Coast',
+    genreLabel: '3D Street Racing',
+    summary: 'Storm bridge duel',
+    href: '/play/redline-coast/',
+    startSec: 2,
+  },
+  {
+    index: '03',
+    slug: 'nichirin-dawn',
+    title: 'Nichirin Dawn',
+    genreLabel: '3D Sword Action',
+    summary: 'Taisho sword action',
+    href: '/play/nichirin-dawn/',
+    startSec: 4,
+  },
+  {
+    index: '04',
+    slug: 'coastal-drift',
+    title: 'Coastal Drift',
+    genreLabel: '2.5D Mode 7 Racer',
+    summary: 'Mode 7 pixel racer',
+    href: '/play/coastal-drift/',
+    startSec: 6,
+  },
+  {
+    index: '05',
+    slug: 'lumiquest',
+    title: 'LumiQuest',
+    genreLabel: '3D Adventure',
+    summary: 'Creature adventure',
+    href: '/play/lumiquest/',
+    startSec: 8,
+  },
+  {
+    index: '06',
+    slug: 'year-zero',
+    title: 'Year Zero',
+    genreLabel: '4X Strategy',
+    summary: 'Procedural 4X world',
+    href: '/play/year-zero/',
+    startSec: 10,
   },
 ];

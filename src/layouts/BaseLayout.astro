@@ -1,6 +1,9 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/instrument-sans/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
@@ -15,7 +18,7 @@ interface Props {
 
 const {
   title = 'Debakar Roy',
-  description = 'DevOps engineer blogging about AWS, automation, Python and everything in between.',
+  description = 'Engineering notebook on infrastructure and automation, plus browser-native indie games.',
   wide = false,
 } = Astro.props;
 
@@ -30,6 +33,8 @@ const isPost = /^\/posts\/.+/.test(Astro.url.pathname);
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f3ed" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -60,14 +65,14 @@ const isPost = /^\/posts\/.+/.test(Astro.url.pathname);
   <body class="flex min-h-dvh flex-col font-sans antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-[max(1rem,env(safe-area-inset-left))] focus:top-[max(0.75rem,env(safe-area-inset-top))] focus:z-50 focus:rounded-lg focus:bg-surface-raised focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-accent"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-[max(1rem,env(safe-area-inset-left))] focus:top-[max(0.75rem,env(safe-area-inset-top))] focus:z-50 focus:rounded-md focus:border focus:border-line-strong focus:bg-surface-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink"
       >Skip to content</a
     >
     <Header wide={wide} />
     <main id="main" class:list={['safe-px mx-auto w-full flex-1', wide ? 'max-w-6xl' : 'max-w-4xl']}>
       <slot />
     </main>
-    <Footer />
+    <Footer wide={wide} />
     <SearchModal />
     <script>
       const systemDark = matchMedia('(prefers-color-scheme: dark)');
@@ -84,9 +89,3 @@ const isPost = /^\/posts\/.+/.test(Astro.url.pathname);
     </script>
   </body>
 </html>
-
-<style>
-  :global(html:not(.dark)) body {
-    transition: background-color 0.2s ease;
-  }
-</style>

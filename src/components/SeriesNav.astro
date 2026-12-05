@@ -9,9 +9,10 @@ interface Props {
 
 const { current } = Astro.props;
 
-const parts: { name: string; days: { n: number; title: string }[] }[] = [
+const parts: { index: string; name: string; days: { n: number; title: string }[] }[] = [
   {
-    name: 'Part 1 · Introduction to DevOps',
+    index: '01',
+    name: 'Introduction to DevOps',
     days: [
       { n: 1, title: 'Understanding DevOps, its principles, and benefits' },
       { n: 2, title: 'Exploring the DevOps lifecycle and its stages' },
@@ -21,7 +22,8 @@ const parts: { name: string; days: { n: number; title: string }[] }[] = [
     ],
   },
   {
-    name: 'Part 2 · Version Control with Git',
+    index: '02',
+    name: 'Version Control with Git',
     days: [
       { n: 6, title: 'Introduction to Git' },
       { n: 7, title: 'Basic Git commands' },
@@ -31,7 +33,8 @@ const parts: { name: string; days: { n: number; title: string }[] }[] = [
     ],
   },
   {
-    name: 'Part 3 · CI/CD with Jenkins',
+    index: '03',
+    name: 'CI/CD with Jenkins',
     days: [
       { n: 11, title: 'Introduction to CI/CD' },
       { n: 12, title: 'Jenkins: installation and configuration' },
@@ -41,7 +44,8 @@ const parts: { name: string; days: { n: number; title: string }[] }[] = [
     ],
   },
   {
-    name: 'Part 4 · Configuration Management',
+    index: '04',
+    name: 'Configuration Management',
     days: [
       { n: 16, title: 'Introduction to configuration management' },
       { n: 17, title: 'Ansible: installation and configuration' },
@@ -51,7 +55,8 @@ const parts: { name: string; days: { n: number; title: string }[] }[] = [
     ],
   },
   {
-    name: 'Part 5 · Infrastructure as Code',
+    index: '05',
+    name: 'Infrastructure as Code',
     days: [
       { n: 21, title: 'Introduction to Infrastructure as Code' },
       { n: 22, title: 'Terraform: installation and configuration' },
@@ -61,7 +66,8 @@ const parts: { name: string; days: { n: number; title: string }[] }[] = [
     ],
   },
   {
-    name: 'Part 6 · Containerization with Docker',
+    index: '06',
+    name: 'Containerization with Docker',
     days: [
       { n: 26, title: 'Introduction to containerization' },
       { n: 27, title: 'Docker: installation and configuration' },
@@ -71,30 +77,45 @@ const parts: { name: string; days: { n: number; title: string }[] }[] = [
   },
 ];
 
+const pad = (n: number) => String(n).padStart(2, '0');
 const prev = current > 1 ? current - 1 : null;
 const next = current < 29 ? current + 1 : null;
 ---
 
-<nav class="seriesnav" aria-label="DevOps series navigation" data-pagefind-ignore>
-  <details>
-    <summary>
-      <span>📚 DevOps learning series — Day {current} of 29</span>
-      <span class="seriesnav-chev" aria-hidden="true">▾</span>
+<nav class="seriesnav not-prose" aria-label="DevOps series navigation" data-pagefind-ignore>
+  <details class="seriesnav-details">
+    <summary class="seriesnav-summary">
+      <span class="seriesnav-heading">
+        <span class="seriesnav-step">Day {pad(current)} / 29</span>
+        <span class="seriesnav-title">DevOps learning series</span>
+      </span>
+      <span class="seriesnav-toggle">
+        <span class="seriesnav-toggle-label">Index</span>
+        <span class="seriesnav-chev" aria-hidden="true">▸</span>
+      </span>
     </summary>
     <div class="seriesnav-body">
       {
         parts.map((part) => (
           <div class="seriesnav-part">
-            <p class="seriesnav-partname">{part.name}</p>
+            <p class="seriesnav-partname">
+              <span>{part.index}</span>
+              <span aria-hidden="true">·</span>
+              <span>{part.name}</span>
+            </p>
             <ol>
               {part.days.map((d) => (
                 <li>
                   {d.n === current ? (
-                    <span class="seriesnav-current" aria-current="page">
-                      Day {d.n}: {d.title}
+                    <span class="seriesnav-item seriesnav-current" aria-current="page">
+                      <span class="seriesnav-num">{pad(d.n)}</span>
+                      <span>{d.title}</span>
                     </span>
                   ) : (
-                    <a href={`/posts/devops/day${d.n}-devops`}>Day {d.n}: {d.title}</a>
+                    <a class="seriesnav-item seriesnav-link" href={`/posts/devops/day${d.n}-devops`}>
+                      <span class="seriesnav-num">{pad(d.n)}</span>
+                      <span>{d.title}</span>
+                    </a>
                   )}
                 </li>
               ))}
@@ -106,79 +127,184 @@ const next = current < 29 ? current + 1 : null;
   </details>
   <div class="seriesnav-prevnext">
     {prev ? (
-      <a href={`/posts/devops/day${prev}-devops`}>← Day {prev}</a>
+      <a href={`/posts/devops/day${prev}-devops`}>← Day {pad(prev)}</a>
     ) : (
       <span />
     )}
-    {next && <a href={`/posts/devops/day${next}-devops`}>Day {next} →</a>}
+    {next && <a href={`/posts/devops/day${next}-devops`}>Day {pad(next)} →</a>}
   </div>
 </nav>
 
 <style>
   .seriesnav {
-    margin: 0 0 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: 0.8rem;
-    background: var(--surface-raised);
-    font-size: 0.85rem;
+    margin: 0 0 2rem;
+    max-width: 48rem;
+    border-top: 1px solid var(--line-strong, var(--line));
+    border-bottom: 1px solid var(--line-strong, var(--line));
+    border-left: 2px solid var(--accent);
+    background: var(--surface-card, transparent);
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
-  .seriesnav details { padding: 0 0.9rem; }
-  .seriesnav summary {
+  .seriesnav-summary {
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: 1rem;
     min-height: 2.75rem;
-    font-weight: 650;
-    padding: 0.625rem 0;
+    padding: 0.75rem 1rem;
     list-style: none;
+    transition-property: color, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
   }
-  .seriesnav summary::-webkit-details-marker { display: none; }
-  .seriesnav-chev { color: var(--muted); font-size: 0.75rem; }
+  .seriesnav-summary::-webkit-details-marker {
+    display: none;
+  }
+  .seriesnav-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+  }
+  .seriesnav-step {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .seriesnav-title {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .seriesnav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .seriesnav-chev {
+    display: inline-block;
+    transition-property: transform, color;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .seriesnav-details[open] .seriesnav-chev {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
   .seriesnav-body {
     display: grid;
-    gap: 0.9rem;
-    padding-bottom: 0.9rem;
+    gap: 1.25rem;
+    padding: 1rem;
+    border-top: 1px solid var(--line);
     max-height: 50dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
-  @media (min-width: 720px) { .seriesnav-body { grid-template-columns: 1fr 1fr; } }
-  .seriesnav-partname {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--muted);
-    margin: 0 0 0.3rem;
+  @media (min-width: 720px) {
+    .seriesnav-body {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem 1.5rem;
+    }
   }
-  .seriesnav ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
-  .seriesnav ol a { display: block; padding: 0.15rem 0; color: var(--muted); text-decoration: none; }
-  .seriesnav ol a:hover { color: var(--accent-strong); text-decoration: underline; }
-  .seriesnav-current { display: block; padding: 0.15rem 0; color: var(--accent-strong); font-weight: 650; }
+  .seriesnav-partname {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .seriesnav ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.125rem;
+  }
+  .seriesnav-item {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.25rem 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .seriesnav-num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .seriesnav-link {
+    color: var(--ink-secondary, var(--muted));
+    transition-property: color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .seriesnav-current {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .seriesnav-current .seriesnav-num {
+    color: var(--accent);
+  }
   .seriesnav-prevnext {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
     border-top: 1px solid var(--line);
-    padding: 0.25rem 0.9rem;
-    font-weight: 600;
+    padding: 0 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
   }
   .seriesnav-prevnext a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--accent-strong);
+    color: var(--ink-secondary, var(--muted));
     text-decoration: none;
+    transition-property: color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
   }
-  .seriesnav-prevnext a:hover { text-decoration: underline; }
+  @media (hover: hover) {
+    .seriesnav-summary:hover .seriesnav-toggle {
+      color: var(--ink);
+    }
+    .seriesnav-link:hover,
+    .seriesnav-prevnext a:hover {
+      color: var(--accent);
+    }
+  }
   @media (pointer: coarse) {
-    .seriesnav ol a,
-    .seriesnav-current {
-      padding: 0.45rem 0;
+    .seriesnav-item {
+      padding: 0.5rem 0;
+      min-height: 2.75rem;
+      align-items: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seriesnav-summary,
+    .seriesnav-chev,
+    .seriesnav-link,
+    .seriesnav-prevnext a {
+      transition: none;
     }
   }
 </style>

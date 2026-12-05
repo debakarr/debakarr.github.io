@@ -21,42 +21,80 @@ const older = index < posts.length - 1 ? posts[index + 1] : null;
 
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth <= 3);
+const primaryCategory = post.data.categories[0] ?? null;
 ---
 
 <BaseLayout title={`${post.data.title} — Debakar Roy`} description={post.data.description} wide>
-  <article class="py-8 sm:py-10" data-pagefind-body>
+  <article class="mx-auto max-w-[66rem] pt-8 pb-16 sm:pt-12 sm:pb-20" data-pagefind-body>
     <header class="mb-10 border-b border-line pb-8">
-      <div class="mb-4 flex flex-wrap gap-2" data-pagefind-ignore>
+      <nav class="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted" aria-label="Breadcrumb" data-pagefind-ignore>
+        <a href="/posts" class="touch-target transition-colors hover:text-accent">Writing</a>
         {
-          post.data.categories.map((category) => (
-            <a
-              href={`/categories/${slugify(category)}`}
-              class="touch-target rounded-full bg-surface-raised px-2.5 py-0.5 text-xs font-medium text-muted transition-colors hover:text-accent"
-            >
-              {category}
-            </a>
-          ))
+          primaryCategory && (
+            <>
+              <span aria-hidden="true">/</span>
+              <a href={`/categories/${slugify(primaryCategory)}`} class="touch-target transition-colors hover:text-accent">
+                {primaryCategory}
+              </a>
+            </>
+          )
         }
-      </div>
-      <h1 class="text-balance text-[clamp(1.625rem,5vw,2.25rem)] font-bold tracking-tight" data-pagefind-meta="title">
+      </nav>
+
+      <h1 class="article-title max-w-3xl text-balance" data-pagefind-meta="title">
         {post.data.title}
       </h1>
-      <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted" data-pagefind-ignore>
-        <time datetime={post.data.date.toISOString()} data-pagefind-meta="date">{formatDate(post.data.date)}</time>
+
+      <div
+        class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted tabular-nums"
+        data-pagefind-ignore
+      >
+        <time datetime={post.data.date.toISOString()} data-pagefind-meta="date">
+          {formatDate(post.data.date)}
+        </time>
         <span aria-hidden="true">·</span>
         <span>{readingTime(post.body ?? '')}</span>
-      </p>
+        {
+          post.data.categories.length > 1 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {post.data.categories.slice(1).map((category, idx) => (
+                  <>
+                    {idx > 0 && <span aria-hidden="true">/</span>}
+                    <a
+                      href={`/categories/${slugify(category)}`}
+                      class="touch-target transition-colors hover:text-accent"
+                    >
+                      {category}
+                    </a>
+                  </>
+                ))}
+              </span>
+            </>
+          )
+        }
+      </div>
     </header>
 
     {
       toc.length > 1 && (
-        <details class="toc-mobile mb-8 rounded-xl border border-line xl:hidden" data-pagefind-ignore>
-          <summary class="cursor-pointer select-none px-4 py-3 text-sm leading-5 font-medium">On this page</summary>
-          <nav class="max-h-[55dvh] space-y-1 overflow-y-auto overscroll-contain border-t border-line px-4 py-3 text-sm" aria-label="Table of contents">
+        <details class="toc-mobile mb-10 border-y border-line xl:hidden" data-pagefind-ignore>
+          <summary class="toc-mobile-summary flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-ink select-none">
+            <span>On this page</span>
+            <span class="toc-mobile-chev font-mono text-xs text-muted" aria-hidden="true">▸</span>
+          </summary>
+          <nav
+            class="max-h-[55dvh] space-y-1 overflow-y-auto overscroll-contain border-t border-line py-3 text-sm"
+            aria-label="Table of contents"
+          >
             {toc.map((heading) => (
               <a
                 href={`#${heading.slug}`}
-                class:list={['toc-mobile-link block py-1 text-muted hover:text-accent', heading.depth === 3 && 'pl-3']}
+                class:list={[
+                  'toc-mobile-link block py-1 text-muted transition-colors hover:text-accent',
+                  heading.depth === 3 && 'pl-4 text-[0.8125rem]',
+                ]}
               >
                 {heading.text}
               </a>
@@ -66,47 +104,49 @@ const toc = headings.filter((h) => h.depth <= 3);
       )
     }
 
-    <div class="flex items-start gap-8">
+    <div class:list={[toc.length > 1 ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_13rem] xl:items-start xl:gap-12' : '']}>
       <div
         class:list={[
-          'prose prose-zinc min-w-0 flex-1 max-w-none dark:prose-invert',
-          'prose-headings:tracking-tight',
+          'article-prose prose min-w-0 max-w-none dark:prose-invert',
+          'prose-headings:font-medium prose-headings:tracking-tight',
           'prose-p:leading-7 prose-li:leading-7',
-          'prose-a:text-accent prose-a:no-underline [&_a:hover]:underline',
+          'prose-a:no-underline prose-a:underline-offset-4 [&_a:hover]:underline',
         ]}
       >
         <Content />
-        <footer class="mt-12 flex flex-wrap gap-2 border-t border-line pt-6">
-          {
-            post.data.tags.map((tag) => (
-              <a
-                href={`/tags/${slugify(tag)}`}
-                class="touch-target rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
-              >
-                #{tag}
-              </a>
-            ))
-          }
-        </footer>
+        {
+          post.data.tags.length > 0 && (
+            <footer class="not-prose mt-14 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-line pt-6" data-pagefind-ignore>
+              <span class="font-mono text-xs text-muted">Tagged</span>
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/tags/${slugify(tag)}`}
+                  class="touch-target font-mono text-xs text-muted transition-colors hover:text-accent"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </footer>
+          )
+        }
       </div>
 
       {
         toc.length > 1 && (
           <aside
-            class="sticky top-24 hidden w-48 shrink-0 xl:block"
+            class="sticky top-24 hidden xl:block"
             aria-label="Table of contents"
             data-toc
             data-pagefind-ignore
           >
-            <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted">On this page</p>
-            <nav class="max-h-[70dvh] space-y-2 overflow-y-auto text-sm">
+            <p class="mb-3 pl-4 font-mono text-xs text-muted">On this page</p>
+            <nav class="max-h-[70dvh] space-y-2 overflow-y-auto border-l border-line text-[0.8125rem] leading-5">
               {toc.map((heading) => (
                 <a
                   href={`#${heading.slug}`}
                   class:list={[
-                    'block text-muted transition-colors hover:text-accent',
-                    heading.depth === 2 && 'font-medium',
-                    heading.depth === 3 && 'pl-3',
+                    'toc-link block border-l-2 border-transparent py-0.5 text-muted transition-colors hover:text-accent',
+                    heading.depth === 3 ? 'pl-7' : 'pl-4',
                   ]}
                 >
                   {heading.text}
@@ -119,25 +159,32 @@ const toc = headings.filter((h) => h.depth <= 3);
     </div>
   </article>
 
-  <nav class="grid gap-4 border-t border-line py-10 sm:grid-cols-2" aria-label="Post navigation">
+  <nav
+    class="post-pager mx-auto grid max-w-[66rem] border-t border-line sm:grid-cols-2 sm:divide-x sm:divide-line"
+    aria-label="Post navigation"
+  >
     {
       older ? (
-        <a href={`/posts/${older.id}`} class="group min-w-0 rounded-xl border border-line p-4 transition-colors hover:border-accent">
-          <span class="text-xs text-muted">← Older</span>
-          <span class="mt-1 block break-words font-medium group-hover:text-accent">{older.data.title}</span>
+        <a href={`/posts/${older.id}`} class="post-pager-link group min-w-0 py-6 sm:pr-8">
+          <span class="font-mono text-xs text-muted">← Older</span>
+          <span class="post-pager-title mt-2 block break-words text-[0.9375rem] leading-6 font-medium text-ink">
+            {older.data.title}
+          </span>
         </a>
       ) : (
-        <span />
+        <span class="hidden sm:block" />
       )
     }
     {
       newer && (
         <a
           href={`/posts/${newer.id}`}
-          class="group min-w-0 rounded-xl border border-line p-4 text-right transition-colors hover:border-accent sm:col-start-2"
+          class="post-pager-link group min-w-0 border-t border-line py-6 sm:col-start-2 sm:border-t-0 sm:pl-8 sm:text-right"
         >
-          <span class="text-xs text-muted">Newer →</span>
-          <span class="mt-1 block break-words font-medium group-hover:text-accent">{newer.data.title}</span>
+          <span class="font-mono text-xs text-muted">Newer →</span>
+          <span class="post-pager-title mt-2 block break-words text-[0.9375rem] leading-6 font-medium text-ink">
+            {newer.data.title}
+          </span>
         </a>
       )
     }
@@ -152,12 +199,11 @@ const toc = headings.filter((h) => h.depth <= 3);
         button.dataset.copy = '';
         button.textContent = 'Copy';
         button.setAttribute('aria-label', 'Copy code');
-        button.className =
-          'absolute right-2.5 top-2.5 rounded-md border border-zinc-700/60 bg-zinc-800/80 px-2 py-1 text-xs text-zinc-300 backdrop-blur hover:bg-zinc-700';
+        button.className = 'code-copy-btn';
         button.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? '');
-            button.textContent = 'Copied!';
+            button.textContent = 'Copied';
           } catch {
             button.textContent = 'Copy failed';
           }
@@ -205,23 +251,89 @@ const toc = headings.filter((h) => h.depth <= 3);
     );
   </script>
 
-  <style is:global>
-    .prose pre {
-      position: relative;
-      padding-top: 2rem;
+  <style>
+    .article-title {
+      font-family: var(--font-display, 'Newsreader Variable', 'Newsreader', Georgia, serif);
+      font-weight: 400;
+      font-size: clamp(1.875rem, 5vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
-    /* Readable text, full-width visuals: paragraphs stay ~70ch,
-       interactive visualizers / tables / code use the full column. */
-    .prose > p,
-    .prose > ul,
-    .prose > ol {
-      max-width: 70ch;
+    .toc-mobile-summary::-webkit-details-marker {
+      display: none;
+    }
+    .toc-mobile-chev {
+      display: inline-block;
+      transition-property: transform, color;
+      transition-duration: 180ms;
+      transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .toc-mobile[open] .toc-mobile-chev {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+    .post-pager-title {
+      transition-property: color;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    @media (hover: hover) {
+      .post-pager-link:hover .post-pager-title {
+        color: var(--accent);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .toc-mobile-chev,
+      .post-pager-title {
+        transition: none;
+      }
+    }
+  </style>
+
+  <style is:global>
+    .article-prose pre {
+      position: relative;
+      padding-top: 2.25rem;
+    }
+    /* Editorial 65ch reading measure for running prose; code, tables, and
+       interactive algorithm visualizers expand to the full column width. */
+    .article-prose > p,
+    .article-prose > ul,
+    .article-prose > ol,
+    .article-prose > blockquote,
+    .article-prose > h2,
+    .article-prose > h3,
+    .article-prose > h4 {
+      max-width: 65ch;
+    }
+    .code-copy-btn {
+      position: absolute;
+      right: 0.625rem;
+      top: 0.625rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--line-strong, var(--line));
+      background: var(--surface-raised);
+      color: var(--ink-secondary, var(--muted));
+      padding: 0.25rem 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.25;
+      cursor: pointer;
+      transition-property: opacity, color, border-color, background-color;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    @media (hover: hover) {
+      .code-copy-btn:hover {
+        color: var(--ink);
+        border-color: var(--accent);
+      }
     }
     aside[data-toc] a[data-active] {
-      color: var(--color-accent);
-    }
-    .toc-mobile summary::marker {
-      color: var(--color-muted);
+      color: var(--accent);
+      font-weight: 500;
+      border-left-color: var(--accent);
     }
     .toc-mobile nav {
       -webkit-overflow-scrolling: touch;
@@ -230,22 +342,31 @@ const toc = headings.filter((h) => h.depth <= 3);
       .toc-mobile-link {
         display: flex;
         align-items: center;
-        min-height: 2.5rem;
+        min-height: 2.75rem;
         padding-block: 0.375rem;
       }
-      .prose pre {
-        padding-top: 2.75rem;
+      .article-prose pre {
+        padding-top: 3rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .code-copy-btn {
+        transition: none;
       }
     }
   </style>
 </BaseLayout>
 
-<script type="application/ld+json" set:html={JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: post.data.date.toISOString(),
-  author: { '@type': 'Person', name: 'Debakar Roy', url: 'https://github.com/debakarr' },
-  url: new URL(`/posts/${post.id}`, Astro.site).toString(),
-})} />
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.date.toISOString(),
+    author: { '@type': 'Person', name: 'Debakar Roy', url: 'https://github.com/debakarr' },
+    url: new URL(`/posts/${post.id}`, Astro.site).toString(),
+  })}
+/>

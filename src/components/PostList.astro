@@ -2,36 +2,157 @@
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../utils';
 
-interface Props {
-  posts: CollectionEntry<'posts'>[];
-  /** Show each post's description under its title. */
-  descriptions?: boolean;
+export interface LedgerEntry {
+  href: string;
+  title: string;
+  description?: string;
+  date: Date;
+  dateLabel?: string;
+  topic?: string | null;
+  note?: string;
 }
 
-const { posts, descriptions = false } = Astro.props;
+interface Props {
+  posts?: CollectionEntry<'posts'>[];
+  entries?: LedgerEntry[];
+  /** Show each post's description under its title. */
+  descriptions?: boolean;
+  /** Show a single plain muted topic label per row. */
+  showTopic?: boolean;
+  /** Render a top hairline rule above the first row. */
+  bordered?: boolean;
+  /** Tighter vertical spacing for nested series lists. */
+  compact?: boolean;
+}
+
+const GENERIC_TOPICS = new Set([
+  'Programming',
+  'Software Development',
+  'LeetCode',
+  'Utility',
+  'Script',
+]);
+
+function pickTopic(categories: string[]): string | null {
+  if (!categories.length) return null;
+  if (categories.includes('AWS')) return 'AWS';
+  return categories.find((c) => !GENERIC_TOPICS.has(c)) ?? categories[0];
+}
+
+const {
+  posts = [],
+  entries,
+  descriptions = false,
+  showTopic = false,
+  bordered = true,
+  compact = false,
+} = Astro.props;
+
+const rows: LedgerEntry[] =
+  entries ??
+  posts.map((post) => ({
+    href: `/posts/${post.id}`,
+    title: post.data.title,
+    description: post.data.description,
+    date: post.data.date,
+    topic: showTopic ? pickTopic(post.data.categories) : null,
+  }));
 ---
 
-<ul class="flex flex-col divide-y divide-line">
+<ul class:list={['post-ledger', bordered && 'post-ledger--bordered']}>
   {
-    posts.map((post) => (
-      <li>
+    rows.map((row) => (
+      <li class="border-b border-line">
         <a
-          href={`/posts/${post.id}`}
-          class="post-row group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+          href={row.href}
+          class:list={[
+            'post-ledger-row group flex min-h-11 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6',
+            compact ? 'py-2.5' : descriptions ? 'py-4' : 'py-3',
+          ]}
         >
-          <span class="min-w-0">
-            <span class:list={['block font-medium text-ink group-hover:text-accent', !descriptions && 'sm:truncate']}>
-              {post.data.title}
+          <span class="min-w-0 flex-1">
+            <span class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span
+                class:list={[
+                  'post-ledger-title text-[0.9375rem] leading-6 font-medium text-ink',
+                  !descriptions && 'sm:truncate',
+                ]}
+              >
+                {row.title}
+              </span>
+              {row.note && (
+                <span class="shrink-0 font-mono text-xs text-muted tabular-nums">
+                  {row.note}
+                </span>
+              )}
             </span>
-            {descriptions && post.data.description && (
-              <span class="mt-1 line-clamp-2 block text-sm text-muted">{post.data.description}</span>
+            {descriptions && row.description && (
+              <span class="post-ledger-desc mt-1 line-clamp-2 block text-sm leading-5 sm:line-clamp-1">
+                {row.description}
+              </span>
             )}
           </span>
-          <time datetime={post.data.date.toISOString()} class="shrink-0 font-mono text-xs text-muted tabular-nums">
-            {formatDate(post.data.date)}
-          </time>
+          <span class="flex shrink-0 items-baseline gap-3 sm:gap-6">
+            {showTopic && row.topic && (
+              <span class="font-mono text-xs text-muted">{row.topic}</span>
+            )}
+            <time
+              datetime={row.date.toISOString()}
+              class="shrink-0 font-mono text-xs text-muted tabular-nums sm:min-w-[6.75rem] sm:text-right"
+            >
+              {row.dateLabel ?? formatDate(row.date)}
+            </time>
+          </span>
         </a>
       </li>
     ))
   }
 </ul>
+
+<style>
+  .post-ledger {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .post-ledger--bordered {
+    border-top: 1px solid var(--line);
+  }
+  .post-ledger-row {
+    transition-property: color, transform;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .post-ledger-title {
+    transition-property: color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .post-ledger-desc {
+    color: var(--ink-secondary, var(--muted));
+  }
+  .post-ledger-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+  @media (hover: hover) {
+    .post-ledger-row:hover {
+      transform: translateX(4px);
+    }
+    .post-ledger-row:hover .post-ledger-title {
+      color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-ledger-row,
+    .post-ledger-title {
+      transition: none;
+    }
+    .post-ledger-row:hover {
+      transform: none;
+    }
+  }
+</style>

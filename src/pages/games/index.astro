@@ -1,245 +1,227 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { games, type GameCategory } from '../../data/games';
-
-// A small decorative hex map for the card, generated at build time.
-function hexMap(cols: number, rows: number, seed: number) {
-  const s = 9;
-  const w = Math.sqrt(3) * s;
-  const palette = ['#1e3a54', '#386880', '#708c4a', '#9e9658', '#d6ba80', '#8c9280', '#7d7466'];
-  const cells: { points: string; fill: string }[] = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = w * (c + 0.5 * (r & 1)) + w / 2;
-      const y = 1.5 * s * r + s;
-      const nx = c / cols;
-      const ny = r / rows;
-      const v =
-        Math.sin(nx * 7.1 + seed) * 0.5 +
-        Math.cos(ny * 6.3 - seed * 0.7) * 0.4 +
-        Math.sin((nx + ny) * 11.7 + seed * 1.3) * 0.25 -
-        Math.abs(nx - 0.5) * 0.9;
-      const idx = v < -0.35 ? 0 : v < -0.15 ? 1 : v < 0.15 ? 2 : v < 0.35 ? 3 : v < 0.5 ? 4 : v < 0.62 ? 5 : 6;
-      const points = Array.from({ length: 6 }, (_, k) => {
-        const a = ((60 * k - 30) * Math.PI) / 180;
-        return `${(x + Math.cos(a) * (s + 0.4)).toFixed(1)},${(y + Math.sin(a) * (s + 0.4)).toFixed(1)}`;
-      }).join(' ');
-      cells.push({ points, fill: palette[idx] });
-    }
-  }
-  return { cells, width: w * (cols + 0.5), height: 1.5 * s * (rows - 1) + 2 * s };
-}
-
-const art = hexMap(30, 10, 2.4);
-
-/** A daylight skyline for Micro City: three rows of towers with lit windows. */
-function skyline() {
-  let seed = 11;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const W = 480;
-  const H = 150;
-  const rects: { x: number; y: number; w: number; h: number; fill: string }[] = [];
-  const windows: { x: number; y: number }[] = [];
-  const rows = [
-    { base: 118, color: '#b9cde3', max: 80, w: [8, 18] },
-    { base: 132, color: '#7e9cc0', max: 70, w: [12, 24] },
-    { base: 150, color: '#4a6a90', max: 52, w: [14, 30] },
-  ];
-  for (const row of rows) {
-    let x = -10;
-    while (x < W + 10) {
-      const bw = row.w[0] + rnd() * (row.w[1] - row.w[0]);
-      const center = 1 - Math.abs(x / W - 0.55) * 1.3;
-      const bh = (0.2 + rnd() * 0.8 * Math.max(0.25, center)) * row.max;
-      rects.push({ x, y: row.base - bh, w: bw, h: bh + 20, fill: row.color });
-      if (row.base === 150) {
-        for (let wy = row.base - bh + 5; wy < row.base - 6; wy += 6) {
-          for (let wx = x + 3; wx < x + bw - 3; wx += 5) {
-            if (rnd() < 0.45) windows.push({ x: wx, y: wy });
-          }
-        }
-      }
-      x += bw + rnd() * 4;
-    }
-  }
-  return { W, H, rects, windows };
-}
-
-/** Glowing alien glyphs over a starfield for First Contact. */
-function glyphField() {
-  let seed = 5;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const W = 480;
-  const H = 150;
-  const stars = Array.from({ length: 90 }, () => ({ x: rnd() * W, y: rnd() * H, r: 0.3 + rnd() * 0.8 }));
-  const shapes = [
-    'M80 50A30 30 0 1 1 20 50A30 30 0 1 1 80 50M50 47a3 3 0 1 0 0.01 0',
-    'M50 18L82 76L18 76ZM30 94H70',
-    'M24 24H76V76H24ZM96 38L86 50',
-    'M50 15L85 50L50 85L15 50ZM50 86V98',
-    'M20 30A30 30 0 0 0 80 30M50 3a3 3 0 1 0 0.01 0',
-    'M20 26L50 74L80 26M32 68L68 32',
-  ];
-  const glyphs = Array.from({ length: 7 }, (_, k) => ({
-    d: shapes[(k * 5) % shapes.length],
-    x: 70 + k * 52,
-    y: 8 + (k % 2) * 6,
-    s: 0.32,
-  }));
-  return { W, H, stars, glyphs };
-}
-
-/** Little organisms drifting over glowing algae for Primordial. */
-function sea() {
-  let seed = 9;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const W = 480;
-  const H = 150;
-  const blobs = Array.from({ length: 14 }, () => ({ x: rnd() * W, y: rnd() * H, r: 20 + rnd() * 40 }));
-  const critters = Array.from({ length: 46 }, () => {
-    const hue = [160, 95, 270, 30, 200][Math.floor(rnd() * 5)];
-    return {
-      x: rnd() * W,
-      y: 10 + rnd() * (H - 20),
-      r: 2 + rnd() * 3.5,
-      a: rnd() * Math.PI * 2,
-      hue,
-      hunter: rnd() < 0.12,
-    };
-  });
-  return { W, H, blobs, critters };
-}
-
-/** A star, its orbits and a probe's curving path for Slingshot. */
-function orbits() {
-  const W = 480;
-  const H = 150;
-  const cx = 300;
-  const cy = 95;
-  const rings = [36, 62, 92, 128];
-  const planets = rings.map((r, k) => ({
-    x: cx + Math.cos(2.2 + k * 1.3) * r,
-    y: cy + Math.sin(2.2 + k * 1.3) * r * 0.55,
-    r: 3 + (k % 3) * 1.5,
-    color: ['#5aa9e6', '#e07a5f', '#81b29a', '#9d8df1'][k],
-  }));
-  const stars = Array.from({ length: 70 }, (_, k) => ({
-    x: (k * 7919) % 480,
-    y: (k * 104729) % 150,
-    o: 0.3 + ((k * 31) % 7) / 10,
-  }));
-  return { W, H, cx, cy, rings, planets, stars };
-}
-
-/** A sunny vale with the beacon on its hill and a little fire fox for LumiQuest. */
-function lumi() {
-  let seed = 31;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const W = 480;
-  const H = 150;
-  const trees = Array.from({ length: 16 }, (_, k) => ({
-    x: (k + rnd() * 0.7) * (W / 16),
-    y: 104 + rnd() * 10,
-    r: 6 + rnd() * 6,
-    pink: rnd() < 0.25,
-  }));
-  const sparks = Array.from({ length: 22 }, () => ({ x: rnd() * W, y: 10 + rnd() * 70, r: 0.6 + rnd() * 1.4 }));
-  const flowers = Array.from({ length: 40 }, () => ({
-    x: rnd() * W,
-    y: 128 + rnd() * 20,
-    c: ['#ffffff', '#ffd84a', '#ff8fc0', '#a88cff'][Math.floor(rnd() * 4)],
-  }));
-  return { W, H, trees, sparks, flowers };
-}
-
-/** A spiral galaxy with a bright core and a lit world for Tiny Universe. */
-function cosmos() {
-  let seed = 41;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const W = 480;
-  const H = 150;
-  const cx = 250;
-  const cy = 78;
-  const dots: { x: number; y: number; r: number; c: string; o: number }[] = [];
-  for (let k = 0; k < 420; k++) {
-    const arm = k % 2;
-    const t = rnd() * 3.2;
-    const spread = (rnd() - 0.5) * (0.35 + t * 0.12);
-    const a = t * 1.9 + arm * Math.PI + spread;
-    const r = 6 + t * 46 + rnd() * 6;
-    const hot = rnd() < 0.18;
-    dots.push({
-      x: cx + Math.cos(a) * r * 1.5,
-      y: cy + Math.sin(a) * r * 0.62,
-      r: hot ? 1.1 : 0.6 + rnd() * 0.5,
-      c: hot ? '#c8d4ff' : rnd() < 0.3 ? '#ffd9a8' : '#e9ecff',
-      o: 0.35 + rnd() * 0.6,
-    });
-  }
-  const field = Array.from({ length: 60 }, (_, k) => ({
-    x: (k * 7919) % W,
-    y: (k * 104729) % H,
-    o: 0.2 + ((k * 31) % 7) / 14,
-  }));
-  return { W, H, cx, cy, dots, field };
-}
-
-const city = skyline();
-const field = glyphField();
-const ocean = sea();
-const system = orbits();
-const vale = lumi();
-const galaxy = cosmos();
+import { games, reelChapters, type GameCategory, type GameEntry } from '../../data/games';
 
 const featuredGame = games.find((g) => g.featured) ?? games[0];
-const gridGames = games.filter((g) => g.slug !== featuredGame.slug);
+const remainingGames = games.filter((g) => g.slug !== featuredGame.slug);
+// Two wide flagship cards paired with twelve 3-column catalog cards -> balanced rows with zero orphan slots.
+const flagshipSlugs = new Set(['nichirin-dawn', 'redline-coast']);
+const flagshipGames = remainingGames.filter((g) => flagshipSlugs.has(g.slug));
+const catalogGames = remainingGames.filter((g) => !flagshipSlugs.has(g.slug));
 
 const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
-  { id: 'all', label: 'All Games', count: games.length },
-  { id: '3d', label: '3D & Open World', count: games.filter((g) => g.categories.includes('3d')).length },
+  { id: 'all', label: 'All', count: games.length },
+  { id: '3d', label: '3D & World', count: games.filter((g) => g.categories.includes('3d')).length },
   { id: 'strategy', label: 'Strategy & Sim', count: games.filter((g) => g.categories.includes('strategy')).length },
-  { id: 'puzzle', label: 'Puzzle & Space', count: games.filter((g) => g.categories.includes('puzzle')).length },
+  { id: 'puzzle', label: 'Puzzle', count: games.filter((g) => g.categories.includes('puzzle')).length },
 ];
+
+// Deduplicated license credits across the archive for the quiet footer colophon.
+const allCredits = Array.from(
+  new Map(
+    games
+      .flatMap((g) => g.credits ?? [])
+      .map((c) => [`${c.label}|${c.license}`, c]),
+  ).values(),
+);
+
+function metaSummary(game: GameEntry): string {
+  const skip = new Set(['single player', '3d', '2d', '2.5d']);
+  const picked = game.tags.filter((t) => !skip.has(t.toLowerCase())).slice(0, 3);
+  return (picked.length >= 2 ? picked : game.tags.slice(0, 3)).join(' · ');
+}
+
+const initialChapter = reelChapters[0];
 ---
 
 <BaseLayout
   title="Games — Debakar Roy"
-  description="Playable browser games — from a 3D open-world North Bengal drive to strategy, simulations and puzzles."
+  description="Playable browser-native worlds, simulations, and puzzles built from scratch — zero installs, local saves."
   wide
 >
-  <div class="pb-14 pt-6 sm:pt-10">
-    <!-- Editorial Arcade Header -->
-    <section class="arcade-hero relative overflow-hidden rounded-3xl border border-line bg-surface-raised/80 px-5 py-6 sm:px-8 sm:py-10">
-      <div class="dot-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
-      <div
-        class="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
-        style="background: radial-gradient(circle, color-mix(in oklab, var(--accent) 20%, transparent), transparent 70%);"
-        aria-hidden="true"
-      ></div>
-
-      <div class="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-            <span>Arcade · {games.length} Playable Worlds</span>
-          </div>
-          <h1 class="mt-3 text-[clamp(2rem,7vw,3rem)] font-bold tracking-tight sm:mt-4">Games</h1>
-          <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            Browser-native open worlds, simulations and puzzles built from scratch. Zero installs, no accounts — runs directly in WebGL &amp; Canvas with local saves.
+  <div class="games-page pt-10 pb-20 sm:pt-14 sm:pb-24">
+    <!-- 1. Editorial Hero + Live Showcase Stage -->
+    <header class="games-hero pb-6 sm:pb-8">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div class="min-w-0 max-w-2xl">
+          <p class="font-mono text-xs text-muted tabular-nums">
+            Playable archive <span aria-hidden="true">·</span> {games.length} titles
+          </p>
+          <h1
+            class="mt-3 font-display text-[clamp(2.5rem,6vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.03em] text-ink"
+          >
+            Games
+          </h1>
+          <p class="mt-4 max-w-xl text-base leading-7 text-ink-secondary sm:text-lg sm:leading-7">
+            Browser-native worlds, simulations, and puzzles built from scratch — zero installs, local saves
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-2 text-xs text-muted md:justify-end">
-          <span class="rounded-xl border border-line bg-surface/80 px-3 py-1.5 font-medium">WebGL &amp; 3D</span>
-          <span class="rounded-xl border border-line bg-surface/80 px-3 py-1.5 font-medium">Zero Signup</span>
-          <span class="rounded-xl border border-line bg-surface/80 px-3 py-1.5 font-medium">Local Progress</span>
+        <div class="flex shrink-0 flex-wrap items-center gap-4 text-sm">
+          <a
+            href={featuredGame.href}
+            data-astro-reload
+            class="touch-target group inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 font-medium text-accent-ink transition-[background-color,transform] duration-150 hover:bg-accent-strong active:scale-[0.98]"
+          >
+            <span>Play featured</span>
+            <span class="arrow-shift" aria-hidden="true">→</span>
+          </a>
+          <a
+            href="#catalog"
+            class="touch-target group inline-flex items-center gap-1.5 px-1 py-2 text-ink-secondary transition-colors duration-150 hover:text-ink"
+          >
+            <span>Browse all {games.length}</span>
+            <span class="transition-transform duration-150 group-hover:translate-y-0.5" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Wide 16:9 Showcase Reel Stage -->
+    <section
+      aria-label="Flagship games showcase reel"
+      class="reel-stage overflow-hidden rounded-xl border border-line-strong bg-surface-card"
+      data-reel-chapters={JSON.stringify(reelChapters)}
+    >
+      <div class="reel-viewport relative overflow-hidden bg-[#141413]">
+        <video
+          id="showcase-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster="/games/showcase-poster.webp"
+          width="1280"
+          height="720"
+          class="reel-video block aspect-video w-full object-cover"
+        >
+          <source src="/games/showcase-reel.webm" type="video/webm" />
+          <source src="/games/showcase-reel.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <script is:inline>
+        (() => {
+          const v = document.getElementById('showcase-video');
+          if (v && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            v.removeAttribute('autoplay');
+            v.pause();
+          }
+        })();
+      </script>
+
+      <!-- Razor-clean hairline timeline chapter strip below the frame -->
+      <div class="border-t border-line bg-surface-card px-4 py-3 sm:px-5 sm:py-4">
+        <div
+          class="grid grid-cols-6 gap-2 sm:gap-3"
+          role="tablist"
+          aria-label="Showcase reel chapters"
+        >
+          {
+            reelChapters.map((ch, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-reel-chapter={idx}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-label={`${ch.index} ${ch.title} — ${ch.summary}`}
+                class="chapter-btn group flex flex-col items-start gap-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <span class="chapter-track relative block h-[2px] w-full overflow-hidden bg-line-strong">
+                  <span
+                    data-chapter-fill
+                    class="chapter-fill absolute inset-0 origin-left bg-accent"
+                    style="transform: scaleX(0);"
+                  />
+                </span>
+                <span class="hidden w-full items-baseline gap-1.5 truncate font-mono text-[11px] tabular-nums md:flex">
+                  <span class="chapter-idx text-muted transition-colors duration-150 group-hover:text-ink">
+                    {ch.index}
+                  </span>
+                  <span class="chapter-name truncate font-sans text-xs text-muted transition-colors duration-150 group-hover:text-ink">
+                    {ch.title}
+                  </span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 sm:mt-3">
+          <div class="flex min-w-0 items-baseline gap-2">
+            <span id="reel-active-index" class="shrink-0 font-mono text-xs text-accent tabular-nums">
+              {initialChapter.index}
+            </span>
+            <span aria-hidden="true" class="text-muted">·</span>
+            <span id="reel-active-title" class="truncate text-sm font-medium text-ink">
+              {initialChapter.title}
+            </span>
+            <span
+              id="reel-active-summary"
+              class="hidden truncate text-sm text-muted sm:inline"
+            >
+              — {initialChapter.summary}
+            </span>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-3">
+            <a
+              id="reel-active-link"
+              href={initialChapter.href}
+              data-astro-reload
+              class="touch-target group inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:text-accent"
+            >
+              <span>Play</span>
+              <span class="arrow-shift" aria-hidden="true">→</span>
+            </a>
+
+            <span aria-hidden="true" class="h-4 w-px bg-line-strong"></span>
+
+            <button
+              id="reel-toggle"
+              type="button"
+              aria-label="Pause showcase reel"
+              aria-pressed="false"
+              class="reel-toggle inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-[color,border-color,background-color] duration-150 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <svg
+                data-icon-pause
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="2" y="1.5" width="2.75" height="9" rx="0.5" />
+                <rect x="7.25" y="1.5" width="2.75" height="9" rx="0.5" />
+              </svg>
+              <svg
+                data-icon-play
+                class="hidden"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M3 1.75L10.25 6L3 10.25V1.75Z" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Filter Bar -->
-    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter games by genre">
+    <!-- 2. Quiet Underline Filter Bar -->
+    <div
+      id="catalog"
+      class="mt-12 flex flex-col gap-3 border-b border-line sm:mt-16 sm:flex-row sm:items-end sm:justify-between"
+    >
+      <div
+        class="filter-scroll -mb-px flex flex-nowrap items-center gap-6 overflow-x-auto sm:gap-8"
+        role="group"
+        aria-label="Filter games by genre"
+      >
         {
           filters.map((f) => {
             const active = f.id === 'all';
@@ -249,511 +231,145 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
                 data-filter-btn={f.id}
                 aria-pressed={active ? 'true' : 'false'}
                 class:list={[
-                  'filter-pill inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition sm:text-sm',
+                  'filter-tab relative inline-flex shrink-0 items-baseline gap-2 border-b-2 pb-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent',
                   active
-                    ? 'border-accent bg-accent text-white shadow-sm dark:text-zinc-950'
-                    : 'border-line bg-surface-raised text-muted hover:border-accent/50 hover:text-ink',
+                    ? 'border-accent font-medium text-ink'
+                    : 'border-transparent font-normal text-muted hover:text-ink',
                 ]}
               >
                 <span>{f.label}</span>
-                <span
-                  data-filter-badge
-                  class:list={[
-                    'rounded-full px-1.5 py-0.5 font-mono text-[11px]',
-                    active ? 'bg-white/20 text-white dark:bg-zinc-950/15 dark:text-zinc-950' : 'bg-surface text-muted',
-                  ]}
-                >
-                  {f.count}
-                </span>
+                <span class="font-mono text-xs text-muted tabular-nums">{f.count}</span>
               </button>
             );
           })
         }
       </div>
-      <p id="games-count" class="font-mono text-xs text-muted" aria-live="polite">
-        Showing {games.length} of {games.length} games
+
+      <p id="games-count" class="pb-3 font-mono text-xs text-muted tabular-nums" aria-live="polite">
+        Showing {games.length} of {games.length}
       </p>
     </div>
 
-    <!-- Featured Spotlight Card -->
+    <!-- 3. Featured Lead Spotlight -->
     <section
       id="featured-section"
       data-game-card
       data-categories={featuredGame.categories.join(',')}
-      class="mt-6"
+      aria-labelledby="featured-title"
+      class="border-b border-line py-8 sm:py-12"
     >
       <a
         href={featuredGame.href}
         data-astro-reload
-        style={`--card-accent: ${featuredGame.accent};`}
-        class="game-card group grid overflow-hidden rounded-3xl border border-line bg-surface-raised lg:grid-cols-12"
+        class="game-link group grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10"
       >
-        <div class="featured-media relative min-h-[220px] overflow-hidden bg-[#0c1016] sm:min-h-[300px] lg:col-span-7 lg:min-h-[360px]">
-          {featuredGame.image && (
-            <img
-              src={featuredGame.image}
-              alt={featuredGame.imageAlt ?? featuredGame.title}
-              loading="eager"
-              decoding="async"
-              class="game-card-media h-full w-full object-cover transition-transform duration-700 ease-out"
-            />
-          )}
-          <div class="absolute inset-0 bg-gradient-to-t from-[#090c12] via-[#090c12]/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#090c12]/25 lg:to-[#090c12]/90" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#090c12]/90 via-transparent to-[#090c12]/25" />
-
-          <div class="absolute left-4 top-4 flex flex-wrap items-center gap-2 sm:left-5 sm:top-5">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-emerald-300 backdrop-blur-md">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-              Featured · {featuredGame.genreLabel}
-            </span>
-          </div>
-
-          <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 sm:bottom-5 sm:left-5 sm:right-5">
-            <div class="min-w-0">
-              <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-300/90 sm:tracking-[0.16em]">
-                Siliguri → Mirik · Real-world elevation
-              </p>
-              <p
-                class="mt-1 text-[clamp(1.25rem,5.5vw,1.875rem)] font-bold leading-tight tracking-[0.08em] sm:tracking-[0.12em] lg:hidden"
-                style={`font-family: 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; color: ${featuredGame.accent}`}
-              >
-                {featuredGame.title.toUpperCase()}
-              </p>
-            </div>
-            <span class="hidden shrink-0 rounded-full border border-white/15 bg-zinc-950/70 px-2.5 py-1 font-mono text-[11px] text-zinc-200 backdrop-blur-md sm:inline-flex">
-              Open World
-            </span>
-          </div>
+        <div class="overflow-hidden rounded-lg border border-line bg-[#141413] lg:col-span-7">
+          <img
+            src={featuredGame.image}
+            alt={featuredGame.imageAlt}
+            width="1280"
+            height="720"
+            loading="eager"
+            decoding="async"
+            class="game-media block aspect-video w-full object-cover"
+          />
         </div>
 
-        <div class="flex flex-col justify-between gap-5 p-5 sm:p-7 lg:col-span-5">
-          <div>
-            <div class="hidden lg:block">
-              <p
-                class="text-2xl font-bold tracking-[0.12em] text-emerald-700 dark:text-[#34d399] xl:text-3xl"
-                style="font-family: 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;"
-              >
-                {featuredGame.title.toUpperCase()}
-              </p>
-            </div>
-            <p class="font-serif text-sm italic text-ink/85 lg:mt-1.5 sm:text-base">{featuredGame.tagline}</p>
-            <p class="mt-3 text-sm leading-relaxed text-muted">{featuredGame.description}</p>
+        <div class="flex min-w-0 flex-col lg:col-span-5">
+          <p class="font-mono text-xs text-muted tabular-nums">
+            <span class="text-accent">Featured</span>
+            <span aria-hidden="true"> · </span>
+            <span>{featuredGame.index ?? '01'}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{featuredGame.genreLabel}</span>
+          </p>
 
-            {featuredGame.highlights && (
-              <dl class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+          <h2
+            id="featured-title"
+            class="mt-3 font-display text-[clamp(1.75rem,3.4vw,2.375rem)] font-normal leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-150 group-hover:text-accent"
+          >
+            {featuredGame.title}
+          </h2>
+
+          <p class="mt-1.5 font-display text-base italic text-ink-secondary">
+            {featuredGame.tagline}
+          </p>
+
+          <p class="mt-4 text-sm leading-6 text-ink-secondary">
+            {featuredGame.description}
+          </p>
+
+          {
+            featuredGame.highlights && (
+              <dl class="mt-6 divide-y divide-line border-y border-line text-sm">
                 {featuredGame.highlights.map((h) => (
-                  <div class="rounded-xl border border-line bg-surface/75 px-3 py-2.5">
-                    <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{h.label}</dt>
-                    <dd class="mt-0.5 text-xs font-medium text-ink">{h.value}</dd>
+                  <div class="grid grid-cols-[6.5rem_1fr] items-baseline gap-3 py-2.5">
+                    <dt class="font-mono text-xs text-muted">{h.label}</dt>
+                    <dd class="min-w-0 text-ink">{h.value}</dd>
                   </div>
                 ))}
               </dl>
-            )}
-          </div>
+            )
+          }
 
-          <div class="border-t border-line/80 pt-4">
-            <div class="flex flex-wrap gap-1.5">
-              {featuredGame.tags.map((tag) => (
-                <span class="rounded-full border border-line bg-surface/60 px-2.5 py-0.5 text-xs text-muted">{tag}</span>
-              ))}
-            </div>
-
-            {featuredGame.credits && (
-              <p class="mt-3 text-xs text-muted">
-                Data &amp; assets:{' '}
-                {featuredGame.credits.map((c, i) => (
-                  <span>
-                    {i > 0 && ' · '}
-                    {c.label} ({c.license})
-                  </span>
-                ))}
-              </p>
-            )}
-
-            <div class="mt-4 flex items-center justify-between gap-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                Ready in browser
-              </span>
-              <span class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition group-hover:brightness-110 dark:text-zinc-950">
-                <span>Play Now</span>
-                <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
-              </span>
-            </div>
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <span class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-[background-color,transform] duration-150 group-hover:bg-accent-strong group-active:scale-[0.98]">
+              <span>Play game</span>
+              <span class="arrow-shift" aria-hidden="true">→</span>
+            </span>
+            {
+              featuredGame.engine && (
+                <span class="font-mono text-xs text-muted">{featuredGame.engine} · Local save</span>
+              )
+            }
           </div>
         </div>
       </a>
     </section>
 
-    <!-- All Other Games Grid -->
-    <div id="games-grid" class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+    <!-- 4a. Secondary Flagship Pair (2-col wide cards -> 1 + 2 + 12 = exact balanced grid) -->
+    <div id="flagship-row" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 sm:mt-10">
       {
-        gridGames.map((game) => (
+        flagshipGames.map((game) => (
           <a
             href={game.href}
             data-astro-reload
             data-game-card
             data-categories={game.categories.join(',')}
-            style={`--card-accent: ${game.accent};`}
-            class="game-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised"
+            class="game-card game-link group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-card"
           >
-            <div class="relative h-52 overflow-hidden bg-[#0c1016] sm:h-56">
-              {game.banner === 'image' && game.image && (
-                <img
-                  src={game.image}
-                  alt={game.imageAlt ?? game.title}
-                  loading="lazy"
-                  decoding="async"
-                  class="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              )}
-              {game.banner === 'hexmap' && (
-                <svg
-                  viewBox={`0 0 ${art.width.toFixed(0)} ${art.height.toFixed(0)}`}
-                  class="block h-full w-full opacity-90 transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  {art.cells.map((cell) => (
-                    <polygon points={cell.points} fill={cell.fill} />
-                  ))}
-                </svg>
-              )}
-              {game.banner === 'skyline' && (
-                <svg
-                  viewBox={`0 0 ${city.W} ${city.H}`}
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMax slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="mc-sky" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#7fc0ee" />
-                      <stop offset="1" stop-color="#e3f1fa" />
-                    </linearGradient>
-                  </defs>
-                  <rect width={city.W} height={city.H} fill="url(#mc-sky)" />
-                  {city.rects.map((r) => (
-                    <rect x={r.x.toFixed(1)} y={r.y.toFixed(1)} width={r.w.toFixed(1)} height={r.h.toFixed(1)} fill={r.fill} />
-                  ))}
-                  {city.windows.map((w) => (
-                    <rect x={w.x.toFixed(1)} y={w.y.toFixed(1)} width="2" height="2.5" fill="#f6e7a8" opacity="0.8" />
-                  ))}
-                </svg>
-              )}
-              {game.banner === 'sea' && (
-                <svg
-                  viewBox={`0 0 ${ocean.W} ${ocean.H}`}
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <radialGradient id="pr-algae">
-                      <stop offset="0" stop-color="#2fae6a" stop-opacity="0.55" />
-                      <stop offset="1" stop-color="#2fae6a" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <rect width={ocean.W} height={ocean.H} fill="#04192a" />
-                  {ocean.blobs.map((b) => (
-                    <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r={b.r.toFixed(1)} fill="url(#pr-algae)" />
-                  ))}
-                  {ocean.critters.map((c) => (
-                    <g transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${((c.a * 180) / Math.PI).toFixed(0)})`}>
-                      <path d={`M${(-c.r).toFixed(1)} 0 Q${(-c.r * 1.8).toFixed(1)} ${(c.r * 0.5).toFixed(1)} ${(-c.r * 2.4).toFixed(1)} 0`} stroke={`hsl(${c.hue},55%,45%)`} stroke-width="0.8" fill="none" />
-                      {c.hunter ? (
-                        <path d={`M${(c.r * 1.4).toFixed(1)} 0 L${(-c.r * 0.6).toFixed(1)} ${c.r.toFixed(1)} L${(-c.r * 0.3).toFixed(1)} 0 L${(-c.r * 0.6).toFixed(1)} ${(-c.r).toFixed(1)}Z`} fill="#2f8f8a" />
-                      ) : (
-                        <ellipse rx={(c.r * 1.15).toFixed(1)} ry={(c.r * 0.85).toFixed(1)} fill={`hsl(${c.hue},65%,62%)`} />
-                      )}
-                    </g>
-                  ))}
-                </svg>
-              )}
-              {game.banner === 'orbits' && (
-                <svg
-                  viewBox={`0 0 ${system.W} ${system.H}`}
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <radialGradient id="sl-sun">
-                      <stop offset="0" stop-color="#fff2c4" />
-                      <stop offset="0.35" stop-color="#ffc46b" />
-                      <stop offset="1" stop-color="#ffc46b" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <rect width={system.W} height={system.H} fill="#060818" />
-                  {system.stars.map((s) => (
-                    <circle cx={s.x} cy={s.y} r="0.6" fill="#dfe6ff" opacity={s.o} />
-                  ))}
-                  {system.rings.map((r) => (
-                    <ellipse cx={system.cx} cy={system.cy} rx={r} ry={(r * 0.55).toFixed(1)} fill="none" stroke="#8fa0e0" stroke-opacity="0.22" stroke-width="0.7" />
-                  ))}
-                  <circle cx={system.cx} cy={system.cy} r="18" fill="url(#sl-sun)" />
-                  <path d={`M${system.planets[1].x.toFixed(1)} ${system.planets[1].y.toFixed(1)} C 150 20, 60 60, 140 120 S 330 150, ${system.planets[3].x.toFixed(1)} ${system.planets[3].y.toFixed(1)}`} fill="none" stroke="#ffc46b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.85" />
-                  {system.planets.map((p) => (
-                    <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r} fill={p.color} />
-                  ))}
-                </svg>
-              )}
-              {game.banner === 'cosmos' && (
-                <svg
-                  viewBox={`0 0 ${galaxy.W} ${galaxy.H}`}
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <radialGradient id="tu-core">
-                      <stop offset="0" stop-color="#fff6e0" />
-                      <stop offset="0.3" stop-color="#ffd9a8" stop-opacity="0.8" />
-                      <stop offset="1" stop-color="#a9b8ff" stop-opacity="0" />
-                    </radialGradient>
-                    <radialGradient id="tu-haze">
-                      <stop offset="0" stop-color="#6f7fe0" stop-opacity="0.35" />
-                      <stop offset="1" stop-color="#6f7fe0" stop-opacity="0" />
-                    </radialGradient>
-                    <radialGradient id="tu-world" cx="0.35" cy="0.35">
-                      <stop offset="0" stop-color="#9fe0c0" />
-                      <stop offset="0.6" stop-color="#3f8a8c" />
-                      <stop offset="1" stop-color="#14324a" />
-                    </radialGradient>
-                  </defs>
-                  <rect width={galaxy.W} height={galaxy.H} fill="#02030a" />
-                  {galaxy.field.map((s) => (
-                    <circle cx={s.x} cy={s.y} r="0.6" fill="#dfe6ff" opacity={s.o} />
-                  ))}
-                  <ellipse cx={galaxy.cx} cy={galaxy.cy} rx="230" ry="80" fill="url(#tu-haze)" />
-                  {galaxy.dots.map((d) => (
-                    <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={d.r.toFixed(2)} fill={d.c} opacity={d.o.toFixed(2)} />
-                  ))}
-                  <ellipse cx={galaxy.cx} cy={galaxy.cy} rx="34" ry="16" fill="url(#tu-core)" />
-                  <circle cx="412" cy="92" r="15" fill="url(#tu-world)" />
-                  <circle cx="412" cy="92" r="17" fill="none" stroke="#9fe0c0" stroke-opacity="0.35" />
-                </svg>
-              )}
-              {game.banner === 'lumi' && (
-                <svg
-                  viewBox={`0 0 ${vale.W} ${vale.H}`}
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="lq-sky" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#4f9ef0" />
-                      <stop offset="70%" stop-color="#bfe4ff" />
-                      <stop offset="100%" stop-color="#ffe2b8" />
-                    </linearGradient>
-                    <radialGradient id="lq-glow" cx="0.5" cy="0.5" r="0.5">
-                      <stop offset="0%" stop-color="#e8fbff" stop-opacity="0.95" />
-                      <stop offset="100%" stop-color="#8ff0ff" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <rect width={vale.W} height={vale.H} fill="url(#lq-sky)" />
-                  <path d="M0 92 L40 60 L74 82 L120 40 L162 76 L200 50 L250 84 L300 46 L342 78 L390 52 L430 74 L480 58 L480 150 L0 150 Z" fill="#9fb4d8" opacity="0.7" />
-                  <path d="M300 46 L314 58 L306 57 L300 52 L292 58 L286 56 Z M120 40 L134 52 L126 51 L120 46 L112 52 L106 50 Z" fill="#ffffff" opacity="0.9" />
-                  <ellipse cx="96" cy="44" rx="34" ry="9" fill="#ffffff" opacity="0.75" />
-                  <ellipse cx="378" cy="30" rx="44" ry="10" fill="#ffffff" opacity="0.7" />
-                  <path d="M0 118 Q90 92 170 104 Q250 116 330 92 Q400 74 480 98 L480 150 L0 150 Z" fill="#6fbf4a" />
-                  <path d="M190 104 Q240 66 290 100 Z" fill="#7fcf56" />
-                  <rect x="236" y="54" width="10" height="34" rx="2" fill="#e8e2d2" />
-                  <path d="M232 56 L250 56 L241 44 Z" fill="#3f7fd0" />
-                  <circle cx="241" cy="52" r="20" fill="url(#lq-glow)" />
-                  <path d="M238 52 L241 46 L244 52 L241 58 Z" fill="#bff4ff" />
-                  {vale.trees.map((t) => (
-                    <g>
-                      <rect x={(t.x - 1).toFixed(1)} y={t.y.toFixed(1)} width="2.4" height="8" fill="#7a5236" />
-                      <circle cx={t.x.toFixed(1)} cy={(t.y - 2).toFixed(1)} r={t.r.toFixed(1)} fill={t.pink ? '#ffb7d5' : '#3f8f3e'} />
-                      <circle cx={(t.x - t.r * 0.3).toFixed(1)} cy={(t.y - 2 - t.r * 0.35).toFixed(1)} r={(t.r * 0.5).toFixed(1)} fill={t.pink ? '#ffd2e6' : '#6fbf4a'} />
-                    </g>
-                  ))}
-                  <path d="M0 132 Q120 118 240 128 Q360 138 480 122 L480 150 L0 150 Z" fill="#8fd05a" />
-                  {vale.flowers.map((f) => (
-                    <circle cx={f.x.toFixed(1)} cy={f.y.toFixed(1)} r="1.6" fill={f.c} />
-                  ))}
-                  {vale.sparks.map((s) => (
-                    <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(1)} fill="#fff6c8" opacity="0.8" />
-                  ))}
-                  <g transform="translate(118 122)">
-                    <path d="M14 6 Q30 -6 30 -22 Q22 -12 16 -10 Z" fill="#ffcf5a" />
-                    <ellipse cx="0" cy="4" rx="13" ry="10" fill="#ff8a3d" />
-                    <circle cx="-8" cy="-8" r="10" fill="#ff8a3d" />
-                    <path d="M-16 -12 L-19 -26 L-9 -16 Z M-4 -15 L0 -28 L3 -14 Z" fill="#ff8a3d" />
-                    <ellipse cx="-11" cy="-4" rx="5" ry="3.4" fill="#fff1dc" />
-                    <circle cx="-12" cy="-10" r="1.9" fill="#3a1a0a" />
-                    <circle cx="-5" cy="-10" r="1.9" fill="#3a1a0a" />
-                  </g>
-                </svg>
-              )}
-              {game.banner === 'glyphs' && (
-                <svg
-                  viewBox={`0 0 ${field.W} ${field.H}`}
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMin slice"
-                  aria-hidden="true"
-                >
-                  <rect width={field.W} height={field.H} fill="#05070d" />
-                  {field.stars.map((st) => (
-                    <circle cx={st.x.toFixed(1)} cy={st.y.toFixed(1)} r={st.r.toFixed(2)} fill="#c8dcff" opacity="0.7" />
-                  ))}
-                  {field.glyphs.map((g) => (
-                    <g transform={`translate(${g.x} ${g.y}) scale(${g.s})`} fill="none" stroke="#7fe3ff" stroke-linecap="round" stroke-linejoin="round">
-                      <path d={g.d} stroke-width="17" opacity="0.16" />
-                      <path d={g.d} stroke-width="7" />
-                    </g>
-                  ))}
-                </svg>
-              )}
-              {game.banner === 'nichirin' && (
-                <svg
-                  viewBox="0 0 480 150"
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="nd-sky" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#120d24" />
-                      <stop offset="65%" stop-color="#28163a" />
-                      <stop offset="100%" stop-color="#481f38" />
-                    </linearGradient>
-                    <radialGradient id="nd-moon">
-                      <stop offset="0%" stop-color="#fff4e0" />
-                      <stop offset="55%" stop-color="#ffd5a8" stop-opacity="0.7" />
-                      <stop offset="100%" stop-color="#ff6b57" stop-opacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <rect width="480" height="150" fill="url(#nd-sky)" />
-                  <circle cx="352" cy="48" r="54" fill="url(#nd-moon)" />
-                  <circle cx="352" cy="48" r="21" fill="#fff5e6" opacity="0.92" />
-                  <path d="M0 112 L68 62 L134 94 L208 48 L286 96 L372 64 L480 104 L480 150 L0 150 Z" fill="#181028" opacity="0.85" />
-                  <path d="M0 124 L95 86 L186 116 L295 78 L404 114 L480 92 L480 150 L0 150 Z" fill="#0e0a1a" />
-                  <path d="M84 114 Q212 18 378 72" fill="none" stroke="#ff6b57" stroke-width="11" stroke-linecap="round" opacity="0.22" />
-                  <path d="M90 112 Q216 24 374 70" fill="none" stroke="#ff9d5c" stroke-width="4" stroke-linecap="round" opacity="0.9" />
-                  <path d="M124 126 Q236 52 346 84" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="0.75" />
-                  <g fill="#c084fc" opacity="0.65">
-                    <circle cx="48" cy="22" r="3" /><circle cx="58" cy="30" r="2.2" /><circle cx="42" cy="34" r="2" />
-                    <circle cx="110" cy="18" r="2.5" /><circle cx="118" cy="26" r="1.8" />
-                    <circle cx="430" cy="24" r="2.8" /><circle cx="442" cy="34" r="2" />
-                  </g>
-                </svg>
-              )}
-              {game.banner === 'redline' && (
-                <svg
-                  viewBox="0 0 480 150"
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="rc-sky" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#0b1528" />
-                      <stop offset="55%" stop-color="#1e2d52" />
-                      <stop offset="100%" stop-color="#d96b43" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="480" height="150" fill="url(#rc-sky)" />
-                  <circle cx="388" cy="86" r="28" fill="#ffb86c" opacity="0.45" />
-                  <rect x="0" y="92" width="480" height="58" fill="#0d1b32" />
-                  <path d="M0 92 L78 58 L156 80 L232 54 L318 92 Z" fill="#10182b" />
-                  <g stroke="#60a5fa" stroke-opacity="0.45" fill="none">
-                    <line x1="292" y1="30" x2="292" y2="94" stroke-width="3" />
-                    <line x1="418" y1="42" x2="418" y2="94" stroke-width="2.5" />
-                    <path d="M220 92 Q256 64 292 32 Q355 78 418 44 Q450 72 480 86" stroke-width="1.6" />
-                  </g>
-                  <path d="M0 150 L185 96 L248 96 L480 150 Z" fill="#141824" />
-                  <path d="M214 96 L156 150" stroke="#fbbf24" stroke-width="2" stroke-dasharray="8 8" opacity="0.85" />
-                  <path d="M92 142 Q178 122 212 98" fill="none" stroke="#ef4444" stroke-width="3" opacity="0.85" />
-                  <path d="M120 146 Q192 124 220 98" fill="none" stroke="#60a5fa" stroke-width="2.2" opacity="0.75" />
-                </svg>
-              )}
-              {game.banner === 'coastal' && (
-                <svg
-                  viewBox="0 0 480 150"
-                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
-                  preserveAspectRatio="xMidYMid slice"
-                  shape-rendering="crispEdges"
-                  aria-hidden="true"
-                >
-                  <rect width="480" height="22" fill="#181430" />
-                  <rect y="22" width="480" height="20" fill="#3a2352" />
-                  <rect y="42" width="480" height="18" fill="#8f3854" />
-                  <rect y="60" width="480" height="16" fill="#e86f42" />
-                  <rect y="76" width="480" height="12" fill="#ffc857" />
-                  <rect x="204" y="42" width="72" height="40" fill="#ffe36e" />
-                  <rect x="216" y="34" width="48" height="8" fill="#ffe36e" />
-                  <rect x="196" y="54" width="88" height="28" fill="#ff9b42" opacity="0.55" />
-                  <rect y="88" width="480" height="62" fill="#1c8aa8" />
-                  <rect y="88" width="480" height="6" fill="#46c2d8" />
-                  <rect y="98" width="480" height="4" fill="#2aa8c4" />
-                  <rect x="198" y="90" width="84" height="5" fill="#ffe36e" opacity="0.7" />
-                  <rect x="210" y="99" width="60" height="4" fill="#ff9b42" opacity="0.65" />
-                  <polygon points="0,150 184,88 296,88 480,150" fill="#2e2d3f" />
-                  <polygon points="0,150 14,150 188,88 184,88" fill="#e83b48" />
-                  <polygon points="466,150 480,150 296,88 292,88" fill="#e83b48" />
-                  <polygon points="236,88 244,88 250,150 230,150" fill="#fff2d6" opacity="0.85" />
-                  <rect x="208" y="106" width="64" height="16" fill="#e83b48" />
-                  <rect x="218" y="98" width="44" height="8" fill="#78d8ff" />
-                  <rect x="212" y="122" width="14" height="8" fill="#14141d" />
-                  <rect x="254" y="122" width="14" height="8" fill="#14141d" />
-                </svg>
-              )}
-
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0c1016] via-[#0c1016]/45 to-[#0c1016]/15" />
-
-              <div class="absolute left-3.5 right-3.5 top-3.5 flex items-center justify-between gap-2">
-                <span class="rounded-full border border-white/15 bg-zinc-950/65 px-2.5 py-0.5 font-mono text-[11px] text-zinc-100 backdrop-blur-md">
-                  {game.genreLabel}
-                </span>
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-950/65 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300 backdrop-blur-md">
-                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                  {game.status === 'playable' ? 'Playable' : 'Preview'}
-                </span>
-              </div>
-
-              <div class="absolute bottom-3.5 left-4 right-4">
-                <p
-                  class="text-[clamp(1.2rem,5vw,1.7rem)] font-bold leading-tight tracking-[0.08em] sm:tracking-[0.14em]"
-                  style={`font-family: 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; color: ${game.accent}`}
-                >
-                  {game.title.toUpperCase()}
-                </p>
-                <p class="mt-0.5 line-clamp-1 font-serif text-xs italic text-zinc-200 sm:text-sm">{game.tagline}</p>
-              </div>
+            <div class="overflow-hidden border-b border-line bg-[#141413]">
+              <img
+                src={game.image}
+                alt={game.imageAlt}
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                class="game-media block aspect-video w-full object-cover"
+              />
             </div>
 
             <div class="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
-              <div>
-                <p class="line-clamp-3 text-sm leading-relaxed text-muted">{game.description}</p>
-                <div class="mt-3.5 flex flex-wrap gap-1.5">
-                  {game.tags.map((tag) => (
-                    <span class="rounded-full border border-line bg-surface/60 px-2.5 py-0.5 text-xs text-muted">{tag}</span>
-                  ))}
-                </div>
+              <div class="min-w-0">
+                <p class="font-mono text-xs text-muted tabular-nums">
+                  <span>{game.index}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span>{game.genreLabel}</span>
+                </p>
+                <h3 class="mt-2 font-display text-2xl font-normal leading-[1.18] tracking-[-0.015em] text-ink transition-colors duration-150 group-hover:text-accent">
+                  {game.title}
+                </h3>
+                <p class="mt-2 line-clamp-2 text-sm leading-6 text-ink-secondary">
+                  {game.description}
+                </p>
               </div>
 
-              <div class="flex items-end justify-between gap-3 border-t border-line/70 pt-4">
-                <div class="min-w-0">
-                  {game.credits ? (
-                    <p class="truncate text-xs text-muted">
-                      Credits:{' '}
-                      {game.credits.map((c, i) => (
-                        <span>
-                          {i > 0 && ' · '}
-                          {c.label} ({c.license})
-                        </span>
-                      ))}
-                    </p>
-                  ) : (
-                    <p class="text-xs text-muted">Original assets &amp; code</p>
-                  )}
-                </div>
-                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white transition group-hover:brightness-110 dark:text-zinc-950">
-                  <span>{game.status === 'playable' ? 'Play' : 'Preview'}</span>
-                  <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+              <div class="flex items-center justify-between gap-4 border-t border-line pt-4">
+                <span class="truncate font-mono text-xs text-muted">{metaSummary(game)}</span>
+                <span class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-ink transition-colors duration-150 group-hover:text-accent">
+                  <span>Play</span>
+                  <span class="arrow-shift" aria-hidden="true">→</span>
                 </span>
               </div>
             </div>
@@ -762,143 +378,514 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
       }
     </div>
 
-    <!-- 3D Asset Registry & Animation Playground -->
-    <a
-      href="/play/assets/"
-      data-astro-reload
-      style="--card-accent: var(--accent);"
-      class="game-card group mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+    <!-- 4b. Full Catalog Grid (3-col desktop, 2-col tablet, 1-col mobile) -->
+    <div
+      id="games-grid"
+      class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <div class="min-w-0">
-        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">Open Assets · CC BY 4.0</p>
-        <h2 class="mt-1 text-base font-semibold tracking-tight sm:text-lg">
-          3D Asset Registry &amp; Animation Playground
-        </h2>
-        <p class="mt-1 text-sm text-muted">
-          Inspect rigged 3D characters, vehicles and props from these games, preview live animation clips, and export GLB or OBJ files.
-        </p>
-      </div>
-      <span class="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition group-hover:border-accent group-hover:text-accent">
-        <span>Open Registry</span>
-        <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
-      </span>
-    </a>
+      {
+        catalogGames.map((game) => (
+          <a
+            href={game.href}
+            data-astro-reload
+            data-game-card
+            data-categories={game.categories.join(',')}
+            class="game-card game-link group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-card"
+          >
+            <div class="overflow-hidden border-b border-line bg-[#141413]">
+              <img
+                src={game.image}
+                alt={game.imageAlt}
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                class="game-media block aspect-video w-full object-cover"
+              />
+            </div>
 
-    <p class="mt-8 text-center font-mono text-xs text-muted">More browser experiments are on the way.</p>
+            <div class="flex flex-1 flex-col justify-between gap-4 p-5">
+              <div class="min-w-0">
+                <p class="font-mono text-xs text-muted tabular-nums">
+                  <span>{game.index}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span>{game.genreLabel}</span>
+                </p>
+                <h3 class="mt-1.5 text-base font-medium leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+                  {game.title}
+                </h3>
+                <p class="mt-1.5 line-clamp-2 text-sm leading-6 text-ink-secondary">
+                  {game.description}
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 border-t border-line pt-3">
+                <span class="truncate font-mono text-[11px] text-muted">{metaSummary(game)}</span>
+                <span class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink transition-colors duration-150 group-hover:text-accent">
+                  <span>Play</span>
+                  <span class="arrow-shift" aria-hidden="true">→</span>
+                </span>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- 5. 3D Asset Registry & Animation Playground Strip -->
+    <section aria-labelledby="registry-heading" class="mt-16 border-t border-line pt-12">
+      <a
+        href="/play/assets/"
+        data-astro-reload
+        class="game-card game-link group grid overflow-hidden rounded-lg border border-line bg-surface-card md:grid-cols-12 md:items-center"
+      >
+        <div class="overflow-hidden border-b border-line bg-[#0e1218] md:col-span-5 md:border-r md:border-b-0">
+          <img
+            src="/games/asset-registry.webp"
+            alt="3D Asset Registry showing rigged characters including Tanjiro, Nezuko, Kurotsuki, and Feral Shadow Demon with action counts and GLB export buttons"
+            width="1280"
+            height="720"
+            loading="lazy"
+            decoding="async"
+            class="game-media block aspect-video w-full object-cover"
+          />
+        </div>
+
+        <div class="flex min-w-0 flex-col justify-between gap-5 p-6 sm:p-8 md:col-span-7">
+          <div>
+            <p class="font-mono text-xs text-muted">
+              Open assets <span aria-hidden="true">·</span> CC BY 4.0
+            </p>
+            <h2
+              id="registry-heading"
+              class="mt-2 font-display text-[clamp(1.375rem,2.6vw,1.875rem)] font-normal leading-tight tracking-[-0.02em] text-ink transition-colors duration-150 group-hover:text-accent"
+            >
+              3D Asset Registry &amp; Animation Playground
+            </h2>
+            <p class="mt-2.5 max-w-xl text-sm leading-6 text-ink-secondary">
+              Inspect 49 rigged characters, vehicles, and props across 7 Three.js games — preview 380 live animation clips and export GLB or OBJ files with attribution.
+            </p>
+          </div>
+
+          <div class="flex items-center">
+            <span class="touch-target inline-flex items-center gap-2 rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium text-ink transition-[border-color,color] duration-150 group-hover:border-accent group-hover:text-accent">
+              <span>Open registry</span>
+              <span class="arrow-shift" aria-hidden="true">→</span>
+            </span>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- Quiet License Attribution Colophon -->
+    {
+      allCredits.length > 0 && (
+        <footer class="mt-10 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted">
+          <span class="font-mono">Data &amp; asset credits:</span>
+          {allCredits.map((c, i) => (
+            <span>
+              {i > 0 && <span aria-hidden="true" class="mr-2">·</span>}
+              <a
+                href={c.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-accent"
+              >
+                {c.label}
+              </a>{' '}
+              <span class="font-mono text-[11px]">({c.license})</span>
+            </span>
+          ))}
+        </footer>
+      )
+    }
   </div>
 </BaseLayout>
 
 <style>
   .game-card {
-    transition:
-      transform 0.22s ease,
-      border-color 0.22s ease,
-      box-shadow 0.22s ease;
+    transition: border-color 180ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .game-media {
+    transition: transform 420ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .arrow-shift {
+    display: inline-block;
+    transition: transform 180ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .game-card.is-entering {
+    animation: cardEnter 280ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  @keyframes cardEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .chapter-btn[aria-selected='true'] .chapter-idx {
+    color: var(--accent);
+  }
+
+  .chapter-btn[aria-selected='true'] .chapter-name {
+    color: var(--ink);
+  }
+
+  .chapter-fill {
+    will-change: transform;
+  }
+
+  .filter-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .filter-scroll::-webkit-scrollbar {
+    display: none;
   }
 
   @media (hover: hover) {
     .game-card:hover {
-      transform: translateY(-3px);
-      border-color: color-mix(in oklab, var(--card-accent) 65%, var(--line));
-      box-shadow: 0 18px 36px -22px color-mix(in oklab, var(--card-accent) 45%, transparent);
+      border-color: var(--line-strong);
     }
-    .game-card:hover .game-card-media {
-      transform: scale(1.04);
+    .game-link:hover .game-media {
+      transform: scale(1.03);
+    }
+    .group:hover .arrow-shift {
+      transform: translateX(3px);
     }
   }
 
   @media (hover: none) {
     .game-card:active {
-      transform: scale(0.99);
-      border-color: color-mix(in oklab, var(--card-accent) 55%, var(--line));
+      border-color: var(--line-strong);
+      opacity: 0.96;
     }
   }
 
   @media (pointer: coarse) {
-    .filter-pill {
+    .filter-tab {
       min-height: 2.75rem;
-      padding-block: 0.5rem;
+      align-items: center;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+    .chapter-btn {
+      min-height: 2.75rem;
+      justify-content: center;
+    }
+    .reel-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
     }
   }
 
   @media (max-height: 500px) {
-    .arcade-hero {
-      padding-top: 1.25rem;
-      padding-bottom: 1.25rem;
+    .games-page {
+      padding-top: 1rem;
+      padding-bottom: 3rem;
     }
-    .featured-media {
-      min-height: 185px;
+    .games-hero {
+      padding-bottom: 1rem;
+    }
+    .reel-stage {
+      max-width: min(100%, calc((100dvh - 7.5rem) * 16 / 9));
+      margin-inline: auto;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .game-card,
-    .game-card * {
+    .game-media,
+    .arrow-shift {
       transition: none !important;
+      animation: none !important;
     }
-    .game-card:hover,
-    .game-card:active {
-      transform: none;
+    .game-link:hover .game-media,
+    .group:hover .arrow-shift {
+      transform: none !important;
     }
   }
 </style>
 
 <script>
-  const TOTAL = document.querySelectorAll('[data-game-card]').length;
+  interface ReelChapterClient {
+    index: string;
+    slug: string;
+    title: string;
+    genreLabel: string;
+    summary: string;
+    href: string;
+    startSec: number;
+  }
 
-  function applyFilter(filter: string) {
-    const cards = document.querySelectorAll<HTMLElement>('[data-game-card]');
-    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
-    const countEl = document.getElementById('games-count');
-    if (!cards.length || !buttons.length) return;
+  const BEAT_SEC = 2.0;
+  let pageAbort: AbortController | null = null;
+  let pageObserver: IntersectionObserver | null = null;
+  let rafId = 0;
 
-    let visible = 0;
-    for (const card of cards) {
-      const cats = (card.dataset.categories ?? '').split(',').filter(Boolean);
-      const match = filter === 'all' || cats.includes(filter);
-      card.classList.toggle('hidden', !match);
-      if (match) visible += 1;
+  function teardown() {
+    if (pageAbort) {
+      pageAbort.abort();
+      pageAbort = null;
     }
-
-    for (const btn of buttons) {
-      const active = btn.dataset.filterBtn === filter;
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.classList.toggle('border-accent', active);
-      btn.classList.toggle('bg-accent', active);
-      btn.classList.toggle('text-white', active);
-      btn.classList.toggle('shadow-sm', active);
-      btn.classList.toggle('dark:text-zinc-950', active);
-      btn.classList.toggle('border-line', !active);
-      btn.classList.toggle('bg-surface-raised', !active);
-      btn.classList.toggle('text-muted', !active);
-
-      const badge = btn.querySelector<HTMLElement>('[data-filter-badge]');
-      if (badge) {
-        badge.classList.toggle('bg-white/20', active);
-        badge.classList.toggle('text-white', active);
-        badge.classList.toggle('dark:bg-zinc-950/15', active);
-        badge.classList.toggle('dark:text-zinc-950', active);
-        badge.classList.toggle('bg-surface', !active);
-        badge.classList.toggle('text-muted', !active);
-      }
+    if (pageObserver) {
+      pageObserver.disconnect();
+      pageObserver = null;
     }
-
-    if (countEl) {
-      const total = cards.length || TOTAL;
-      countEl.textContent = `Showing ${visible} of ${total} games`;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
     }
   }
 
-  document.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const btn = target?.closest<HTMLButtonElement>('[data-filter-btn]');
-    if (!btn) return;
-    applyFilter(btn.dataset.filterBtn ?? 'all');
-  });
+  function initGamesPage() {
+    teardown();
 
-  document.addEventListener('astro:page-load', () => {
-    if (document.querySelector('[data-filter-btn]')) {
-      applyFilter('all');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-game-card]'));
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    if (!cards.length && !filterButtons.length) return;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+    pageAbort = ac;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const flagshipRow = document.getElementById('flagship-row');
+    const gamesGrid = document.getElementById('games-grid');
+    const countEl = document.getElementById('games-count');
+
+    // --- 1. Genre filter bar ---
+    function applyFilter(filter: string, animate: boolean) {
+      let visible = 0;
+      let flagshipVisible = 0;
+      let enterIdx = 0;
+
+      for (const card of cards) {
+        const cats = (card.dataset.categories ?? '').split(',').filter(Boolean);
+        const match = filter === 'all' || cats.includes(filter);
+        const wasHidden = card.classList.contains('hidden');
+        card.classList.toggle('hidden', !match);
+        card.classList.remove('is-entering');
+        card.style.animationDelay = '';
+
+        if (match) {
+          visible += 1;
+          if (flagshipRow && flagshipRow.contains(card)) flagshipVisible += 1;
+          if (animate && wasHidden && !reducedMotion.matches && enterIdx < 6) {
+            card.style.animationDelay = `${enterIdx * 40}ms`;
+            card.classList.add('is-entering');
+            enterIdx += 1;
+          }
+        }
+      }
+
+      if (flagshipRow) {
+        flagshipRow.classList.toggle('hidden', flagshipVisible === 0);
+      }
+      if (gamesGrid) {
+        gamesGrid.classList.toggle('mt-8', flagshipVisible === 0);
+        gamesGrid.classList.toggle('mt-6', flagshipVisible > 0);
+      }
+
+      for (const btn of filterButtons) {
+        const active = btn.dataset.filterBtn === filter;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('border-accent', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('font-normal', !active);
+        btn.classList.toggle('text-muted', !active);
+      }
+
+      if (countEl) {
+        countEl.textContent = `Showing ${visible} of ${cards.length}`;
+      }
     }
-  });
+
+    for (const btn of filterButtons) {
+      btn.addEventListener(
+        'click',
+        () => applyFilter(btn.dataset.filterBtn ?? 'all', true),
+        { signal },
+      );
+    }
+    applyFilter('all', false);
+
+    // --- 2. Showcase reel player & synced 6-chapter hairline strip ---
+    const stage = document.querySelector<HTMLElement>('[data-reel-chapters]');
+    const video = document.getElementById('showcase-video') as HTMLVideoElement | null;
+    if (!stage || !video) return;
+
+    let chapters: ReelChapterClient[] = [];
+    try {
+      chapters = JSON.parse(stage.dataset.reelChapters ?? '[]');
+    } catch {
+      return;
+    }
+    if (!chapters.length) return;
+
+    const chapterBtns = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-reel-chapter]'));
+    const chapterFills = chapterBtns.map((b) => b.querySelector<HTMLElement>('[data-chapter-fill]'));
+    const activeIndexEl = document.getElementById('reel-active-index');
+    const activeTitleEl = document.getElementById('reel-active-title');
+    const activeSummaryEl = document.getElementById('reel-active-summary');
+    const activeLinkEl = document.getElementById('reel-active-link') as HTMLAnchorElement | null;
+    const toggleBtn = document.getElementById('reel-toggle') as HTMLButtonElement | null;
+    const pauseIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-pause]');
+    const playIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-play]');
+
+    let userPaused = reducedMotion.matches;
+    let isVisible = true;
+    let lastActive = -1;
+
+    function syncPlayButton() {
+      if (!toggleBtn) return;
+      const paused = video.paused;
+      toggleBtn.setAttribute('aria-label', paused ? 'Play showcase reel' : 'Pause showcase reel');
+      toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseIcon?.classList.toggle('hidden', paused);
+      playIcon?.classList.toggle('hidden', !paused);
+    }
+
+    function renderProgress() {
+      const total = chapters.length * BEAT_SEC;
+      const t = ((video.currentTime || 0) % total + total) % total;
+      const idx = Math.min(chapters.length - 1, Math.floor(t / BEAT_SEC));
+      const localFrac = Math.max(0, Math.min(1, (t - idx * BEAT_SEC) / BEAT_SEC));
+
+      for (let i = 0; i < chapterBtns.length; i++) {
+        const fill = chapterFills[i];
+        if (!fill) continue;
+        const val = i < idx ? 1 : i === idx ? localFrac : 0;
+        fill.style.transform = `scaleX(${val.toFixed(4)})`;
+        if (idx !== lastActive) {
+          chapterBtns[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
+        }
+      }
+
+      if (idx !== lastActive) {
+        lastActive = idx;
+        const ch = chapters[idx];
+        if (activeIndexEl) activeIndexEl.textContent = ch.index;
+        if (activeTitleEl) activeTitleEl.textContent = ch.title;
+        if (activeSummaryEl) activeSummaryEl.textContent = `— ${ch.summary}`;
+        if (activeLinkEl) activeLinkEl.href = ch.href;
+      }
+    }
+
+    function startTick() {
+      if (rafId) return;
+      const step = () => {
+        rafId = 0;
+        renderProgress();
+        if (!video.paused && !video.ended && isVisible) {
+          rafId = requestAnimationFrame(step);
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    }
+
+    function stopTick() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function safePlay() {
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => syncPlayButton());
+      }
+    }
+
+    if (reducedMotion.matches) {
+      video.pause();
+    } else {
+      safePlay();
+    }
+
+    video.addEventListener(
+      'play',
+      () => {
+        syncPlayButton();
+        startTick();
+      },
+      { signal },
+    );
+    video.addEventListener(
+      'pause',
+      () => {
+        syncPlayButton();
+        stopTick();
+        renderProgress();
+      },
+      { signal },
+    );
+    video.addEventListener('seeked', renderProgress, { signal });
+    video.addEventListener('loadedmetadata', renderProgress, { signal });
+
+    toggleBtn?.addEventListener(
+      'click',
+      () => {
+        if (video.paused) {
+          userPaused = false;
+          safePlay();
+        } else {
+          userPaused = true;
+          video.pause();
+        }
+      },
+      { signal },
+    );
+
+    chapterBtns.forEach((btn, idx) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const ch = chapters[idx];
+          if (!ch) return;
+          // Land slightly inside the beat keyframe so the settled frame renders cleanly.
+          video.currentTime = ch.startSec + 0.08;
+          renderProgress();
+          if (video.paused && !userPaused && !reducedMotion.matches) {
+            safePlay();
+          }
+        },
+        { signal },
+      );
+    });
+
+    if ('IntersectionObserver' in window) {
+      pageObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isVisible = Boolean(entry?.isIntersecting);
+          if (!isVisible) {
+            video.pause();
+          } else if (!userPaused && !reducedMotion.matches) {
+            safePlay();
+          }
+        },
+        { threshold: 0.15 },
+      );
+      pageObserver.observe(stage);
+    }
+
+    renderProgress();
+    syncPlayButton();
+    if (!video.paused) startTick();
+  }
+
+  document.addEventListener('astro:before-swap', teardown);
+  document.addEventListener('astro:page-load', initGamesPage);
 </script>

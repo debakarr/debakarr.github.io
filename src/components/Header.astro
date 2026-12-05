@@ -4,7 +4,7 @@ import { siGithub } from 'simple-icons';
 import avatar from '../assets/avatar.png';
 
 interface Props {
-  /** Match the wider content column of post pages. */
+  /** Match the wider content column of wide pages. */
   wide?: boolean;
 }
 
@@ -18,102 +18,155 @@ const links = [
 const current = (active: boolean) => (active ? 'page' : undefined);
 ---
 
-<header
-  class="site-header sticky top-0 z-40 border-b border-line bg-surface/80 backdrop-blur-md"
->
+<header class="site-header sticky top-0 z-40 border-b border-line bg-surface/95">
   <div
     class:list={[
       'header-bar safe-px mx-auto flex h-16 items-center justify-between gap-4',
       wide ? 'max-w-6xl' : 'max-w-4xl',
     ]}
   >
-    <a href="/" class="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" aria-current={current(path === '/')}>
-      <Image src={avatar} alt="" width={28} height={28} densities={[1, 2]} loading="eager" class="h-7 w-7 rounded-full ring-2 ring-line" />
+    <a
+      href="/"
+      class="brand-link inline-flex min-h-11 items-center gap-3 text-[15px] font-medium text-ink"
+      aria-current={current(path === '/')}
+    >
+      <Image
+        src={avatar}
+        alt=""
+        width={24}
+        height={24}
+        densities={[1, 2]}
+        loading="eager"
+        class="h-6 w-6 rounded-[4px] border border-line object-cover"
+      />
       <span>Debakar Roy</span>
     </a>
 
-    <nav class="hidden items-center gap-1 text-sm md:flex" aria-label="Main">
-      {
-        links.map((l) => (
-          <a href={l.href} class="nav-link" aria-current={current(l.active)}>
-            {l.label}
-          </a>
-        ))
-      }
-      <a href="/resume/debakar_roy_resume.pdf" class="nav-link" target="_blank">Resume</a>
-      <span class="mx-1 h-4 w-px bg-line"></span>
-      <button type="button" id="search-open" class="nav-link flex items-center gap-1.5" aria-label="Search posts">
-        <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
-          <path
-            fill-rule="evenodd"
-            d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
-            clip-rule="evenodd"></path>
-        </svg>
-        <kbd class="hidden rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-muted lg:inline"
-          >⌘K</kbd
+    <nav class="hidden h-full items-center gap-6 text-sm md:flex" aria-label="Main">
+      <div class="flex h-full items-center gap-6">
+        {
+          links.map((l) => (
+            <a href={l.href} class="nav-link" aria-current={current(l.active)}>
+              {l.label}
+            </a>
+          ))
+        }
+        <a
+          href="/resume/debakar_roy_resume.pdf"
+          class="nav-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Resume</a
         >
-      </button>
-      <a
-        href="https://github.com/debakarr/debakarr.github.io"
-        title="Source on GitHub"
-        aria-label="Source on GitHub"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="nav-link"
-      >
-        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] fill-current" aria-hidden="true">
-          <path d={siGithub.path}></path>
-        </svg>
-      </a>
-      <button type="button" data-theme-toggle class="nav-link" aria-label="Toggle dark mode">
-        <svg
-          class="h-[18px] w-[18px] dark:hidden"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
+      </div>
+
+      <span class="h-4 w-px bg-line" aria-hidden="true"></span>
+
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          id="search-open"
+          class="search-trigger inline-flex items-center text-muted"
+          aria-label="Search posts"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path>
-        </svg>
-        <svg
-          class="hidden h-[18px] w-[18px] dark:block"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
+          <span class="search-box inline-flex h-8 items-center gap-2 rounded-md border border-line bg-surface-card px-2">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              class="h-4 w-4 shrink-0"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="m20 20-3.5-3.5"></path>
+            </svg>
+            <span class="hidden text-xs lg:inline">Search</span>
+            <kbd class="font-mono text-[11px] leading-none text-muted">⌘K</kbd>
+          </span>
+        </button>
+
+        <a
+          href="https://github.com/debakarr/debakarr.github.io"
+          title="Source on GitHub"
+          aria-label="Source on GitHub"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="icon-btn"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path>
-        </svg>
-      </button>
+          <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+            <path d={siGithub.path}></path>
+          </svg>
+        </a>
+
+        <button type="button" data-theme-toggle class="icon-btn" aria-label="Toggle color theme">
+          <svg
+            class="h-4 w-4 dark:hidden"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5Z"></path>
+          </svg>
+          <svg
+            class="hidden h-4 w-4 dark:block"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              stroke-linecap="round"
+              d="M12 2.5V5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"></path>
+          </svg>
+        </button>
+      </div>
     </nav>
 
     <button
       type="button"
       id="menu-toggle"
-      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted hover:text-ink md:hidden"
+      class="icon-btn -mr-2 inline-flex min-h-11 min-w-11 md:hidden"
       aria-label="Menu"
       aria-expanded="false"
       aria-controls="mobile-menu"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="icon-open h-6 w-6" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        class="icon-open h-5 w-5"
+        aria-hidden="true"
+      >
         <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
       </svg>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="icon-close hidden h-6 w-6" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        class="icon-close hidden h-5 w-5"
+        aria-hidden="true"
+      >
         <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
       </svg>
     </button>
   </div>
 
-  <div id="mobile-menu" hidden class="mobile-drawer safe-px border-t border-line pt-2 md:hidden">
-    <nav class="flex flex-col text-sm" aria-label="Mobile">
+  <div
+    id="mobile-menu"
+    hidden
+    class="mobile-drawer safe-px border-t border-line bg-surface-card pt-2 md:hidden"
+  >
+    <nav class="flex flex-col divide-y divide-line text-sm" aria-label="Mobile">
       {
         links.map((l) => (
           <a href={l.href} class="mobile-link" aria-current={current(l.active)}>
@@ -121,28 +174,56 @@ const current = (active: boolean) => (active ? 'page' : undefined);
           </a>
         ))
       }
-      <a href="/resume/debakar_roy_resume.pdf" class="mobile-link" target="_blank">Resume</a>
+      <a
+        href="/resume/debakar_roy_resume.pdf"
+        class="mobile-link"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Resume</a
+      >
       <button type="button" id="search-open-mobile" class="mobile-link text-left">Search</button>
     </nav>
-    <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-      <button type="button" data-theme-toggle class="mobile-chip">
-        <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
+      <button type="button" data-theme-toggle class="mobile-action">
+        <svg
+          class="h-4 w-4 dark:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
-            d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"></path>
+            d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5Z"></path>
         </svg>
-        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <svg
+          class="hidden h-4 w-4 dark:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
           <path
             stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"></path>
+            d="M12 2.5V5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"></path>
         </svg>
-        <span class="dark:hidden">Dark mode</span><span class="hidden dark:inline">Light mode</span>
+        <span class="dark:hidden">Dark mode</span>
+        <span class="hidden dark:inline">Light mode</span>
       </button>
-      <a href="https://github.com/debakarr/debakarr.github.io" target="_blank" rel="noopener noreferrer" class="mobile-chip">
-        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true"><path d={siGithub.path}></path></svg>
-        Source
+      <a
+        href="https://github.com/debakarr/debakarr.github.io"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mobile-action"
+      >
+        <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true">
+          <path d={siGithub.path}></path>
+        </svg>
+        <span>Source</span>
       </a>
     </div>
   </div>
@@ -152,12 +233,113 @@ const current = (active: boolean) => (active ? 'page' : undefined);
   .site-header {
     padding-top: env(safe-area-inset-top);
   }
+  .brand-link {
+    transition: opacity var(--dur-fast) var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .brand-link:hover {
+      opacity: 0.78;
+    }
+  }
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    color: var(--muted);
+    transition: color var(--dur-fast) var(--ease-out-expo);
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--accent);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition:
+      opacity var(--dur-fast) var(--ease-out-expo),
+      transform var(--dur-fast) var(--ease-out-expo);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .nav-link[aria-current='page']::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  .search-trigger {
+    cursor: pointer;
+    border-radius: 0.375rem;
+    transition: color var(--dur-fast) var(--ease-out-expo);
+  }
+  .search-box {
+    transition:
+      border-color var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo);
+  }
+  .icon-btn {
+    display: inline-flex;
+    height: 2rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo);
+  }
+  @media (min-width: 48rem) {
+    #menu-toggle,
+    #mobile-menu {
+      display: none;
+    }
+  }
+  @media (hover: hover) {
+    .nav-link:hover {
+      color: var(--ink);
+    }
+    .search-trigger:hover {
+      color: var(--ink);
+    }
+    .search-trigger:hover .search-box {
+      border-color: var(--line-strong);
+      background-color: var(--surface-raised);
+    }
+    .icon-btn:hover {
+      color: var(--ink);
+      background-color: var(--surface-raised);
+    }
+    .mobile-link:hover {
+      color: var(--ink);
+    }
+    .mobile-action:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+  }
+  @media (pointer: coarse) {
+    .nav-link,
+    .search-trigger,
+    .icon-btn {
+      min-height: 2.75rem;
+    }
+    .icon-btn {
+      min-width: 2.75rem;
+    }
+  }
   .mobile-drawer {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
     max-height: calc(100dvh - 4rem - env(safe-area-inset-top));
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    box-shadow: var(--shadow-float);
   }
   @media (max-height: 500px) {
     .header-bar {
@@ -173,52 +355,45 @@ const current = (active: boolean) => (active ? 'page' : undefined);
   #menu-toggle[aria-expanded='true'] .icon-close {
     display: block;
   }
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.5rem;
-    padding: 0.375rem 0.625rem;
-    color: var(--color-muted);
-    transition: color 0.15s ease, background-color 0.15s ease;
-  }
-  @media (pointer: coarse) {
-    .nav-link {
-      min-height: 2.75rem;
-      min-width: 2.75rem;
-    }
-  }
-  .nav-link:hover {
-    color: var(--color-ink);
-    background-color: var(--surface-raised);
-  }
-  .nav-link[aria-current='page'],
-  .mobile-link[aria-current='page'] {
-    color: var(--color-ink);
-    font-weight: 500;
-  }
   .mobile-link {
     display: flex;
     align-items: center;
     min-height: 2.75rem;
-    padding: 0.625rem 0.25rem;
-    color: var(--color-muted);
+    padding: 0.75rem 0;
+    color: var(--muted);
+    transition: color var(--dur-fast) var(--ease-out-expo);
   }
-  .mobile-link:hover {
-    color: var(--color-ink);
+  .mobile-link[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 500;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--accent);
   }
-  .mobile-chip {
+  .mobile-action {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
     border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    padding: 0.625rem 0.875rem;
-    color: var(--color-muted);
+    border-radius: 0.375rem;
+    background-color: var(--surface);
+    padding: 0.5rem 0.75rem;
+    color: var(--muted);
+    transition:
+      color var(--dur-fast) var(--ease-out-expo),
+      border-color var(--dur-fast) var(--ease-out-expo);
   }
-  .mobile-chip:hover {
-    color: var(--color-ink);
+  @media (prefers-reduced-motion: reduce) {
+    .brand-link,
+    .nav-link,
+    .nav-link::after,
+    .search-trigger,
+    .search-box,
+    .icon-btn,
+    .mobile-link,
+    .mobile-action {
+      transition: none;
+    }
   }
 </style>
 

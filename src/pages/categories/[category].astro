@@ -4,8 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
 import { slugify } from '../../utils';
 
-const posts = await getCollection('posts');
-
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
   const categories = new Set<string>();
@@ -14,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { category } = Astro.props;
-const tagged = posts
+const tagged = (await getCollection('posts'))
   .filter((p) => !p.data.draft && p.data.categories.some((c) => slugify(c) === category))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const display =
@@ -22,10 +20,34 @@ const display =
 ---
 
 <BaseLayout title={`${display} — Debakar Roy`} description={`Posts in the ${display} category.`}>
-  <div class="py-6 sm:py-10">
-    <a href="/tags" class="touch-target text-sm text-muted transition-colors hover:text-accent">← All topics</a>
-    <h1 class="mb-2 mt-4 break-words text-[clamp(1.625rem,5vw,1.875rem)] font-bold tracking-tight">{display}</h1>
-    <p class="mb-8 text-sm text-muted">{tagged.length} {tagged.length === 1 ? 'post' : 'posts'}</p>
-    <PostList posts={tagged} />
+  <div class="pt-10 pb-20 sm:pt-16 sm:pb-24">
+    <header class="pb-8 sm:pb-10">
+      <a
+        href="/tags"
+        class="touch-target inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent"
+      >
+        <span aria-hidden="true">←</span> Topics
+      </a>
+      <p class="mt-6 font-mono text-xs text-muted">Category</p>
+      <div class="mt-2 flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="page-title break-words">{display}</h1>
+        <p class="font-mono text-xs text-muted tabular-nums">
+          {tagged.length} {tagged.length === 1 ? 'article' : 'articles'}
+        </p>
+      </div>
+    </header>
+
+    <PostList posts={tagged} descriptions />
   </div>
 </BaseLayout>
+
+<style>
+  .page-title {
+    font-family: var(--font-display, 'Newsreader Variable', 'Newsreader', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+</style>

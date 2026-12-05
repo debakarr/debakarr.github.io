@@ -14,7 +14,13 @@ for (const post of posts) {
     tagCounts.set(slug, entry);
   }
 }
-const tags = [...tagCounts.entries()].sort((a, b) => b[1].count - a[1].count);
+const tags = [...tagCounts.entries()].sort(
+  (a, b) => b[1].count - a[1].count || a[1].display.localeCompare(b[1].display)
+);
+const recurringTags = tags.filter(([, { count }]) => count >= 2);
+const singleTags = tags
+  .filter(([, { count }]) => count === 1)
+  .sort((a, b) => a[1].display.localeCompare(b[1].display));
 
 const categoryCounts = new Map<string, { display: string; count: number }>();
 for (const post of posts) {
@@ -25,41 +31,182 @@ for (const post of posts) {
     categoryCounts.set(slug, entry);
   }
 }
-const categories = [...categoryCounts.entries()].sort((a, b) => b[1].count - a[1].count);
+const categories = [...categoryCounts.entries()].sort(
+  (a, b) => b[1].count - a[1].count || a[1].display.localeCompare(b[1].display)
+);
 ---
 
 <BaseLayout title="Topics — Debakar Roy" description="Browse posts by category and tag.">
-  <div class="py-6 sm:py-10">
-    <h1 class="mb-2 text-[clamp(1.625rem,5vw,1.875rem)] font-bold tracking-tight">Topics</h1>
-    <p class="mb-8 text-sm text-muted">
-      {categories.length} categories and {tags.length} tags across {posts.length} posts.
-    </p>
+  <div class="pt-10 pb-20 sm:pt-16 sm:pb-24">
+    <header class="border-b border-line pb-8 sm:pb-10">
+      <p class="font-mono text-xs text-muted">Index</p>
+      <div class="mt-3 flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="page-title">Topics</h1>
+        <p class="font-mono text-xs text-muted tabular-nums">
+          {categories.length} categories <span aria-hidden="true">·</span> {tags.length} tags{' '}
+          <span aria-hidden="true">·</span> {posts.length} articles
+        </p>
+      </div>
+    </header>
 
-    <h2 class="mb-4 text-lg font-semibold tracking-tight">Categories</h2>
-    <div class="mb-12 flex flex-wrap gap-x-1.5 gap-y-2">
-      {
-        categories.map(([slug, { display, count }]) => (
-          <a
-            href={`/categories/${slug}`}
-            class="touch-target group rounded-full border border-line px-3.5 py-1.5 text-sm transition-colors hover:border-accent"
-          >
-            <span class="font-medium group-hover:text-accent">{display}</span>
-            <span class="ml-1.5 font-mono text-xs text-muted tabular-nums">{count}</span>
-          </a>
-        ))
-      }
-    </div>
+    <section class="pt-12 pb-16">
+      <div class="mb-6 flex items-baseline justify-between gap-4">
+        <h2 class="section-heading">Categories</h2>
+        <span class="font-mono text-xs text-muted tabular-nums">{categories.length} total</span>
+      </div>
+      <ul class="index-grid grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+        {
+          categories.map(([slug, { display, count }]) => (
+            <li class="border-b border-line">
+              <a
+                href={`/categories/${slug}`}
+                class="index-row touch-target group flex w-full items-baseline justify-between gap-4 py-2.5 text-sm"
+              >
+                <span class="index-label truncate font-medium text-ink">{display}</span>
+                <span class="shrink-0 font-mono text-xs text-muted tabular-nums">
+                  {String(count).padStart(2, '0')}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-    <h2 class="mb-4 text-lg font-semibold tracking-tight">Tags</h2>
-    <div class="flex flex-wrap gap-x-1 gap-y-2">
+    <section class="border-t border-line pt-12">
+      <div class="mb-6 flex items-baseline justify-between gap-4">
+        <h2 class="section-heading">Tags</h2>
+        <span class="font-mono text-xs text-muted tabular-nums">
+          {recurringTags.length} recurring <span aria-hidden="true">·</span> {singleTags.length} single-post
+        </span>
+      </div>
+      <ul class="index-grid grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+        {
+          recurringTags.map(([slug, { display, count }]) => (
+            <li class="border-b border-line">
+              <a
+                href={`/tags/${slug}`}
+                class="index-row touch-target group flex w-full items-baseline justify-between gap-4 py-2.5 text-sm"
+              >
+                <span class="index-label truncate text-ink">
+                  <span class="text-muted" aria-hidden="true">#</span>
+                  {display}
+                </span>
+                <span class="shrink-0 font-mono text-xs text-muted tabular-nums">
+                  {String(count).padStart(2, '0')}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
       {
-        tags.map(([slug, { display, count }]) => (
-          <a href={`/tags/${slug}`} class="touch-target group px-2 py-1 text-sm">
-            <span class="font-medium group-hover:text-accent">#{display}</span>
-            <span class="ml-1 font-mono text-xs text-muted tabular-nums">{count}</span>
-          </a>
-        ))
+        singleTags.length > 0 && (
+          <details class="singletons mt-8 border-y border-line">
+            <summary class="singletons-summary flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm text-ink select-none">
+              <span class="inline-flex items-baseline gap-2">
+                <span class="singletons-chev font-mono text-xs text-muted" aria-hidden="true">▸</span>
+                <span class="font-medium">Single-post tags</span>
+                <span class="font-mono text-xs text-muted">A–Z</span>
+              </span>
+              <span class="font-mono text-xs text-muted tabular-nums">{singleTags.length}</span>
+            </summary>
+            <ul class="index-grid grid border-t border-line pb-4 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+              {singleTags.map(([slug, { display, count }]) => (
+                <li class="border-b border-line">
+                  <a
+                    href={`/tags/${slug}`}
+                    class="index-row touch-target group flex w-full items-baseline justify-between gap-4 py-2 text-sm"
+                  >
+                    <span class="index-label truncate text-muted">
+                      <span aria-hidden="true">#</span>
+                      {display}
+                    </span>
+                    <span class="shrink-0 font-mono text-xs text-muted tabular-nums">
+                      {String(count).padStart(2, '0')}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
       }
-    </div>
+    </section>
   </div>
 </BaseLayout>
+
+<style>
+  .page-title {
+    font-family: var(--font-display, 'Newsreader Variable', 'Newsreader', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .section-heading {
+    font-family: var(--font-display, 'Newsreader Variable', 'Newsreader', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .index-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .index-row {
+    transition-property: color, transform;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .index-label {
+    transition-property: color;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .index-row:focus-visible,
+  .singletons-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+  .singletons-summary::-webkit-details-marker {
+    display: none;
+  }
+  .singletons-chev {
+    display: inline-block;
+    transition-property: transform, color;
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .singletons[open] .singletons-chev {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
+  @media (hover: hover) {
+    .index-row:hover {
+      transform: translateX(3px);
+    }
+    .index-row:hover .index-label {
+      color: var(--accent);
+    }
+    .singletons-summary:hover {
+      color: var(--accent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .index-row,
+    .index-label,
+    .singletons-chev {
+      transition: none;
+    }
+    .index-row:hover {
+      transform: none;
+    }
+  }
+</style>

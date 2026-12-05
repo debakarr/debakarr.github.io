@@ -1,29 +1,48 @@
 ---
 import SocialLinks from './SocialLinks.astro';
 
+interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-line">
-  <div class="safe-px mx-auto flex max-w-4xl flex-col items-center gap-4 pt-10 pb-[max(2.5rem,calc(1.5rem+env(safe-area-inset-bottom)))]">
-    <SocialLinks />
-    <p class="text-center text-xs leading-relaxed text-muted">
-      © {year} Debakar Roy · Built with
-      <a
-        href="https://astro.build"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-accent hover:underline">Astro</a
-      >
-      &amp;
-      <a
-        href="https://tailwindcss.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-accent hover:underline">Tailwind CSS</a
-      >
-      ·
-      <a href="/rss.xml" class="hover:text-accent">RSS</a>
-    </p>
+  <div
+    class:list={[
+      'safe-px mx-auto flex flex-col gap-4 pt-8 pb-[max(2.5rem,calc(1.5rem+env(safe-area-inset-bottom)))] sm:flex-row sm:items-center sm:justify-between',
+      wide ? 'max-w-6xl' : 'max-w-4xl',
+    ]}
+  >
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+      <span class="font-mono tabular-nums">© {year} Debakar Roy</span>
+      <span class="text-line-strong" aria-hidden="true">·</span>
+      <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Footer">
+        <a href="/posts" class="footer-link touch-target">Posts</a>
+        <a href="/tags" class="footer-link touch-target">Topics</a>
+        <a href="/games" class="footer-link touch-target">Games</a>
+        <a href="/rss.xml" class="footer-link touch-target">RSS</a>
+      </nav>
+    </div>
+    <SocialLinks class="sm:justify-end" />
   </div>
 </footer>
+
+<style>
+  .footer-link {
+    color: var(--muted);
+    transition: color var(--dur-fast) var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .footer-link:hover {
+      color: var(--ink);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-link {
+      transition: none;
+    }
+  }
+</style>
