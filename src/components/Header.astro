@@ -19,15 +19,15 @@ const current = (active: boolean) => (active ? 'page' : undefined);
 ---
 
 <header
-  class="sticky top-0 z-40 border-b border-line bg-surface/80 backdrop-blur-md"
+  class="site-header sticky top-0 z-40 border-b border-line bg-surface/80 backdrop-blur-md"
 >
   <div
     class:list={[
-      'mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6',
+      'header-bar safe-px mx-auto flex h-16 items-center justify-between gap-4',
       wide ? 'max-w-6xl' : 'max-w-4xl',
     ]}
   >
-    <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight" aria-current={current(path === '/')}>
+    <a href="/" class="inline-flex min-h-11 items-center gap-2.5 font-semibold tracking-tight" aria-current={current(path === '/')}>
       <Image src={avatar} alt="" width={28} height={28} densities={[1, 2]} loading="eager" class="h-7 w-7 rounded-full ring-2 ring-line" />
       <span>Debakar Roy</span>
     </a>
@@ -98,18 +98,21 @@ const current = (active: boolean) => (active ? 'page' : undefined);
     <button
       type="button"
       id="menu-toggle"
-      class="rounded-lg p-2 text-muted hover:text-ink md:hidden"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-muted hover:text-ink md:hidden"
       aria-label="Menu"
       aria-expanded="false"
       aria-controls="mobile-menu"
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-6 w-6" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="icon-open h-6 w-6" aria-hidden="true">
         <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
+      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="icon-close hidden h-6 w-6" aria-hidden="true">
+        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
       </svg>
     </button>
   </div>
 
-  <div id="mobile-menu" hidden class="border-t border-line px-4 pb-4 pt-2 md:hidden">
+  <div id="mobile-menu" hidden class="mobile-drawer safe-px border-t border-line pt-2 md:hidden">
     <nav class="flex flex-col text-sm" aria-label="Mobile">
       {
         links.map((l) => (
@@ -121,7 +124,7 @@ const current = (active: boolean) => (active ? 'page' : undefined);
       <a href="/resume/debakar_roy_resume.pdf" class="mobile-link" target="_blank">Resume</a>
       <button type="button" id="search-open-mobile" class="mobile-link text-left">Search</button>
     </nav>
-    <div class="mt-2 flex items-center gap-2 border-t border-line pt-3 text-sm">
+    <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
       <button type="button" data-theme-toggle class="mobile-chip">
         <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path
@@ -146,13 +149,44 @@ const current = (active: boolean) => (active ? 'page' : undefined);
 </header>
 
 <style>
+  .site-header {
+    padding-top: env(safe-area-inset-top);
+  }
+  .mobile-drawer {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 4rem - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  @media (max-height: 500px) {
+    .header-bar {
+      height: 3.25rem;
+    }
+    .mobile-drawer {
+      max-height: calc(100dvh - 3.25rem - env(safe-area-inset-top));
+    }
+  }
+  #menu-toggle[aria-expanded='true'] .icon-open {
+    display: none;
+  }
+  #menu-toggle[aria-expanded='true'] .icon-close {
+    display: block;
+  }
   .nav-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     border-radius: 0.5rem;
     padding: 0.375rem 0.625rem;
     color: var(--color-muted);
     transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  @media (pointer: coarse) {
+    .nav-link {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
   }
   .nav-link:hover {
     color: var(--color-ink);
@@ -164,6 +198,9 @@ const current = (active: boolean) => (active ? 'page' : undefined);
     font-weight: 500;
   }
   .mobile-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
     padding: 0.625rem 0.25rem;
     color: var(--color-muted);
   }
@@ -174,6 +211,7 @@ const current = (active: boolean) => (active ? 'page' : undefined);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-height: 2.75rem;
     border: 1px solid var(--line);
     border-radius: 0.5rem;
     padding: 0.625rem 0.875rem;
@@ -187,6 +225,15 @@ const current = (active: boolean) => (active ? 'page' : undefined);
 <script>
   // View transitions swap the header DOM on navigation while module scripts run
   // only once: delegate clicks on `document` so handlers keep working.
+  function closeMenu(restoreFocus = false) {
+    const menu = document.getElementById('mobile-menu');
+    const menuBtn = document.getElementById('menu-toggle');
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    menuBtn?.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && menuBtn instanceof HTMLElement) menuBtn.focus();
+  }
+
   document.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target : null;
     if (!target) return;
@@ -206,6 +253,25 @@ const current = (active: boolean) => (active ? 'page' : undefined);
       const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
       menuBtn.setAttribute('aria-expanded', String(!expanded));
       menu?.toggleAttribute('hidden', expanded);
+      return;
     }
+
+    if (target.closest('#mobile-menu a, #search-open-mobile')) {
+      closeMenu();
+      return;
+    }
+
+    if (!target.closest('header')) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu(true);
+  });
+
+  document.addEventListener('astro:after-swap', () => closeMenu());
+  matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+    if (e.matches) closeMenu();
   });
 </script>

@@ -16,7 +16,18 @@ export interface GameEntry {
   /** Accent color used on the card. */
   accent: string;
   /** Which generated banner or image the card shows. */
-  banner: 'hexmap' | 'skyline' | 'glyphs' | 'sea' | 'orbits' | 'lumi' | 'cosmos' | 'image';
+  banner:
+    | 'hexmap'
+    | 'skyline'
+    | 'glyphs'
+    | 'sea'
+    | 'orbits'
+    | 'lumi'
+    | 'cosmos'
+    | 'nichirin'
+    | 'redline'
+    | 'coastal'
+    | 'image';
   image?: string;
   imageAlt?: string;
   highlights?: { label: string; value: string }[];
@@ -52,6 +63,20 @@ export const games: GameEntry[] = [
     ],
   },
   {
+    slug: 'nichirin-dawn',
+    title: 'Nichirin Dawn',
+    tagline: 'Breathe steady. Cut through the Taisho night.',
+    description:
+      'Third-person 3D cel-shaded anime sword action set across a haunted Taisho mountain region. Fight alongside Nezuko with Water Breathing, Hinokami Kagura combos, blade trails, and Total Concentration parries.',
+    href: '/play/nichirin-dawn/',
+    status: 'playable',
+    genreLabel: '3D Sword Action',
+    categories: ['3d'],
+    tags: ['3D', 'Action', 'Cel-shaded', 'Combat', 'Single player'],
+    accent: '#ff6b57',
+    banner: 'nichirin',
+  },
+  {
     slug: 'redline-coast',
     title: 'Redline Coast',
     tagline: 'Carve sunset hairpins, duel across a storm bridge, and jump the departing ferry.',
@@ -67,6 +92,20 @@ export const games: GameEntry[] = [
     image: '/games/redline-coast.jpg',
     imageAlt:
       'Matte midnight-blue twin-turbo coupe firing blue Stage 2 nitrous flames across a rain-slicked suspension bridge behind the matte-black Apex Rival hypercar',
+  },
+  {
+    slug: 'coastal-drift',
+    title: 'Coastal Drift',
+    tagline: 'Pure Canvas 2D Mode 7 pixel-art peninsula racing.',
+    description:
+      'Slide a retro wedge coupe along a sun-drenched Mediterranean peninsula with sprite-stacked 3D silhouettes and seamless overhead, chase, and interactive first-person cockpit cameras.',
+    href: '/play/coastal-drift/',
+    status: 'playable',
+    genreLabel: '2.5D Mode 7 Racer',
+    categories: ['3d'],
+    tags: ['2.5D', 'Pixel art', 'Mode 7', 'Racing', 'Single player'],
+    accent: '#ff9b42',
+    banner: 'coastal',
   },
   {
     slug: 'paper-glider-post',

@@ -36,21 +36,21 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
 
 <BaseLayout title="Posts — Debakar Roy" description="All blog posts by Debakar Roy.">
-  <div class="py-10">
-    <h1 class="mb-3 text-3xl font-bold tracking-tight">Posts</h1>
+  <div class="py-6 sm:py-10">
+    <h1 class="mb-3 text-[clamp(1.625rem,5vw,1.875rem)] font-bold tracking-tight">Posts</h1>
     <p class="mb-6 text-sm text-muted">{posts.length} posts and counting.</p>
     <div class="mb-10 flex flex-wrap items-center gap-2">
       {
         topCategories.map((category) => (
           <a
             href={`/categories/${slugify(category)}`}
-            class="rounded-full border border-line px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent"
+            class="touch-target rounded-full border border-line px-3 py-1 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent"
           >
             {category}
           </a>
         ))
       }
-      <a href="/tags" class="px-1 text-xs font-medium text-muted transition-colors hover:text-accent">All topics →</a>
+      <a href="/tags" class="touch-target px-1 text-xs font-medium text-muted transition-colors hover:text-accent">All topics →</a>
     </div>
 
     {
@@ -59,7 +59,7 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
           <h2 class="mb-2 font-mono text-sm font-semibold text-accent">{year}</h2>
           {year === seriesYear && (
             <details class="series mb-1 border-b border-line">
-              <summary class="flex cursor-pointer list-none flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <summary class="flex min-h-11 cursor-pointer list-none flex-col justify-center gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                 <span class="font-medium">
                   <span class="series-chev" aria-hidden="true">
                     ▸

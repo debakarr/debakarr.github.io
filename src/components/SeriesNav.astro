@@ -122,15 +122,16 @@ const next = current < 29 ? current + 1 : null;
     background: var(--surface-raised);
     font-size: 0.85rem;
   }
-  .seriesnav details { padding: 0.7rem 0.9rem 0; }
+  .seriesnav details { padding: 0 0.9rem; }
   .seriesnav summary {
     cursor: pointer;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
+    min-height: 2.75rem;
     font-weight: 650;
-    padding-bottom: 0.7rem;
+    padding: 0.625rem 0;
     list-style: none;
   }
   .seriesnav summary::-webkit-details-marker { display: none; }
@@ -139,8 +140,10 @@ const next = current < 29 ? current + 1 : null;
     display: grid;
     gap: 0.9rem;
     padding-bottom: 0.9rem;
-    max-height: 50vh;
+    max-height: 50dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
   @media (min-width: 720px) { .seriesnav-body { grid-template-columns: 1fr 1fr; } }
   .seriesnav-partname {
@@ -152,16 +155,30 @@ const next = current < 29 ? current + 1 : null;
     margin: 0 0 0.3rem;
   }
   .seriesnav ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; }
-  .seriesnav ol a { color: var(--muted); text-decoration: none; }
+  .seriesnav ol a { display: block; padding: 0.15rem 0; color: var(--muted); text-decoration: none; }
   .seriesnav ol a:hover { color: var(--accent-strong); text-decoration: underline; }
-  .seriesnav-current { color: var(--accent-strong); font-weight: 650; }
+  .seriesnav-current { display: block; padding: 0.15rem 0; color: var(--accent-strong); font-weight: 650; }
   .seriesnav-prevnext {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
     border-top: 1px solid var(--line);
-    padding: 0.6rem 0.9rem;
+    padding: 0.25rem 0.9rem;
     font-weight: 600;
   }
-  .seriesnav-prevnext a { color: var(--accent-strong); text-decoration: none; }
+  .seriesnav-prevnext a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--accent-strong);
+    text-decoration: none;
+  }
   .seriesnav-prevnext a:hover { text-decoration: underline; }
+  @media (pointer: coarse) {
+    .seriesnav ol a,
+    .seriesnav-current {
+      padding: 0.45rem 0;
+    }
+  }
 </style>

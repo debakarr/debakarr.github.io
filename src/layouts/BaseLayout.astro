@@ -27,7 +27,7 @@ const isPost = /^\/posts\/.+/.test(Astro.url.pathname);
 <html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -60,11 +60,11 @@ const isPost = /^\/posts\/.+/.test(Astro.url.pathname);
   <body class="flex min-h-dvh flex-col font-sans antialiased">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface-raised focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-accent"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-[max(1rem,env(safe-area-inset-left))] focus:top-[max(0.75rem,env(safe-area-inset-top))] focus:z-50 focus:rounded-lg focus:bg-surface-raised focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:ring-2 focus:ring-accent"
       >Skip to content</a
     >
     <Header wide={wide} />
-    <main id="main" class:list={['mx-auto w-full flex-1 px-4 sm:px-6', wide ? 'max-w-6xl' : 'max-w-4xl']}>
+    <main id="main" class:list={['safe-px mx-auto w-full flex-1', wide ? 'max-w-6xl' : 'max-w-4xl']}>
       <slot />
     </main>
     <Footer />

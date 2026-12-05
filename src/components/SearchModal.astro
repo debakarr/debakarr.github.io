@@ -1,13 +1,20 @@
 ---
 ---
 
-<div id="search-modal" hidden class="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Search posts">
+<div
+  id="search-modal"
+  hidden
+  class="search-modal fixed inset-0 z-50 flex items-start justify-center"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search posts"
+>
   <div
     class="absolute inset-0 bg-zinc-950/40 backdrop-blur-sm dark:bg-black/60"
     data-search-close
   ></div>
   <div
-    class="relative mx-auto mt-[12vh] flex w-[calc(100%-2rem)] max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl"
+    class="search-card relative flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-2xl"
   >
     <div class="flex items-center gap-3 border-b border-line px-4">
       <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 shrink-0 text-muted" aria-hidden="true">
@@ -24,26 +31,58 @@
         aria-controls="search-results"
         autocomplete="off"
         spellcheck="false"
-        class="h-13 w-full bg-transparent py-4 text-sm outline-none placeholder:text-muted"
+        class="h-13 w-full bg-transparent py-3 text-base outline-none placeholder:text-muted sm:py-4 sm:text-sm"
       />
       <button
         type="button"
         data-search-close
         aria-label="Close search"
-        class="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-muted hover:text-ink"
+        class="-mr-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-muted hover:text-ink"
       >
-        esc
+        <span class="rounded border border-line px-1.5 py-0.5 font-mono text-[10px]">esc</span>
       </button>
     </div>
-    <div id="search-results" class="max-h-[55vh] overflow-y-auto p-2" role="listbox"></div>
+    <div id="search-results" class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" role="listbox"></div>
   </div>
 </div>
 
 <style>
+  .search-modal[hidden] {
+    display: none;
+  }
+  .search-modal {
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-left: max(1rem, env(safe-area-inset-left));
+  }
+  .search-card {
+    margin-top: min(10dvh, 5rem);
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom) - min(10dvh, 5rem));
+  }
+  #search-results {
+    max-height: 55dvh;
+    -webkit-overflow-scrolling: touch;
+  }
+  @media (max-height: 500px) {
+    .search-card {
+      margin-top: 0;
+      max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    }
+    #search-results {
+      max-height: none;
+    }
+  }
+  @media (pointer: coarse) {
+    #search-input {
+      font-size: 1rem;
+    }
+  }
   /* Results are injected at runtime, so they don't carry Astro's scope
      attribute: reach them through the (scoped) results container. */
   #search-results :global(.result) {
     display: block;
+    min-height: 2.75rem;
     padding: 0.625rem 0.75rem;
     border-radius: 0.625rem;
   }
@@ -53,9 +92,10 @@
   }
   #search-results :global(.result-title) {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.25rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-ink);
@@ -225,10 +265,21 @@
     if (!target) return;
     if (target.closest('#search-open, #search-open-mobile')) {
       e.preventDefault();
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenu && !mobileMenu.hidden) {
+        mobileMenu.hidden = true;
+        document.getElementById('menu-toggle')?.setAttribute('aria-expanded', 'false');
+      }
       open();
     } else if (target.closest('[data-search-close]')) {
       close();
+    } else if (target.closest('#search-results .result')) {
+      document.body.style.overflow = '';
     }
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    document.body.style.overflow = '';
   });
 
   document.addEventListener('input', (e) => {

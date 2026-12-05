@@ -31,14 +31,14 @@ const toc = headings.filter((h) => h.depth <= 3);
           post.data.categories.map((category) => (
             <a
               href={`/categories/${slugify(category)}`}
-              class="rounded-full bg-surface-raised px-2.5 py-0.5 text-xs font-medium text-muted transition-colors hover:text-accent"
+              class="touch-target rounded-full bg-surface-raised px-2.5 py-0.5 text-xs font-medium text-muted transition-colors hover:text-accent"
             >
               {category}
             </a>
           ))
         }
       </div>
-      <h1 class="text-balance text-3xl font-bold tracking-tight sm:text-4xl" data-pagefind-meta="title">
+      <h1 class="text-balance text-[clamp(1.625rem,5vw,2.25rem)] font-bold tracking-tight" data-pagefind-meta="title">
         {post.data.title}
       </h1>
       <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted" data-pagefind-ignore>
@@ -51,12 +51,12 @@ const toc = headings.filter((h) => h.depth <= 3);
     {
       toc.length > 1 && (
         <details class="toc-mobile mb-8 rounded-xl border border-line xl:hidden" data-pagefind-ignore>
-          <summary class="cursor-pointer select-none px-4 py-3 text-sm font-medium">On this page</summary>
-          <nav class="space-y-2 border-t border-line px-4 py-3 text-sm" aria-label="Table of contents">
+          <summary class="cursor-pointer select-none px-4 py-3 text-sm leading-5 font-medium">On this page</summary>
+          <nav class="max-h-[55dvh] space-y-1 overflow-y-auto overscroll-contain border-t border-line px-4 py-3 text-sm" aria-label="Table of contents">
             {toc.map((heading) => (
               <a
                 href={`#${heading.slug}`}
-                class:list={['block text-muted hover:text-accent', heading.depth === 3 && 'pl-3']}
+                class:list={['toc-mobile-link block py-1 text-muted hover:text-accent', heading.depth === 3 && 'pl-3']}
               >
                 {heading.text}
               </a>
@@ -81,7 +81,7 @@ const toc = headings.filter((h) => h.depth <= 3);
             post.data.tags.map((tag) => (
               <a
                 href={`/tags/${slugify(tag)}`}
-                class="rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+                class="touch-target rounded-full border border-line px-3 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
               >
                 #{tag}
               </a>
@@ -99,7 +99,7 @@ const toc = headings.filter((h) => h.depth <= 3);
             data-pagefind-ignore
           >
             <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted">On this page</p>
-            <nav class="max-h-[70vh] space-y-2 overflow-y-auto text-sm">
+            <nav class="max-h-[70dvh] space-y-2 overflow-y-auto text-sm">
               {toc.map((heading) => (
                 <a
                   href={`#${heading.slug}`}
@@ -122,9 +122,9 @@ const toc = headings.filter((h) => h.depth <= 3);
   <nav class="grid gap-4 border-t border-line py-10 sm:grid-cols-2" aria-label="Post navigation">
     {
       older ? (
-        <a href={`/posts/${older.id}`} class="group rounded-xl border border-line p-4 transition-colors hover:border-accent">
+        <a href={`/posts/${older.id}`} class="group min-w-0 rounded-xl border border-line p-4 transition-colors hover:border-accent">
           <span class="text-xs text-muted">← Older</span>
-          <span class="mt-1 block font-medium group-hover:text-accent">{older.data.title}</span>
+          <span class="mt-1 block break-words font-medium group-hover:text-accent">{older.data.title}</span>
         </a>
       ) : (
         <span />
@@ -134,10 +134,10 @@ const toc = headings.filter((h) => h.depth <= 3);
       newer && (
         <a
           href={`/posts/${newer.id}`}
-          class="group rounded-xl border border-line p-4 text-right transition-colors hover:border-accent sm:col-start-2"
+          class="group min-w-0 rounded-xl border border-line p-4 text-right transition-colors hover:border-accent sm:col-start-2"
         >
           <span class="text-xs text-muted">Newer →</span>
-          <span class="mt-1 block font-medium group-hover:text-accent">{newer.data.title}</span>
+          <span class="mt-1 block break-words font-medium group-hover:text-accent">{newer.data.title}</span>
         </a>
       )
     }
@@ -222,6 +222,20 @@ const toc = headings.filter((h) => h.depth <= 3);
     }
     .toc-mobile summary::marker {
       color: var(--color-muted);
+    }
+    .toc-mobile nav {
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (pointer: coarse) {
+      .toc-mobile-link {
+        display: flex;
+        align-items: center;
+        min-height: 2.5rem;
+        padding-block: 0.375rem;
+      }
+      .prose pre {
+        padding-top: 2.75rem;
+      }
     }
   </style>
 </BaseLayout>

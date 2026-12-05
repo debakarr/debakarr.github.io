@@ -5,9 +5,9 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-line">
-  <div class="mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 py-10 sm:px-6">
+  <div class="safe-px mx-auto flex max-w-4xl flex-col items-center gap-4 pt-10 pb-[max(2.5rem,calc(1.5rem+env(safe-area-inset-bottom)))]">
     <SocialLinks />
-    <p class="text-xs text-muted">
+    <p class="text-center text-xs leading-relaxed text-muted">
       © {year} Debakar Roy · Built with
       <a
         href="https://astro.build"

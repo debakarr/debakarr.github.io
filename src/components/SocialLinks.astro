@@ -24,7 +24,7 @@ const mail: Icon = {
 };
 ---
 
-<div class="flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
+<div class="flex flex-wrap items-center justify-center gap-x-0 gap-y-1 sm:gap-x-1 sm:gap-y-2">
   {
     [...icons, mail].map((icon) => (
       <a
@@ -33,7 +33,7 @@ const mail: Icon = {
         aria-label={icon.label}
         target={icon.href.startsWith('http') ? '_blank' : undefined}
         rel="noopener noreferrer me"
-        class="rounded-lg p-2 text-muted transition-colors hover:bg-surface-raised hover:text-accent"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2.5 text-muted transition-colors hover:bg-surface-raised hover:text-accent"
       >
         <svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true">
           <path d={icon.path} />

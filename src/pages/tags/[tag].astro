@@ -19,9 +19,9 @@ const display = posts[0]?.data.tags.find((t) => slugify(t) === tag) ?? tag;
 ---
 
 <BaseLayout title={`#${display} — Debakar Roy`} description={`Posts tagged with ${display}.`}>
-  <div class="py-10">
-    <a href="/tags" class="text-sm text-muted transition-colors hover:text-accent">← All topics</a>
-    <h1 class="mb-2 mt-4 text-3xl font-bold tracking-tight">#{display}</h1>
+  <div class="py-6 sm:py-10">
+    <a href="/tags" class="touch-target text-sm text-muted transition-colors hover:text-accent">← All topics</a>
+    <h1 class="mb-2 mt-4 break-words text-[clamp(1.625rem,5vw,1.875rem)] font-bold tracking-tight">#{display}</h1>
     <p class="mb-8 text-sm text-muted">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
     <PostList posts={posts} />
   </div>

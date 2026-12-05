@@ -17,7 +17,7 @@ const roles = ['DevOps Engineer', 'Cloud Enthusiast', 'Automation Nerd', 'Occasi
 <BaseLayout>
   <section class="relative overflow-hidden">
     <div class="dot-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="relative flex flex-col items-center gap-5 pb-14 pt-16 text-center sm:pt-20">
+    <div class="hero-inner relative flex flex-col items-center gap-5 pb-14 pt-12 text-center sm:pt-20">
       <Image
         src={avatar}
         alt="Debakar Roy"
@@ -25,9 +25,9 @@ const roles = ['DevOps Engineer', 'Cloud Enthusiast', 'Automation Nerd', 'Occasi
         height={96}
         densities={[1, 2]}
         loading="eager"
-        class="h-24 w-24 rounded-full ring-2 ring-line transition hover:ring-accent"
+        class="hero-avatar h-24 w-24 rounded-full ring-2 ring-line transition hover:ring-accent"
       />
-      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Debakar Roy</h1>
+      <h1 class="text-[clamp(2rem,8vw,3rem)] font-bold tracking-tight">Debakar Roy</h1>
       <p class="font-mono text-sm text-muted">
         <span class="sr-only">{roles.join(', ')}</span>
         <span aria-hidden="true"><span id="typewriter"></span><span class="type-cursor"></span></span>
@@ -40,9 +40,9 @@ const roles = ['DevOps Engineer', 'Cloud Enthusiast', 'Automation Nerd', 'Occasi
   </section>
 
   <section class="pb-16">
-    <div class="mb-6 flex items-end justify-between">
+    <div class="mb-6 flex items-baseline justify-between gap-4">
       <h2 class="text-lg font-semibold tracking-tight">Latest writing</h2>
-      <a href="/posts" class="text-sm text-muted transition-colors hover:text-accent">View all →</a>
+      <a href="/posts" class="-my-2 inline-flex min-h-11 shrink-0 items-center px-1 text-sm text-muted transition-colors hover:text-accent">View all →</a>
     </div>
     <PostList posts={posts} descriptions />
   </section>
@@ -80,4 +80,17 @@ const roles = ['DevOps Engineer', 'Cloud Enthusiast', 'Automation Nerd', 'Occasi
       tick();
     })();
   </script>
+  <style>
+    @media (max-height: 500px) {
+      .hero-inner {
+        gap: 0.75rem;
+        padding-top: 1.5rem;
+        padding-bottom: 1.75rem;
+      }
+      .hero-avatar {
+        width: 4rem;
+        height: 4rem;
+      }
+    }
+  </style>
 </BaseLayout>

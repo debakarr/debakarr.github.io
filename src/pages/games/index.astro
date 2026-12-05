@@ -209,7 +209,7 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
 >
   <div class="pb-14 pt-6 sm:pt-10">
     <!-- Editorial Arcade Header -->
-    <section class="relative overflow-hidden rounded-3xl border border-line bg-surface-raised/80 px-6 py-8 sm:px-8 sm:py-10">
+    <section class="arcade-hero relative overflow-hidden rounded-3xl border border-line bg-surface-raised/80 px-5 py-6 sm:px-8 sm:py-10">
       <div class="dot-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
       <div
         class="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
@@ -217,13 +217,13 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
         aria-hidden="true"
       ></div>
 
-      <div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div class="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+          <div class="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
             <span>Arcade · {games.length} Playable Worlds</span>
           </div>
-          <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Games</h1>
+          <h1 class="mt-3 text-[clamp(2rem,7vw,3rem)] font-bold tracking-tight sm:mt-4">Games</h1>
           <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
             Browser-native open worlds, simulations and puzzles built from scratch. Zero installs, no accounts — runs directly in WebGL &amp; Canvas with local saves.
           </p>
@@ -288,33 +288,33 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
         style={`--card-accent: ${featuredGame.accent};`}
         class="game-card group grid overflow-hidden rounded-3xl border border-line bg-surface-raised lg:grid-cols-12"
       >
-        <div class="relative min-h-[240px] overflow-hidden bg-[#0c1016] sm:min-h-[300px] lg:col-span-7 lg:min-h-[360px]">
+        <div class="featured-media relative min-h-[220px] overflow-hidden bg-[#0c1016] sm:min-h-[300px] lg:col-span-7 lg:min-h-[360px]">
           {featuredGame.image && (
             <img
               src={featuredGame.image}
               alt={featuredGame.imageAlt ?? featuredGame.title}
               loading="eager"
               decoding="async"
-              class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              class="game-card-media h-full w-full object-cover transition-transform duration-700 ease-out"
             />
           )}
           <div class="absolute inset-0 bg-gradient-to-t from-[#090c12] via-[#090c12]/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#090c12]/25 lg:to-[#090c12]/90" />
           <div class="absolute inset-0 bg-gradient-to-t from-[#090c12]/90 via-transparent to-[#090c12]/25" />
 
           <div class="absolute left-4 top-4 flex flex-wrap items-center gap-2 sm:left-5 sm:top-5">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-300 backdrop-blur-md">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-emerald-300 backdrop-blur-md">
               <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
               Featured · {featuredGame.genreLabel}
             </span>
           </div>
 
           <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 sm:bottom-5 sm:left-5 sm:right-5">
-            <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-300/90">
+            <div class="min-w-0">
+              <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-300/90 sm:tracking-[0.16em]">
                 Siliguri → Mirik · Real-world elevation
               </p>
               <p
-                class="mt-1 text-2xl font-bold tracking-[0.12em] sm:text-3xl lg:hidden"
+                class="mt-1 text-[clamp(1.25rem,5.5vw,1.875rem)] font-bold leading-tight tracking-[0.08em] sm:tracking-[0.12em] lg:hidden"
                 style={`font-family: 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; color: ${featuredGame.accent}`}
               >
                 {featuredGame.title.toUpperCase()}
@@ -326,7 +326,7 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
           </div>
         </div>
 
-        <div class="flex flex-col justify-between gap-5 p-6 sm:p-7 lg:col-span-5">
+        <div class="flex flex-col justify-between gap-5 p-5 sm:p-7 lg:col-span-5">
           <div>
             <div class="hidden lg:block">
               <p
@@ -607,6 +607,100 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
                   ))}
                 </svg>
               )}
+              {game.banner === 'nichirin' && (
+                <svg
+                  viewBox="0 0 480 150"
+                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="nd-sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#120d24" />
+                      <stop offset="65%" stop-color="#28163a" />
+                      <stop offset="100%" stop-color="#481f38" />
+                    </linearGradient>
+                    <radialGradient id="nd-moon">
+                      <stop offset="0%" stop-color="#fff4e0" />
+                      <stop offset="55%" stop-color="#ffd5a8" stop-opacity="0.7" />
+                      <stop offset="100%" stop-color="#ff6b57" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <rect width="480" height="150" fill="url(#nd-sky)" />
+                  <circle cx="352" cy="48" r="54" fill="url(#nd-moon)" />
+                  <circle cx="352" cy="48" r="21" fill="#fff5e6" opacity="0.92" />
+                  <path d="M0 112 L68 62 L134 94 L208 48 L286 96 L372 64 L480 104 L480 150 L0 150 Z" fill="#181028" opacity="0.85" />
+                  <path d="M0 124 L95 86 L186 116 L295 78 L404 114 L480 92 L480 150 L0 150 Z" fill="#0e0a1a" />
+                  <path d="M84 114 Q212 18 378 72" fill="none" stroke="#ff6b57" stroke-width="11" stroke-linecap="round" opacity="0.22" />
+                  <path d="M90 112 Q216 24 374 70" fill="none" stroke="#ff9d5c" stroke-width="4" stroke-linecap="round" opacity="0.9" />
+                  <path d="M124 126 Q236 52 346 84" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+                  <g fill="#c084fc" opacity="0.65">
+                    <circle cx="48" cy="22" r="3" /><circle cx="58" cy="30" r="2.2" /><circle cx="42" cy="34" r="2" />
+                    <circle cx="110" cy="18" r="2.5" /><circle cx="118" cy="26" r="1.8" />
+                    <circle cx="430" cy="24" r="2.8" /><circle cx="442" cy="34" r="2" />
+                  </g>
+                </svg>
+              )}
+              {game.banner === 'redline' && (
+                <svg
+                  viewBox="0 0 480 150"
+                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="rc-sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#0b1528" />
+                      <stop offset="55%" stop-color="#1e2d52" />
+                      <stop offset="100%" stop-color="#d96b43" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="480" height="150" fill="url(#rc-sky)" />
+                  <circle cx="388" cy="86" r="28" fill="#ffb86c" opacity="0.45" />
+                  <rect x="0" y="92" width="480" height="58" fill="#0d1b32" />
+                  <path d="M0 92 L78 58 L156 80 L232 54 L318 92 Z" fill="#10182b" />
+                  <g stroke="#60a5fa" stroke-opacity="0.45" fill="none">
+                    <line x1="292" y1="30" x2="292" y2="94" stroke-width="3" />
+                    <line x1="418" y1="42" x2="418" y2="94" stroke-width="2.5" />
+                    <path d="M220 92 Q256 64 292 32 Q355 78 418 44 Q450 72 480 86" stroke-width="1.6" />
+                  </g>
+                  <path d="M0 150 L185 96 L248 96 L480 150 Z" fill="#141824" />
+                  <path d="M214 96 L156 150" stroke="#fbbf24" stroke-width="2" stroke-dasharray="8 8" opacity="0.85" />
+                  <path d="M92 142 Q178 122 212 98" fill="none" stroke="#ef4444" stroke-width="3" opacity="0.85" />
+                  <path d="M120 146 Q192 124 220 98" fill="none" stroke="#60a5fa" stroke-width="2.2" opacity="0.75" />
+                </svg>
+              )}
+              {game.banner === 'coastal' && (
+                <svg
+                  viewBox="0 0 480 150"
+                  class="block h-full w-full transition-transform duration-500 group-hover:scale-[1.04]"
+                  preserveAspectRatio="xMidYMid slice"
+                  shape-rendering="crispEdges"
+                  aria-hidden="true"
+                >
+                  <rect width="480" height="22" fill="#181430" />
+                  <rect y="22" width="480" height="20" fill="#3a2352" />
+                  <rect y="42" width="480" height="18" fill="#8f3854" />
+                  <rect y="60" width="480" height="16" fill="#e86f42" />
+                  <rect y="76" width="480" height="12" fill="#ffc857" />
+                  <rect x="204" y="42" width="72" height="40" fill="#ffe36e" />
+                  <rect x="216" y="34" width="48" height="8" fill="#ffe36e" />
+                  <rect x="196" y="54" width="88" height="28" fill="#ff9b42" opacity="0.55" />
+                  <rect y="88" width="480" height="62" fill="#1c8aa8" />
+                  <rect y="88" width="480" height="6" fill="#46c2d8" />
+                  <rect y="98" width="480" height="4" fill="#2aa8c4" />
+                  <rect x="198" y="90" width="84" height="5" fill="#ffe36e" opacity="0.7" />
+                  <rect x="210" y="99" width="60" height="4" fill="#ff9b42" opacity="0.65" />
+                  <polygon points="0,150 184,88 296,88 480,150" fill="#2e2d3f" />
+                  <polygon points="0,150 14,150 188,88 184,88" fill="#e83b48" />
+                  <polygon points="466,150 480,150 296,88 292,88" fill="#e83b48" />
+                  <polygon points="236,88 244,88 250,150 230,150" fill="#fff2d6" opacity="0.85" />
+                  <rect x="208" y="106" width="64" height="16" fill="#e83b48" />
+                  <rect x="218" y="98" width="44" height="8" fill="#78d8ff" />
+                  <rect x="212" y="122" width="14" height="8" fill="#14141d" />
+                  <rect x="254" y="122" width="14" height="8" fill="#14141d" />
+                </svg>
+              )}
 
               <div class="absolute inset-0 bg-gradient-to-t from-[#0c1016] via-[#0c1016]/45 to-[#0c1016]/15" />
 
@@ -622,7 +716,7 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
 
               <div class="absolute bottom-3.5 left-4 right-4">
                 <p
-                  class="text-2xl font-bold tracking-[0.16em] sm:text-[1.7rem]"
+                  class="text-[clamp(1.2rem,5vw,1.7rem)] font-bold leading-tight tracking-[0.08em] sm:tracking-[0.14em]"
                   style={`font-family: 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; color: ${game.accent}`}
                 >
                   {game.title.toUpperCase()}
@@ -668,7 +762,29 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
       }
     </div>
 
-    <p class="mt-10 text-center font-mono text-xs text-muted">More browser experiments are on the way.</p>
+    <!-- 3D Asset Registry & Animation Playground -->
+    <a
+      href="/play/assets/"
+      data-astro-reload
+      style="--card-accent: var(--accent);"
+      class="game-card group mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+    >
+      <div class="min-w-0">
+        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">Open Assets · CC BY 4.0</p>
+        <h2 class="mt-1 text-base font-semibold tracking-tight sm:text-lg">
+          3D Asset Registry &amp; Animation Playground
+        </h2>
+        <p class="mt-1 text-sm text-muted">
+          Inspect rigged 3D characters, vehicles and props from these games, preview live animation clips, and export GLB or OBJ files.
+        </p>
+      </div>
+      <span class="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition group-hover:border-accent group-hover:text-accent">
+        <span>Open Registry</span>
+        <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+      </span>
+    </a>
+
+    <p class="mt-8 text-center font-mono text-xs text-muted">More browser experiments are on the way.</p>
   </div>
 </BaseLayout>
 
@@ -680,10 +796,39 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
       box-shadow 0.22s ease;
   }
 
-  .game-card:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--card-accent) 65%, var(--line));
-    box-shadow: 0 18px 36px -22px color-mix(in oklab, var(--card-accent) 45%, transparent);
+  @media (hover: hover) {
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in oklab, var(--card-accent) 65%, var(--line));
+      box-shadow: 0 18px 36px -22px color-mix(in oklab, var(--card-accent) 45%, transparent);
+    }
+    .game-card:hover .game-card-media {
+      transform: scale(1.04);
+    }
+  }
+
+  @media (hover: none) {
+    .game-card:active {
+      transform: scale(0.99);
+      border-color: color-mix(in oklab, var(--card-accent) 55%, var(--line));
+    }
+  }
+
+  @media (pointer: coarse) {
+    .filter-pill {
+      min-height: 2.75rem;
+      padding-block: 0.5rem;
+    }
+  }
+
+  @media (max-height: 500px) {
+    .arcade-hero {
+      padding-top: 1.25rem;
+      padding-bottom: 1.25rem;
+    }
+    .featured-media {
+      min-height: 185px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -691,7 +836,8 @@ const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
     .game-card * {
       transition: none !important;
     }
-    .game-card:hover {
+    .game-card:hover,
+    .game-card:active {
       transform: none;
     }
   }

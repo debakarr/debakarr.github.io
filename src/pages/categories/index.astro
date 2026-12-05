@@ -18,13 +18,13 @@ const categories = [...categoryCounts.entries()].sort((a, b) => b[1].count - a[1
 ---
 
 <BaseLayout title="Categories — Debakar Roy" description="Browse posts by category.">
-  <div class="py-10">
-    <h1 class="mb-2 text-3xl font-bold tracking-tight">Categories</h1>
+  <div class="py-6 sm:py-10">
+    <h1 class="mb-2 text-[clamp(1.625rem,5vw,1.875rem)] font-bold tracking-tight">Categories</h1>
     <p class="mb-8 text-sm text-muted">{categories.length} categories across {posts.length} posts.</p>
-    <div class="flex flex-wrap gap-x-1 gap-y-2">
+    <div class="flex flex-wrap gap-x-1.5 gap-y-2">
       {
         categories.map(([slug, { display, count }]) => (
-          <a href={`/categories/${slug}`} class="group rounded-full border border-line px-3.5 py-1.5 text-sm">
+          <a href={`/categories/${slug}`} class="touch-target group rounded-full border border-line px-3.5 py-1.5 text-sm">
             <span class="font-medium group-hover:text-accent">{display}</span>
             <span class="ml-1.5 font-mono text-xs text-muted tabular-nums">{count}</span>
           </a>
