@@ -52,6 +52,23 @@ export const games: GameEntry[] = [
     ],
   },
   {
+    slug: 'redline-coast',
+    title: 'Redline Coast',
+    tagline: 'Carve sunset hairpins, duel across a storm bridge, and jump the departing ferry.',
+    description:
+      'Drive a matte midnight-blue widebody twin-turbo coupe with a carbon-fiber hood and active rear wing down dusk mountain switchbacks, weaving traffic and chaining handbrake drifts to charge twin-stage nitrous. Beat the matte-black Apex Rival across a rain-slicked suspension bridge, then evade police interceptors and a circling helicopter searchlight through the port gauntlet to clear the departing cargo ferry ramp.',
+    href: '/play/redline-coast/',
+    status: 'playable',
+    genreLabel: '3D Street Racing',
+    categories: ['3d'],
+    tags: ['3D', 'Racing', 'Drift', 'Chase', 'Single player'],
+    accent: '#38bdf8',
+    banner: 'image',
+    image: '/games/redline-coast.jpg',
+    imageAlt:
+      'Matte midnight-blue twin-turbo coupe firing blue Stage 2 nitrous flames across a rain-slicked suspension bridge behind the matte-black Apex Rival hypercar',
+  },
+  {
     slug: 'paper-glider-post',
     title: 'Paper Glider Post',
     tagline: 'Deliver the mail before the sun sets.',
