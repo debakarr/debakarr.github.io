@@ -29,6 +29,8 @@ export default defineConfig({
     '/games/nichirin-dawn': '/play/nichirin-dawn/',
     '/games/redline-coast': '/play/redline-coast/',
     '/games/coastal-drift': '/play/coastal-drift/',
+    '/games/ironline-ops': '/play/ironline-ops/',
+    '/games/ancients-rift': '/play/ancients-rift/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
