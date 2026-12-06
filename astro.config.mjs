@@ -31,6 +31,7 @@ export default defineConfig({
     '/games/coastal-drift': '/play/coastal-drift/',
     '/games/ironline-ops': '/play/ironline-ops/',
     '/games/ancients-rift': '/play/ancients-rift/',
+    '/games/apex-stampede': '/play/apex-stampede/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',

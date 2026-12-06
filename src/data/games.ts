@@ -409,4 +409,25 @@ export const games: GameEntry[] = [
     engine: 'Canvas 2D',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
   },
+  {
+    index: '18',
+    slug: 'apex-stampede',
+    title: 'Apex Stampede',
+    tagline: 'Outrun the extinction. Chomp, slam, evolve.',
+    description:
+      'Stampede through four cel-shaded prehistoric biomes as the Extinction Meteor closes in. Chomp prey, Meteor Slam rival dinos, chain combos into Apex Frenzy, draft stackable mutations every 400 m, and unlock new dinosaurs in the Fossil Nest.',
+    href: '/play/apex-stampede/',
+    status: 'playable',
+    genreLabel: 'Endless Runner',
+    categories: [],
+    tags: ['Arcade', 'Runner', 'Roguelite', 'Daily challenge', 'Single player'],
+    accent: '#ff8a1c',
+    banner: 'image',
+    image: '/games/apex-stampede.webp',
+    imageAlt:
+      'A golden glowing T-Rex with feathered wings and a baby raptor wingman stampeding across violet Comet Ridge under a huge glowing Extinction Meteor in Apex Stampede',
+    clipWebm: '/games/clips/apex-stampede.webm',
+    clipMp4: '/games/clips/apex-stampede.mp4',
+    engine: 'Canvas 2D · Web Audio',
+  },
 ];
