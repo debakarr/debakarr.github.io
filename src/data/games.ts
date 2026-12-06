@@ -1,4 +1,8 @@
-// Registry for the /games section. Add an entry here (plus its page) to list a new game.
+// Registry for the /games section. To list a new game:
+//   1. add an entry here,
+//   2. add public/games/<slug>.webp and public/games/clips/<slug>.{webm,mp4},
+//   3. add a '/games/<slug>' redirect to its href in astro.config.mjs.
+// `npm run check:games` (also run by `npm run build`) verifies all three.
 
 export type GameCategory = '3d' | 'strategy' | 'puzzle';
 
@@ -27,16 +31,6 @@ export interface GameEntry {
   highlights?: { label: string; value: string }[];
   /** Third-party art credits attributed on /games/. */
   credits?: { label: string; href: string; license: string }[];
-}
-
-export interface ReelChapter {
-  index: string;
-  slug: string;
-  title: string;
-  genreLabel: string;
-  summary: string;
-  href: string;
-  startSec: number;
 }
 
 export const games: GameEntry[] = [
@@ -414,62 +408,5 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/slingshot.mp4',
     engine: 'Canvas 2D',
     credits: [{ label: 'game-icons.net', href: 'https://game-icons.net', license: 'CC BY 3.0' }],
-  },
-];
-
-export const reelChapters: ReelChapter[] = [
-  {
-    index: '01',
-    slug: 'nichirin-dawn',
-    title: 'Nichirin Dawn',
-    genreLabel: '3D Sword Action',
-    summary: 'Taisho sword action',
-    href: '/play/nichirin-dawn/',
-    startSec: 0,
-  },
-  {
-    index: '02',
-    slug: 'ironline-ops',
-    title: 'Ironline Ops',
-    genreLabel: '3D Tactical FPS',
-    summary: 'Kiln Yard arena shooter',
-    href: '/play/ironline-ops/',
-    startSec: 2,
-  },
-  {
-    index: '03',
-    slug: 'ancients-rift',
-    title: "Ancients' Rift",
-    genreLabel: '3D MOBA',
-    summary: 'Three-lane tactical arena',
-    href: '/play/ancients-rift/',
-    startSec: 4,
-  },
-  {
-    index: '04',
-    slug: 'redline-coast',
-    title: 'Redline Coast',
-    genreLabel: '3D Street Racing',
-    summary: 'Storm bridge duel',
-    href: '/play/redline-coast/',
-    startSec: 6,
-  },
-  {
-    index: '05',
-    slug: 'coastal-drift',
-    title: 'Coastal Drift',
-    genreLabel: '2.5D Mode 7 Racer',
-    summary: 'Mode 7 pixel racer',
-    href: '/play/coastal-drift/',
-    startSec: 8,
-  },
-  {
-    index: '06',
-    slug: 'north-bengal-drive',
-    title: 'North Bengal Drive',
-    genreLabel: '3D Open World',
-    summary: 'Open-world driving',
-    href: '/north-bengal-drive/',
-    startSec: 10,
   },
 ];

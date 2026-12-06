@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "npm run check:games && astro build && pagefind --site dist",
+    "check:games": "node scripts/check-games.mjs",
     "preview": "astro preview",
     "extract": "node scripts/extract-posts.mjs",
     "resume": "docker run --rm -v \"$PWD/resume\":/work -w /work texlive/texlive:latest latexmk -xelatex -interaction=nonstopmode -halt-on-error resume.tex && cp resume/resume.pdf public/resume/debakar_roy_resume.pdf"
