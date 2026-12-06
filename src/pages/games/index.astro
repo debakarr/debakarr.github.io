@@ -1,13 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { games, reelChapters, type GameCategory, type GameEntry } from '../../data/games';
-
-const featuredGame = games.find((g) => g.featured) ?? games[0];
-const remainingGames = games.filter((g) => g.slug !== featuredGame.slug);
-// Two wide flagship cards paired with twelve 3-column catalog cards -> balanced rows with zero orphan slots.
-const flagshipSlugs = new Set(['nichirin-dawn', 'redline-coast']);
-const flagshipGames = remainingGames.filter((g) => flagshipSlugs.has(g.slug));
-const catalogGames = remainingGames.filter((g) => !flagshipSlugs.has(g.slug));
+import { games, type GameCategory, type GameEntry } from '../../data/games';
 
 const filters: { id: 'all' | GameCategory; label: string; count: number }[] = [
   { id: 'all', label: 'All', count: games.length },
@@ -30,192 +23,33 @@ function metaSummary(game: GameEntry): string {
   const picked = game.tags.filter((t) => !skip.has(t.toLowerCase())).slice(0, 3);
   return (picked.length >= 2 ? picked : game.tags.slice(0, 3)).join(' · ');
 }
-
-const initialChapter = reelChapters[0];
 ---
 
 <BaseLayout
   title="Games — Debakar Roy"
-  description="Playable browser-native worlds, simulations, and puzzles built from scratch — zero installs, local saves."
+  description={`Play ${games.length} browser-native worlds, simulations, and puzzles built from scratch — zero installs, local saves.`}
   wide
 >
-  <div class="games-page pt-10 pb-20 sm:pt-14 sm:pb-24">
-    <!-- 1. Editorial Hero + Live Showcase Stage -->
-    <header class="games-hero pb-6 sm:pb-8">
-      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div class="min-w-0 max-w-2xl">
-          <p class="font-mono text-xs text-muted tabular-nums">
-            Playable archive <span aria-hidden="true">·</span> {games.length} titles
-          </p>
-          <h1
-            class="mt-3 font-display text-[clamp(2.5rem,6vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.03em] text-ink"
-          >
-            Games
-          </h1>
-          <p class="mt-4 max-w-xl text-base leading-7 text-ink-secondary sm:text-lg sm:leading-7">
-            Browser-native worlds, simulations, and puzzles built from scratch — zero installs, local saves
-          </p>
-        </div>
-
-        <div class="flex shrink-0 flex-wrap items-center gap-4 text-sm">
-          <a
-            href={featuredGame.href}
-            data-astro-reload
-            class="touch-target group inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 font-medium text-accent-ink transition-[background-color,transform] duration-150 hover:bg-accent-strong active:scale-[0.98]"
-          >
-            <span>Play featured</span>
-            <span class="arrow-shift" aria-hidden="true">→</span>
-          </a>
-          <a
-            href="#catalog"
-            class="touch-target group inline-flex items-center gap-1.5 px-1 py-2 text-ink-secondary transition-colors duration-150 hover:text-ink"
-          >
-            <span>Browse all {games.length}</span>
-            <span class="transition-transform duration-150 group-hover:translate-y-0.5" aria-hidden="true">↓</span>
-          </a>
-        </div>
-      </div>
+  <div class="games-page pt-8 pb-20 sm:pt-10 sm:pb-24">
+    <!-- 1. Compact Unboxed Editorial Header (keeps first row of live clip thumbnails above the fold) -->
+    <header class="games-hero pb-6 sm:pb-7">
+      <p class="font-mono text-xs text-muted tabular-nums">
+        Playable archive <span aria-hidden="true">·</span> {games.length} titles
+      </p>
+      <h1
+        class="mt-2 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-normal leading-[1.03] tracking-[-0.03em] text-ink"
+      >
+        Games
+      </h1>
+      <p class="mt-2.5 max-w-2xl text-base leading-6 text-ink-secondary">
+        Browser-native worlds, simulations, and puzzles built from scratch — zero installs, local saves.
+      </p>
     </header>
 
-    <!-- Wide 16:9 Showcase Reel Stage -->
-    <section
-      aria-label="Flagship games showcase reel"
-      class="reel-stage overflow-hidden rounded-xl border border-line-strong bg-surface-card"
-      data-reel-chapters={JSON.stringify(reelChapters)}
-    >
-      <div class="reel-viewport relative overflow-hidden bg-[#141413]">
-        <video
-          id="showcase-video"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          poster="/games/showcase-poster.webp"
-          width="1280"
-          height="720"
-          class="reel-video block aspect-video w-full object-cover"
-        >
-          <source src="/games/showcase-reel.webm" type="video/webm" />
-          <source src="/games/showcase-reel.mp4" type="video/mp4" />
-        </video>
-      </div>
-      <script is:inline>
-        (() => {
-          const v = document.getElementById('showcase-video');
-          if (v && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            v.removeAttribute('autoplay');
-            v.pause();
-          }
-        })();
-      </script>
-
-      <!-- Razor-clean hairline timeline chapter strip below the frame -->
-      <div class="border-t border-line bg-surface-card px-4 py-3 sm:px-5 sm:py-4">
-        <div
-          class="grid grid-cols-6 gap-2 sm:gap-3"
-          role="tablist"
-          aria-label="Showcase reel chapters"
-        >
-          {
-            reelChapters.map((ch, idx) => (
-              <button
-                type="button"
-                role="tab"
-                data-reel-chapter={idx}
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                aria-label={`${ch.index} ${ch.title} — ${ch.summary}`}
-                class="chapter-btn group flex flex-col items-start gap-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <span class="chapter-track relative block h-[2px] w-full overflow-hidden bg-line-strong">
-                  <span
-                    data-chapter-fill
-                    class="chapter-fill absolute inset-0 origin-left bg-accent"
-                    style="transform: scaleX(0);"
-                  />
-                </span>
-                <span class="hidden w-full items-baseline gap-1.5 truncate font-mono text-[11px] tabular-nums md:flex">
-                  <span class="chapter-idx text-muted transition-colors duration-150 group-hover:text-ink">
-                    {ch.index}
-                  </span>
-                  <span class="chapter-name truncate font-sans text-xs text-muted transition-colors duration-150 group-hover:text-ink">
-                    {ch.title}
-                  </span>
-                </span>
-              </button>
-            ))
-          }
-        </div>
-
-        <div class="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3 sm:mt-3">
-          <div class="flex min-w-0 items-baseline gap-2">
-            <span id="reel-active-index" class="shrink-0 font-mono text-xs text-accent tabular-nums">
-              {initialChapter.index}
-            </span>
-            <span aria-hidden="true" class="text-muted">·</span>
-            <span id="reel-active-title" class="truncate text-sm font-medium text-ink">
-              {initialChapter.title}
-            </span>
-            <span
-              id="reel-active-summary"
-              class="hidden truncate text-sm text-muted sm:inline"
-            >
-              — {initialChapter.summary}
-            </span>
-          </div>
-
-          <div class="flex shrink-0 items-center gap-3">
-            <a
-              id="reel-active-link"
-              href={initialChapter.href}
-              data-astro-reload
-              class="touch-target group inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:text-accent"
-            >
-              <span>Play</span>
-              <span class="arrow-shift" aria-hidden="true">→</span>
-            </a>
-
-            <span aria-hidden="true" class="h-4 w-px bg-line-strong"></span>
-
-            <button
-              id="reel-toggle"
-              type="button"
-              aria-label="Pause showcase reel"
-              aria-pressed="false"
-              class="reel-toggle inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-strong bg-surface text-ink transition-[color,border-color,background-color] duration-150 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <svg
-                data-icon-pause
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <rect x="2" y="1.5" width="2.75" height="9" rx="0.5" />
-                <rect x="7.25" y="1.5" width="2.75" height="9" rx="0.5" />
-              </svg>
-              <svg
-                data-icon-play
-                class="hidden"
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M3 1.75L10.25 6L3 10.25V1.75Z" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Quiet Underline Filter Bar -->
+    <!-- 2. Quiet Underline Filter Bar + Live Preview Motion Toggle -->
     <div
       id="catalog"
-      class="mt-12 flex flex-col gap-3 border-b border-line sm:mt-16 sm:flex-row sm:items-end sm:justify-between"
+      class="flex flex-col gap-2 border-b border-line sm:flex-row sm:items-end sm:justify-between"
     >
       <div
         class="filter-scroll -mb-px flex flex-nowrap items-center gap-6 overflow-x-auto sm:gap-8"
@@ -245,194 +79,124 @@ const initialChapter = reelChapters[0];
         }
       </div>
 
-      <p id="games-count" class="pb-3 font-mono text-xs text-muted tabular-nums" aria-live="polite">
-        Showing {games.length} of {games.length}
-      </p>
+      <div class="flex shrink-0 items-center justify-between gap-3 pb-2.5 sm:justify-end">
+        <button
+          id="motion-toggle"
+          type="button"
+          aria-pressed="true"
+          aria-label="Pause thumbnail video previews"
+          class="motion-toggle touch-target inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <svg
+            data-icon-pause
+            width="10"
+            height="10"
+            viewBox="0 0 12 12"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="2" y="1.5" width="2.75" height="9" rx="0.5" />
+            <rect x="7.25" y="1.5" width="2.75" height="9" rx="0.5" />
+          </svg>
+          <svg
+            data-icon-play
+            class="hidden"
+            width="10"
+            height="10"
+            viewBox="0 0 12 12"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M3 1.75L10.25 6L3 10.25V1.75Z" />
+          </svg>
+          <span>Motion: <span data-motion-state class="text-ink">On</span></span>
+        </button>
+
+        <span aria-hidden="true" class="hidden h-3.5 w-px bg-line-strong sm:block"></span>
+
+        <p id="games-count" class="font-mono text-xs text-muted tabular-nums" aria-live="polite">
+          Showing {games.length} of {games.length}
+        </p>
+      </div>
     </div>
 
-    <!-- 3. Featured Lead Spotlight -->
-    <section
-      id="featured-section"
-      data-game-card
-      data-categories={featuredGame.categories.join(',')}
-      aria-labelledby="featured-title"
-      class="border-b border-line py-8 sm:py-12"
-    >
-      <a
-        href={featuredGame.href}
-        data-astro-reload
-        class="game-link group grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10"
-      >
-        <div class="overflow-hidden rounded-lg border border-line bg-[#141413] lg:col-span-7">
-          <img
-            src={featuredGame.image}
-            alt={featuredGame.imageAlt}
-            width="1280"
-            height="720"
-            loading="eager"
-            decoding="async"
-            class="game-media block aspect-video w-full object-cover"
-          />
-        </div>
-
-        <div class="flex min-w-0 flex-col lg:col-span-5">
-          <p class="font-mono text-xs text-muted tabular-nums">
-            <span class="text-accent">Featured</span>
-            <span aria-hidden="true"> · </span>
-            <span>{featuredGame.index ?? '01'}</span>
-            <span aria-hidden="true"> · </span>
-            <span>{featuredGame.genreLabel}</span>
-          </p>
-
-          <h2
-            id="featured-title"
-            class="mt-3 font-display text-[clamp(1.75rem,3.4vw,2.375rem)] font-normal leading-[1.12] tracking-[-0.02em] text-ink transition-colors duration-150 group-hover:text-accent"
-          >
-            {featuredGame.title}
-          </h2>
-
-          <p class="mt-1.5 font-display text-base italic text-ink-secondary">
-            {featuredGame.tagline}
-          </p>
-
-          <p class="mt-4 text-sm leading-6 text-ink-secondary">
-            {featuredGame.description}
-          </p>
-
-          {
-            featuredGame.highlights && (
-              <dl class="mt-6 divide-y divide-line border-y border-line text-sm">
-                {featuredGame.highlights.map((h) => (
-                  <div class="grid grid-cols-[6.5rem_1fr] items-baseline gap-3 py-2.5">
-                    <dt class="font-mono text-xs text-muted">{h.label}</dt>
-                    <dd class="min-w-0 text-ink">{h.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )
-          }
-
-          <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <span class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-[background-color,transform] duration-150 group-hover:bg-accent-strong group-active:scale-[0.98]">
-              <span>Play game</span>
-              <span class="arrow-shift" aria-hidden="true">→</span>
-            </span>
-            {
-              featuredGame.engine && (
-                <span class="font-mono text-xs text-muted">{featuredGame.engine} · Local save</span>
-              )
-            }
-          </div>
-        </div>
-      </a>
-    </section>
-
-    <!-- 4a. Secondary Flagship Pair (2-col wide cards -> 1 + 2 + 12 = exact balanced grid) -->
-    <div id="flagship-row" class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 sm:mt-10">
-      {
-        flagshipGames.map((game) => (
-          <a
-            href={game.href}
-            data-astro-reload
-            data-game-card
-            data-categories={game.categories.join(',')}
-            class="game-card game-link group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-card"
-          >
-            <div class="overflow-hidden border-b border-line bg-[#141413]">
-              <img
-                src={game.image}
-                alt={game.imageAlt}
-                width="1280"
-                height="720"
-                loading="lazy"
-                decoding="async"
-                class="game-media block aspect-video w-full object-cover"
-              />
-            </div>
-
-            <div class="flex flex-1 flex-col justify-between gap-4 p-5 sm:p-6">
-              <div class="min-w-0">
-                <p class="font-mono text-xs text-muted tabular-nums">
-                  <span>{game.index}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{game.genreLabel}</span>
-                </p>
-                <h3 class="mt-2 font-display text-2xl font-normal leading-[1.18] tracking-[-0.015em] text-ink transition-colors duration-150 group-hover:text-accent">
-                  {game.title}
-                </h3>
-                <p class="mt-2 line-clamp-2 text-sm leading-6 text-ink-secondary">
-                  {game.description}
-                </p>
-              </div>
-
-              <div class="flex items-center justify-between gap-4 border-t border-line pt-4">
-                <span class="truncate font-mono text-xs text-muted">{metaSummary(game)}</span>
-                <span class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-ink transition-colors duration-150 group-hover:text-accent">
-                  <span>Play</span>
-                  <span class="arrow-shift" aria-hidden="true">→</span>
-                </span>
-              </div>
-            </div>
-          </a>
-        ))
-      }
-    </div>
-
-    <!-- 4b. Full Catalog Grid (3-col desktop, 2-col tablet, 1-col mobile) -->
+    <!-- 3. Unified Equal-Citizen Catalog Grid (3-col desktop, 2-col tablet, 1-col mobile) -->
     <div
       id="games-grid"
-      class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      class="mt-6 grid grid-cols-1 gap-6 sm:mt-7 sm:grid-cols-2 lg:grid-cols-3"
     >
       {
-        catalogGames.map((game) => (
-          <a
-            href={game.href}
-            data-astro-reload
-            data-game-card
-            data-categories={game.categories.join(',')}
-            class="game-card game-link group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-card"
-          >
-            <div class="overflow-hidden border-b border-line bg-[#141413]">
-              <img
-                src={game.image}
-                alt={game.imageAlt}
-                width="1280"
-                height="720"
-                loading="lazy"
-                decoding="async"
-                class="game-media block aspect-video w-full object-cover"
-              />
-            </div>
-
-            <div class="flex flex-1 flex-col justify-between gap-4 p-5">
-              <div class="min-w-0">
-                <p class="font-mono text-xs text-muted tabular-nums">
-                  <span>{game.index}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{game.genreLabel}</span>
-                </p>
-                <h3 class="mt-1.5 text-base font-medium leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
-                  {game.title}
-                </h3>
-                <p class="mt-1.5 line-clamp-2 text-sm leading-6 text-ink-secondary">
-                  {game.description}
-                </p>
+        games.map((game, i) => {
+          const isPixel = game.slug === 'coastal-drift';
+          return (
+            <a
+              href={game.href}
+              data-astro-reload
+              data-game-card
+              data-slug={game.slug}
+              data-categories={game.categories.join(',')}
+              class="game-card game-link group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-card"
+            >
+              <div class="relative aspect-video overflow-hidden border-b border-line bg-[#141413]">
+                <img
+                  src={game.image}
+                  alt={game.imageAlt}
+                  width="1280"
+                  height="720"
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  class:list={[
+                    'game-media game-poster block h-full w-full object-cover',
+                    isPixel && 'pixel-art',
+                  ]}
+                />
+                <video
+                  class:list={[
+                    'game-media game-clip pointer-events-none absolute inset-0 block h-full w-full object-cover',
+                    isPixel && 'pixel-art',
+                  ]}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  width="640"
+                  height="360"
+                  aria-hidden="true"
+                  data-webm={game.clipWebm}
+                  data-mp4={game.clipMp4}
+                ></video>
               </div>
 
-              <div class="flex items-center justify-between gap-3 border-t border-line pt-3">
-                <span class="truncate font-mono text-[11px] text-muted">{metaSummary(game)}</span>
-                <span class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink transition-colors duration-150 group-hover:text-accent">
-                  <span>Play</span>
-                  <span class="arrow-shift" aria-hidden="true">→</span>
-                </span>
+              <div class="flex flex-1 flex-col justify-between gap-4 p-5">
+                <div class="min-w-0">
+                  <p class="font-mono text-xs text-muted tabular-nums">
+                    <span>{game.index ?? String(i + 1).padStart(2, '0')}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{game.genreLabel}</span>
+                  </p>
+                  <h2 class="mt-1.5 text-base font-medium leading-snug text-ink transition-colors duration-150 group-hover:text-accent">
+                    {game.title}
+                  </h2>
+                  <p class="mt-1.5 line-clamp-2 text-sm leading-6 text-ink-secondary">
+                    {game.description}
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 border-t border-line pt-3">
+                  <span class="truncate font-mono text-[11px] text-muted">{metaSummary(game)}</span>
+                  <span class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink transition-colors duration-150 group-hover:text-accent">
+                    <span>Play</span>
+                    <span class="arrow-shift" aria-hidden="true">→</span>
+                  </span>
+                </div>
               </div>
-            </div>
-          </a>
-        ))
+            </a>
+          );
+        })
       }
     </div>
 
-    <!-- 5. 3D Asset Registry & Animation Playground Strip -->
+    <!-- 4. 3D Asset Registry & Animation Playground Strip -->
     <section aria-labelledby="registry-heading" class="mt-16 border-t border-line pt-12">
       <a
         href="/play/assets/"
@@ -511,6 +275,22 @@ const initialChapter = reelChapters[0];
     transition: transform 420ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
+  .game-clip {
+    opacity: 0;
+    transition:
+      opacity 220ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 420ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .game-clip.is-playing {
+    opacity: 1;
+  }
+
+  .pixel-art {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+
   .arrow-shift {
     display: inline-block;
     transition: transform 180ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
@@ -529,18 +309,6 @@ const initialChapter = reelChapters[0];
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .chapter-btn[aria-selected='true'] .chapter-idx {
-    color: var(--accent);
-  }
-
-  .chapter-btn[aria-selected='true'] .chapter-name {
-    color: var(--ink);
-  }
-
-  .chapter-fill {
-    will-change: transform;
   }
 
   .filter-scroll {
@@ -577,13 +345,9 @@ const initialChapter = reelChapters[0];
       padding-top: 0.5rem;
       padding-bottom: 0.5rem;
     }
-    .chapter-btn {
+    .motion-toggle {
       min-height: 2.75rem;
-      justify-content: center;
-    }
-    .reel-toggle {
-      width: 2.75rem;
-      height: 2.75rem;
+      padding-inline: 0.25rem;
     }
   }
 
@@ -593,17 +357,14 @@ const initialChapter = reelChapters[0];
       padding-bottom: 3rem;
     }
     .games-hero {
-      padding-bottom: 1rem;
-    }
-    .reel-stage {
-      max-width: min(100%, calc((100dvh - 7.5rem) * 16 / 9));
-      margin-inline: auto;
+      padding-bottom: 0.875rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .game-card,
     .game-media,
+    .game-clip,
     .arrow-shift {
       transition: none !important;
       animation: none !important;
@@ -616,20 +377,32 @@ const initialChapter = reelChapters[0];
 </style>
 
 <script>
-  interface ReelChapterClient {
-    index: string;
-    slug: string;
-    title: string;
-    genreLabel: string;
-    summary: string;
-    href: string;
-    startSec: number;
-  }
+  const MAX_CONCURRENT = 6;
+  const MOTION_PREF_KEY = 'games-motion-pref';
 
-  const BEAT_SEC = 2.0;
   let pageAbort: AbortController | null = null;
   let pageObserver: IntersectionObserver | null = null;
-  let rafId = 0;
+  let trackedVideos: HTMLVideoElement[] = [];
+
+  function readMotionPref(): 'on' | 'off' | null {
+    try {
+      const val = sessionStorage.getItem(MOTION_PREF_KEY);
+      return val === 'on' || val === 'off' ? val : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeMotionPref(val: 'on' | 'off') {
+    try {
+      sessionStorage.setItem(MOTION_PREF_KEY, val);
+    } catch {}
+  }
+
+  function pauseVideo(video: HTMLVideoElement) {
+    if (!video.paused) video.pause();
+    video.classList.remove('is-playing');
+  }
 
   function teardown() {
     if (pageAbort) {
@@ -640,10 +413,10 @@ const initialChapter = reelChapters[0];
       pageObserver.disconnect();
       pageObserver = null;
     }
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+    for (const video of trackedVideos) {
+      pauseVideo(video);
     }
+    trackedVideos = [];
   }
 
   function initGamesPage() {
@@ -651,21 +424,216 @@ const initialChapter = reelChapters[0];
 
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-game-card]'));
     const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
-    if (!cards.length && !filterButtons.length) return;
+    if (!cards.length) return;
 
     const ac = new AbortController();
     const { signal } = ac;
     pageAbort = ac;
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const flagshipRow = document.getElementById('flagship-row');
-    const gamesGrid = document.getElementById('games-grid');
     const countEl = document.getElementById('games-count');
+    const motionToggle = document.getElementById('motion-toggle') as HTMLButtonElement | null;
+    const motionStateEl = motionToggle?.querySelector<HTMLElement>('[data-motion-state]');
+    const pauseIcon = motionToggle?.querySelector<SVGElement>('[data-icon-pause]');
+    const playIcon = motionToggle?.querySelector<SVGElement>('[data-icon-play]');
 
-    // --- 1. Genre filter bar ---
+    const cardIndex = new Map<HTMLElement, number>();
+    const cardVideo = new Map<HTMLElement, HTMLVideoElement>();
+    const cardTop = new Map<HTMLElement, number>();
+    const visibleCards = new Set<HTMLElement>();
+    const activeCards = new Set<HTMLElement>();
+    let priorityCard: HTMLElement | null = null;
+
+    function markFailed(card: HTMLElement, video: HTMLVideoElement) {
+      video.dataset.failed = '1';
+      pauseVideo(video);
+      activeCards.delete(card);
+      syncPlayback();
+    }
+
+    function revealIfActive(card: HTMLElement, video: HTMLVideoElement) {
+      if (motionEnabled && !document.hidden && activeCards.has(card) && !video.paused && video.readyState >= 2) {
+        video.classList.add('is-playing');
+      }
+    }
+
+    cards.forEach((card, idx) => {
+      cardIndex.set(card, idx);
+      const video = card.querySelector<HTMLVideoElement>('video.game-clip');
+      if (video) {
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
+        video.addEventListener('playing', () => revealIfActive(card, video), { signal });
+        video.addEventListener('loadeddata', () => revealIfActive(card, video), { signal });
+        video.addEventListener('error', () => markFailed(card, video), { signal });
+        cardVideo.set(card, video);
+        trackedVideos.push(video);
+      }
+    });
+
+    // Respect prefers-reduced-motion strictly on initial load (never autoplays unless user clicks toggle).
+    const storedPref = readMotionPref();
+    let motionEnabled = reducedMotion.matches ? storedPref === 'on' : storedPref !== 'off';
+
+    function syncMotionButton() {
+      if (!motionToggle) return;
+      motionToggle.setAttribute('aria-pressed', motionEnabled ? 'true' : 'false');
+      motionToggle.setAttribute(
+        'aria-label',
+        motionEnabled ? 'Pause thumbnail video previews' : 'Play thumbnail video previews',
+      );
+      pauseIcon?.classList.toggle('hidden', !motionEnabled);
+      playIcon?.classList.toggle('hidden', motionEnabled);
+      if (motionStateEl) {
+        motionStateEl.textContent = motionEnabled ? 'On' : 'Off';
+        motionStateEl.classList.toggle('text-ink', motionEnabled);
+        motionStateEl.classList.toggle('text-muted', !motionEnabled);
+      }
+    }
+
+    function hydrateVideo(card: HTMLElement, video: HTMLVideoElement) {
+      if (video.dataset.loaded === '1') return;
+      video.dataset.loaded = '1';
+
+      const webm = video.dataset.webm;
+      const mp4 = video.dataset.mp4;
+      const sources: HTMLSourceElement[] = [];
+
+      if (webm) {
+        const s = document.createElement('source');
+        s.src = webm;
+        s.type = 'video/webm';
+        sources.push(s);
+      }
+      if (mp4) {
+        const s = document.createElement('source');
+        s.src = mp4;
+        s.type = 'video/mp4';
+        sources.push(s);
+      }
+
+      const lastSource = sources[sources.length - 1];
+      if (lastSource) {
+        lastSource.addEventListener('error', () => markFailed(card, video), { signal });
+      }
+      for (const s of sources) {
+        video.appendChild(s);
+      }
+      video.load();
+    }
+
+    function syncPlayback() {
+      activeCards.clear();
+
+      if (!motionEnabled || document.hidden) {
+        for (const video of cardVideo.values()) {
+          pauseVideo(video);
+        }
+        return;
+      }
+
+      const eligible: HTMLElement[] = [];
+      for (const card of visibleCards) {
+        if (card.classList.contains('hidden')) continue;
+        const video = cardVideo.get(card);
+        if (!video || video.dataset.failed === '1') continue;
+        eligible.push(card);
+      }
+
+      if (
+        priorityCard &&
+        !priorityCard.classList.contains('hidden') &&
+        !visibleCards.has(priorityCard)
+      ) {
+        const pv = cardVideo.get(priorityCard);
+        if (pv && pv.dataset.failed !== '1') {
+          eligible.push(priorityCard);
+        }
+      }
+
+      eligible.sort((a, b) => {
+        if (a === priorityCard) return -1;
+        if (b === priorityCard) return 1;
+        const aTop = cardTop.get(a) ?? 0;
+        const bTop = cardTop.get(b) ?? 0;
+        // Prefer cards already inside the viewport over cards buffered slightly above it.
+        const aAbove = aTop < -40 ? 1 : 0;
+        const bAbove = bTop < -40 ? 1 : 0;
+        if (aAbove !== bAbove) return aAbove - bAbove;
+        return (cardIndex.get(a) ?? 0) - (cardIndex.get(b) ?? 0);
+      });
+
+      const limit = Math.min(MAX_CONCURRENT, eligible.length);
+      for (let i = 0; i < limit; i++) {
+        activeCards.add(eligible[i]);
+      }
+
+      for (const [card, video] of cardVideo) {
+        if (!activeCards.has(card)) {
+          pauseVideo(video);
+          continue;
+        }
+        hydrateVideo(card, video);
+        if (video.paused) {
+          const p = video.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              video.classList.remove('is-playing');
+            });
+          }
+        } else if (video.readyState >= 2) {
+          video.classList.add('is-playing');
+        }
+      }
+    }
+
+    // Prioritize hovered or keyboard-focused card into the active playback window.
+    for (const card of cards) {
+      const promote = () => {
+        priorityCard = card;
+        syncPlayback();
+      };
+      const release = () => {
+        if (priorityCard === card) {
+          priorityCard = null;
+          syncPlayback();
+        }
+      };
+      card.addEventListener('pointerenter', promote, { signal });
+      card.addEventListener('pointerleave', release, { signal });
+      card.addEventListener('focusin', promote, { signal });
+      card.addEventListener('focusout', release, { signal });
+    }
+
+    if ('IntersectionObserver' in window) {
+      pageObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const card = entry.target as HTMLElement;
+            cardTop.set(card, entry.boundingClientRect.top);
+            if (entry.isIntersecting && !card.classList.contains('hidden')) {
+              visibleCards.add(card);
+            } else {
+              visibleCards.delete(card);
+            }
+          }
+          syncPlayback();
+        },
+        { rootMargin: '80px 0px', threshold: 0.15 },
+      );
+      for (const card of cards) {
+        pageObserver.observe(card);
+      }
+    } else {
+      for (const card of cards.slice(0, MAX_CONCURRENT)) {
+        visibleCards.add(card);
+      }
+    }
+
+    // Genre filter bar
     function applyFilter(filter: string, animate: boolean) {
       let visible = 0;
-      let flagshipVisible = 0;
       let enterIdx = 0;
 
       for (const card of cards) {
@@ -676,23 +644,23 @@ const initialChapter = reelChapters[0];
         card.classList.remove('is-entering');
         card.style.animationDelay = '';
 
-        if (match) {
+        if (!match) {
+          visibleCards.delete(card);
+          const video = cardVideo.get(card);
+          if (video) pauseVideo(video);
+        } else {
           visible += 1;
-          if (flagshipRow && flagshipRow.contains(card)) flagshipVisible += 1;
+          if (wasHidden && pageObserver) {
+            // Re-observe so IntersectionObserver reports fresh visibility after display:none.
+            pageObserver.unobserve(card);
+            pageObserver.observe(card);
+          }
           if (animate && wasHidden && !reducedMotion.matches && enterIdx < 6) {
             card.style.animationDelay = `${enterIdx * 40}ms`;
             card.classList.add('is-entering');
             enterIdx += 1;
           }
         }
-      }
-
-      if (flagshipRow) {
-        flagshipRow.classList.toggle('hidden', flagshipVisible === 0);
-      }
-      if (gamesGrid) {
-        gamesGrid.classList.toggle('mt-8', flagshipVisible === 0);
-        gamesGrid.classList.toggle('mt-6', flagshipVisible > 0);
       }
 
       for (const btn of filterButtons) {
@@ -709,6 +677,8 @@ const initialChapter = reelChapters[0];
       if (countEl) {
         countEl.textContent = `Showing ${visible} of ${cards.length}`;
       }
+
+      syncPlayback();
     }
 
     for (const btn of filterButtons) {
@@ -718,172 +688,36 @@ const initialChapter = reelChapters[0];
         { signal },
       );
     }
-    applyFilter('all', false);
 
-    // --- 2. Showcase reel player & synced 6-chapter hairline strip ---
-    const stage = document.querySelector<HTMLElement>('[data-reel-chapters]');
-    const video = document.getElementById('showcase-video') as HTMLVideoElement | null;
-    if (!stage || !video) return;
-
-    let chapters: ReelChapterClient[] = [];
-    try {
-      chapters = JSON.parse(stage.dataset.reelChapters ?? '[]');
-    } catch {
-      return;
-    }
-    if (!chapters.length) return;
-
-    const chapterBtns = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-reel-chapter]'));
-    const chapterFills = chapterBtns.map((b) => b.querySelector<HTMLElement>('[data-chapter-fill]'));
-    const activeIndexEl = document.getElementById('reel-active-index');
-    const activeTitleEl = document.getElementById('reel-active-title');
-    const activeSummaryEl = document.getElementById('reel-active-summary');
-    const activeLinkEl = document.getElementById('reel-active-link') as HTMLAnchorElement | null;
-    const toggleBtn = document.getElementById('reel-toggle') as HTMLButtonElement | null;
-    const pauseIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-pause]');
-    const playIcon = toggleBtn?.querySelector<SVGElement>('[data-icon-play]');
-
-    let userPaused = reducedMotion.matches;
-    let isVisible = true;
-    let lastActive = -1;
-
-    function syncPlayButton() {
-      if (!toggleBtn) return;
-      const paused = video.paused;
-      toggleBtn.setAttribute('aria-label', paused ? 'Play showcase reel' : 'Pause showcase reel');
-      toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      pauseIcon?.classList.toggle('hidden', paused);
-      playIcon?.classList.toggle('hidden', !paused);
-    }
-
-    function renderProgress() {
-      const total = chapters.length * BEAT_SEC;
-      const t = ((video.currentTime || 0) % total + total) % total;
-      const idx = Math.min(chapters.length - 1, Math.floor(t / BEAT_SEC));
-      const localFrac = Math.max(0, Math.min(1, (t - idx * BEAT_SEC) / BEAT_SEC));
-
-      for (let i = 0; i < chapterBtns.length; i++) {
-        const fill = chapterFills[i];
-        if (!fill) continue;
-        const val = i < idx ? 1 : i === idx ? localFrac : 0;
-        fill.style.transform = `scaleX(${val.toFixed(4)})`;
-        if (idx !== lastActive) {
-          chapterBtns[i].setAttribute('aria-selected', i === idx ? 'true' : 'false');
-        }
-      }
-
-      if (idx !== lastActive) {
-        lastActive = idx;
-        const ch = chapters[idx];
-        if (activeIndexEl) activeIndexEl.textContent = ch.index;
-        if (activeTitleEl) activeTitleEl.textContent = ch.title;
-        if (activeSummaryEl) activeSummaryEl.textContent = `— ${ch.summary}`;
-        if (activeLinkEl) activeLinkEl.href = ch.href;
-      }
-    }
-
-    function startTick() {
-      if (rafId) return;
-      const step = () => {
-        rafId = 0;
-        renderProgress();
-        if (!video.paused && !video.ended && isVisible) {
-          rafId = requestAnimationFrame(step);
-        }
-      };
-      rafId = requestAnimationFrame(step);
-    }
-
-    function stopTick() {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-    }
-
-    function safePlay() {
-      const p = video.play();
-      if (p && typeof p.catch === 'function') {
-        p.catch(() => syncPlayButton());
-      }
-    }
-
-    if (reducedMotion.matches) {
-      video.pause();
-    } else {
-      safePlay();
-    }
-
-    video.addEventListener(
-      'play',
-      () => {
-        syncPlayButton();
-        startTick();
-      },
-      { signal },
-    );
-    video.addEventListener(
-      'pause',
-      () => {
-        syncPlayButton();
-        stopTick();
-        renderProgress();
-      },
-      { signal },
-    );
-    video.addEventListener('seeked', renderProgress, { signal });
-    video.addEventListener('loadedmetadata', renderProgress, { signal });
-
-    toggleBtn?.addEventListener(
+    motionToggle?.addEventListener(
       'click',
       () => {
-        if (video.paused) {
-          userPaused = false;
-          safePlay();
-        } else {
-          userPaused = true;
-          video.pause();
-        }
+        motionEnabled = !motionEnabled;
+        writeMotionPref(motionEnabled ? 'on' : 'off');
+        syncMotionButton();
+        syncPlayback();
       },
       { signal },
     );
 
-    chapterBtns.forEach((btn, idx) => {
-      btn.addEventListener(
-        'click',
-        () => {
-          const ch = chapters[idx];
-          if (!ch) return;
-          // Land slightly inside the beat keyframe so the settled frame renders cleanly.
-          video.currentTime = ch.startSec + 0.08;
-          renderProgress();
-          if (video.paused && !userPaused && !reducedMotion.matches) {
-            safePlay();
-          }
-        },
-        { signal },
-      );
-    });
+    document.addEventListener('visibilitychange', syncPlayback, { signal });
 
-    if ('IntersectionObserver' in window) {
-      pageObserver = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          isVisible = Boolean(entry?.isIntersecting);
-          if (!isVisible) {
-            video.pause();
-          } else if (!userPaused && !reducedMotion.matches) {
-            safePlay();
-          }
-        },
-        { threshold: 0.15 },
-      );
-      pageObserver.observe(stage);
-    }
+    reducedMotion.addEventListener(
+      'change',
+      () => {
+        if (reducedMotion.matches) {
+          motionEnabled = false;
+        } else {
+          motionEnabled = readMotionPref() !== 'off';
+        }
+        syncMotionButton();
+        syncPlayback();
+      },
+      { signal },
+    );
 
-    renderProgress();
-    syncPlayButton();
-    if (!video.paused) startTick();
+    syncMotionButton();
+    applyFilter('all', false);
   }
 
   document.addEventListener('astro:before-swap', teardown);

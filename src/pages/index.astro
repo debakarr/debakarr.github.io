@@ -11,23 +11,22 @@ const allPosts = (await getCollection('posts'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-// Pick the four flagship browser games safely, preserving order with slice fallback.
-const FLAGSHIP_SLUGS = [
-  'north-bengal-drive',
+// Pick four showcase browser games in an equal 2x2 grid, preserving order with slice fallback.
+const SHOWCASE_SLUGS = [
   'nichirin-dawn',
+  'ironline-ops',
+  'ancients-rift',
   'redline-coast',
-  'coastal-drift',
 ] as const;
 
 const gamesBySlug = new Map(games.map((g) => [g.slug, g]));
-const picked = FLAGSHIP_SLUGS.map((slug) => gamesBySlug.get(slug)).filter(
+const picked = SHOWCASE_SLUGS.map((slug) => gamesBySlug.get(slug)).filter(
   (g): g is GameEntry => Boolean(g)
 );
-const flagshipGames = [
+const showcaseGames = [
   ...picked,
   ...games.filter((g) => !picked.some((p) => p.slug === g.slug)),
 ].slice(0, 4);
-const [leadGame, ...secondaryGames] = flagshipGames;
 
 // Collapse the 29-day DevOps series and cap repeated archives on `/` for topic breadth.
 const isDevopsDay = (id: string) => /^devops\/day(\d+)-devops$/.test(id);
@@ -144,7 +143,7 @@ for (const post of allPosts) {
   </section>
 
   {
-    leadGame && (
+    showcaseGames.length > 0 && (
       <section class="reveal border-t border-line pt-12 pb-16 sm:pt-16 sm:pb-20" style="--step: 4">
         <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
           <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -162,81 +161,57 @@ for (const post of allPosts) {
           </a>
         </div>
 
-        <a href={leadGame.href} class="world-lead group grid gap-6 pb-8 md:grid-cols-12 md:items-end md:gap-8">
-          <div class="world-frame aspect-video overflow-hidden rounded-lg md:col-span-7">
-            {leadGame.image ? (
-              <img
-                src={leadGame.image}
-                alt={leadGame.imageAlt ?? `${leadGame.title} gameplay preview`}
-                width={1280}
-                height={720}
-                loading="eager"
-                decoding="async"
-                class="world-img h-full w-full object-cover"
-              />
-            ) : (
-              <div class="world-fallback flex h-full w-full flex-col justify-between p-5">
-                <span class="font-mono text-xs text-muted tabular-nums">01 · {leadGame.genreLabel}</span>
-                <span class="world-lead-title">{leadGame.title}</span>
-              </div>
-            )}
-          </div>
-          <div class="flex min-w-0 flex-col gap-3 md:col-span-5">
-            <p class="font-mono text-xs text-muted tabular-nums">
-              01 <span aria-hidden="true">·</span> {leadGame.genreLabel}
-            </p>
-            <h3 class="world-lead-title">{leadGame.title}</h3>
-            <p class="world-tagline text-sm leading-6">{leadGame.tagline}</p>
-            <span class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">
-              Play game
-              <span aria-hidden="true" class="link-arrow">→</span>
-            </span>
-          </div>
-        </a>
-
-        {secondaryGames.length > 0 && (
-          <div class="grid gap-8 border-t border-line pt-8 sm:grid-cols-3 sm:gap-6">
-            {secondaryGames.map((game, index) => {
-              const num = String(index + 2).padStart(2, '0');
-              return (
-                <a href={game.href} class="world-card group flex min-w-0 flex-col">
-                  <div class="world-frame aspect-video overflow-hidden rounded-md">
-                    {game.image ? (
-                      <img
-                        src={game.image}
-                        alt={game.imageAlt ?? `${game.title} gameplay preview`}
-                        width={1280}
-                        height={720}
-                        loading="lazy"
-                        decoding="async"
-                        class="world-img h-full w-full object-cover"
-                      />
-                    ) : (
-                      <div class="world-fallback flex h-full w-full flex-col justify-between p-4">
-                        <span class="font-mono text-xs text-muted tabular-nums">{num}</span>
-                        <span class="text-sm font-medium text-ink">{game.title}</span>
-                      </div>
-                    )}
-                  </div>
-                  <div class="mt-3 flex items-baseline justify-between gap-2">
-                    <span class="truncate font-mono text-xs text-muted tabular-nums">
-                      {num} <span aria-hidden="true">·</span> {game.genreLabel}
-                    </span>
-                    <span aria-hidden="true" class="link-arrow shrink-0 font-mono text-xs text-muted">
-                      →
-                    </span>
-                  </div>
-                  <h3 class="world-card-title mt-1.5 text-base leading-6 font-medium text-ink">
-                    {game.title}
-                  </h3>
-                  <p class="world-tagline mt-1 line-clamp-2 text-sm leading-5">
-                    {game.tagline}
-                  </p>
-                </a>
-              );
-            })}
-          </div>
-        )}
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+          {showcaseGames.map((game, index) => {
+            const num = game.index ?? String(index + 1).padStart(2, '0');
+            return (
+              <a
+                href={game.href}
+                data-astro-reload
+                data-home-game
+                class="world-card group flex min-w-0 flex-col"
+              >
+                <div class="world-frame relative aspect-video overflow-hidden rounded-lg bg-[#141413]">
+                  <img
+                    src={game.image}
+                    alt={game.imageAlt ?? `${game.title} gameplay preview`}
+                    width={1280}
+                    height={720}
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="world-media world-img block h-full w-full object-cover"
+                  />
+                  <video
+                    class="world-media world-clip pointer-events-none absolute inset-0 block h-full w-full object-cover"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    width={640}
+                    height={360}
+                    aria-hidden="true"
+                    data-webm={game.clipWebm}
+                    data-mp4={game.clipMp4}
+                  ></video>
+                </div>
+                <div class="mt-3 flex items-baseline justify-between gap-2">
+                  <span class="truncate font-mono text-xs text-muted tabular-nums">
+                    {num} <span aria-hidden="true">·</span> {game.genreLabel}
+                  </span>
+                  <span aria-hidden="true" class="link-arrow shrink-0 font-mono text-xs text-muted">
+                    →
+                  </span>
+                </div>
+                <h3 class="world-card-title mt-1.5 text-base leading-6 font-medium text-ink">
+                  {game.title}
+                </h3>
+                <p class="world-tagline mt-1 line-clamp-2 text-sm leading-5">
+                  {game.tagline}
+                </p>
+              </a>
+            );
+          })}
+        </div>
       </section>
     )
   }
@@ -325,30 +300,21 @@ for (const post of allPosts) {
 
     .world-frame {
       border: 1px solid var(--line);
-      background: var(--surface-card, var(--surface-raised));
+      background: #141413;
     }
-    .world-fallback {
-      background: linear-gradient(
-        160deg,
-        var(--surface-raised) 0%,
-        var(--surface-card, var(--surface)) 100%
-      );
-    }
-    .world-img {
+    .world-media {
       transition-property: transform;
       transition-duration: 420ms;
       transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
     }
-    .world-lead-title {
-      font-family: var(--font-display, 'Newsreader Variable', 'Newsreader', Georgia, serif);
-      font-weight: 400;
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      line-height: 1.12;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      transition-property: color;
-      transition-duration: 160ms;
-      transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+    .world-clip {
+      opacity: 0;
+      transition:
+        opacity 220ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)),
+        transform 420ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .world-clip.is-playing {
+      opacity: 1;
     }
     .world-card-title {
       transition-property: color;
@@ -365,7 +331,6 @@ for (const post of allPosts) {
       transition-timing-function: var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1));
     }
 
-    .world-lead:focus-visible,
     .world-card:focus-visible,
     .cta-primary:focus-visible,
     .cta-secondary:focus-visible {
@@ -388,11 +353,9 @@ for (const post of allPosts) {
         transform: translateX(3px);
         color: var(--accent);
       }
-      .world-lead:hover .world-img,
-      .world-card:hover .world-img {
+      .world-card:hover .world-media {
         transform: scale(1.025);
       }
-      .world-lead:hover .world-lead-title,
       .world-card:hover .world-card-title {
         color: var(--accent);
       }
@@ -446,18 +409,169 @@ for (const post of allPosts) {
       .cta-primary,
       .cta-secondary,
       .cta-secondary-label,
-      .world-img,
-      .world-lead-title,
+      .world-media,
+      .world-clip,
       .world-card-title,
       .link-arrow {
         transition: none;
       }
-      .world-lead:hover .world-img,
-      .world-card:hover .world-img,
+      .world-card:hover .world-media,
       .group:hover .link-arrow,
       .cta-primary:active {
         transform: none;
       }
     }
   </style>
+
+  <script>
+    const HOME_MAX_CONCURRENT = 4;
+    const MOTION_PREF_KEY = 'games-motion-pref';
+
+    let homeAbort: AbortController | null = null;
+    let homeObserver: IntersectionObserver | null = null;
+    let homeVideos: HTMLVideoElement[] = [];
+
+    function teardownHomeClips() {
+      if (homeAbort) {
+        homeAbort.abort();
+        homeAbort = null;
+      }
+      if (homeObserver) {
+        homeObserver.disconnect();
+        homeObserver = null;
+      }
+      for (const video of homeVideos) {
+        if (!video.paused) video.pause();
+        video.classList.remove('is-playing');
+      }
+      homeVideos = [];
+    }
+
+    function initHomeClips() {
+      teardownHomeClips();
+
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-home-game]'));
+      if (!cards.length) return;
+
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let storedPref: string | null = null;
+      try {
+        storedPref = sessionStorage.getItem(MOTION_PREF_KEY);
+      } catch {}
+      if (reducedMotion.matches || storedPref === 'off') return;
+
+      const ac = new AbortController();
+      const { signal } = ac;
+      homeAbort = ac;
+
+      const cardVideo = new Map<HTMLElement, HTMLVideoElement>();
+      const visible = new Set<HTMLElement>();
+      const active = new Set<HTMLElement>();
+
+      const fail = (card: HTMLElement, video: HTMLVideoElement) => {
+        video.dataset.failed = '1';
+        if (!video.paused) video.pause();
+        video.classList.remove('is-playing');
+        active.delete(card);
+      };
+      const reveal = (card: HTMLElement, video: HTMLVideoElement) => {
+        if (!document.hidden && !reducedMotion.matches && active.has(card) && !video.paused && video.readyState >= 2) {
+          video.classList.add('is-playing');
+        }
+      };
+
+      for (const card of cards) {
+        const video = card.querySelector<HTMLVideoElement>('video.world-clip');
+        if (!video) continue;
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
+        video.addEventListener('playing', () => reveal(card, video), { signal });
+        video.addEventListener('loadeddata', () => reveal(card, video), { signal });
+        video.addEventListener('error', () => fail(card, video), { signal });
+        cardVideo.set(card, video);
+        homeVideos.push(video);
+      }
+
+      function hydrate(card: HTMLElement, video: HTMLVideoElement) {
+        if (video.dataset.loaded === '1') return;
+        video.dataset.loaded = '1';
+
+        const sources: HTMLSourceElement[] = [];
+        if (video.dataset.webm) {
+          const s = document.createElement('source');
+          s.src = video.dataset.webm;
+          s.type = 'video/webm';
+          sources.push(s);
+        }
+        if (video.dataset.mp4) {
+          const s = document.createElement('source');
+          s.src = video.dataset.mp4;
+          s.type = 'video/mp4';
+          sources.push(s);
+        }
+
+        sources[sources.length - 1]?.addEventListener('error', () => fail(card, video), { signal });
+        for (const s of sources) video.appendChild(s);
+        video.load();
+      }
+
+      function sync() {
+        active.clear();
+        if (document.hidden || reducedMotion.matches) {
+          for (const video of cardVideo.values()) {
+            if (!video.paused) video.pause();
+            video.classList.remove('is-playing');
+          }
+          return;
+        }
+
+        for (const card of cards) {
+          if (active.size >= HOME_MAX_CONCURRENT) break;
+          if (!visible.has(card)) continue;
+          const video = cardVideo.get(card);
+          if (!video || video.dataset.failed === '1') continue;
+          active.add(card);
+        }
+
+        for (const [card, video] of cardVideo) {
+          if (!active.has(card)) {
+            if (!video.paused) video.pause();
+            video.classList.remove('is-playing');
+            continue;
+          }
+          hydrate(card, video);
+          if (video.paused) {
+            video.play()?.catch(() => video.classList.remove('is-playing'));
+          } else if (video.readyState >= 2) {
+            video.classList.add('is-playing');
+          }
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        homeObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const card = entry.target as HTMLElement;
+              if (entry.isIntersecting) visible.add(card);
+              else visible.delete(card);
+            }
+            sync();
+          },
+          { rootMargin: '80px 0px', threshold: 0.15 },
+        );
+        for (const card of cards) homeObserver.observe(card);
+      } else {
+        for (const card of cards) visible.add(card);
+        sync();
+      }
+
+      document.addEventListener('visibilitychange', sync, { signal });
+      reducedMotion.addEventListener('change', sync, { signal });
+    }
+
+    document.addEventListener('astro:before-swap', teardownHomeClips);
+    document.addEventListener('astro:page-load', initHomeClips);
+  </script>
 </BaseLayout>
