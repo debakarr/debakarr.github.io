@@ -50,7 +50,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/nichirin-dawn.webp',
     imageAlt:
-      'Tanjiro leaping through a glowing golden striated Hinokami katana arc beside Nezuko across rain-slicked flagstones beneath purple wisteria arches and amber paper lanterns in Nichirin Dawn',
+      'Tanjiro leaping mid-slash under a golden Hinokami Kagura flame arc while Nezuko unleashes swirling magenta Exploding Blood ribbons between two horned demons across rain-slicked flagstones beneath purple wisteria arches and amber paper lanterns in Nichirin Dawn',
     clipWebm: '/games/clips/nichirin-dawn.webm',
     clipMp4: '/games/clips/nichirin-dawn.mp4',
     engine: 'Three.js',
@@ -113,7 +113,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/redline-coast.webp',
     imageAlt:
-      'Matte midnight-blue twin-turbo coupe firing blue Stage 2 nitrous flames across a rain-slicked suspension bridge behind the matte-black Apex Rival hypercar',
+      'Rear chase view of the white-and-red Apex 22 GT1 coupe firing twin blue Stage 2 nitrous flames at 228 km/h along the golden-dusk Alpine Ridge coastal highway past an oncoming blue sedan, autumn and pine trees, drifting leaves, and the DUSK weather HUD badge in Redline Coast',
     clipWebm: '/games/clips/redline-coast.webm',
     clipMp4: '/games/clips/redline-coast.mp4',
     engine: 'Three.js',
@@ -185,7 +185,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/lumiquest.webp',
     imageAlt:
-      'Sunlit cel-shaded village plaza in Brightwater Vale with the player ranger and orange fox companion Flamkit walking toward the outpost lodge in LumiQuest',
+      'Sunlit cel-shaded Brightwater Vale trail where ranger Aero in a cobalt vest and red-and-white cap runs beside orange fox companion Flamkit amid golden Resonance sparkles beneath the cedar arch, waterfall, and elevated outpost lodge in LumiQuest',
     clipWebm: '/games/clips/lumiquest.webm',
     clipMp4: '/games/clips/lumiquest.mp4',
     engine: 'Three.js',
