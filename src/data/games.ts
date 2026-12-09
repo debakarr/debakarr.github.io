@@ -145,7 +145,7 @@ export const games: GameEntry[] = [
     title: 'North Bengal Drive',
     tagline: "From Siliguri's plains to Mirik's misty tea hills.",
     description:
-      'Explore a 3D open world built from real OpenStreetMap roads and Himalayan foothill elevation across Bagdogra, Siliguri, Sukna, Tindharia, and Mirik. Drive, ride a bike, fly a helicopter, take a boat, or walk through monsoon rain.',
+      'Explore a 3D open world built from real OpenStreetMap roads and Himalayan foothill elevation across Bagdogra Airport, Siliguri, Sukna, Tindharia, Mirik, and Sevoke Gorge. Drive, ride a bike, fly a helicopter, take a boat, or walk through monsoon rain.',
     href: '/north-bengal-drive/',
     status: 'playable',
     genreLabel: '3D Open World',
@@ -155,7 +155,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/north-bengal-drive.webp',
     imageAlt:
-      'Driving a silver car along a sunlit hillside road surrounded by tea hills and tall trees in North Bengal Drive',
+      'Rear chase view of a white hill taxi SUV rounding a golden-hour hairpin bend on Hill Cart Road (NH110) in Tindharia past an IRC warning sign, towering Himalayan conifers, and another SUV ahead with circular minimap and speedometer HUD in North Bengal Drive',
     clipWebm: '/games/clips/north-bengal-drive.webm',
     clipMp4: '/games/clips/north-bengal-drive.mp4',
     engine: 'Three.js',
