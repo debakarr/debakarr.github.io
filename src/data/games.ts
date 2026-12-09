@@ -436,7 +436,7 @@ export const games: GameEntry[] = [
     title: 'Nine Nines',
     tagline: 'Keep the lights on. Survive the surge.',
     description:
-      'Architect live distributed systems under traffic surges, bot storms, and AZ outages across an 8-mission campaign, Endless On-Call, and Sandbox Lab. Wire CDNs, load balancers, Redis caches, queues, shards, and circuit breakers with plain-English coaching and real-world architecture trade-offs.',
+      'Learn distributed systems visually across a 9-chapter illustrated storybook campaign, Endless On-Call, and Sandbox Lab with 5 difficulty levels from Beginner to Very Hard. Wire CDNs, load balancers, Redis caches, queues, shards, and circuit breakers with guided step-by-step assists or full production chaos.',
     href: '/play/nine-nines/',
     status: 'playable',
     genreLabel: 'System Design Sim',
