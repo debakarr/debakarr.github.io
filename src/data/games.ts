@@ -430,4 +430,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/apex-stampede.mp4',
     engine: 'Canvas 2D · Web Audio',
   },
+  {
+    index: '19',
+    slug: 'nine-nines',
+    title: 'Nine Nines',
+    tagline: 'Keep the lights on. Survive the surge.',
+    description:
+      'Architect live distributed systems under traffic surges, bot storms, and AZ outages across an 8-mission campaign, Endless On-Call, and Sandbox Lab. Wire CDNs, load balancers, Redis caches, queues, shards, and circuit breakers with plain-English coaching and real-world architecture trade-offs.',
+    href: '/play/nine-nines/',
+    status: 'playable',
+    genreLabel: 'System Design Sim',
+    categories: ['strategy', 'puzzle'],
+    tags: ['Strategy', 'Simulation', 'System Design', 'Single player'],
+    accent: '#38bdf8',
+    banner: 'image',
+    image: '/games/nine-nines.webp',
+    imageAlt:
+      'Isometric dark-slate distributed systems board showing US-East, EU-West, and APAC traffic streaming glowing cyan, emerald, amber, violet, and coral packets through an API Gateway, CDN Edge, Load Balancer, Circuit Breaker, four App Servers, Redis Cache, Job Queue, Read Replica, Database Shards, and Worker Pool at 100.00% SLA in Nine Nines',
+    clipWebm: '/games/clips/nine-nines.webm',
+    clipMp4: '/games/clips/nine-nines.mp4',
+    engine: 'Canvas 2D · Web Audio',
+  },
 ];

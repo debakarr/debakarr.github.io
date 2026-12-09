@@ -32,6 +32,7 @@ export default defineConfig({
     '/games/ironline-ops': '/play/ironline-ops/',
     '/games/ancients-rift': '/play/ancients-rift/',
     '/games/apex-stampede': '/play/apex-stampede/',
+    '/games/nine-nines': '/play/nine-nines/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
