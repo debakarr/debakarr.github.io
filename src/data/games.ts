@@ -134,7 +134,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/coastal-drift.webp',
     imageAlt:
-      'Red retro pixel-art wedge coupe chasing a blue rival along a sunlit Mediterranean coastal peninsula road past terracotta villas and palm trees in Coastal Drift',
+      'Chase view of a red retro pixel-art wedge coupe roaring at 214 km/h around a red-and-white curbed Amalfi coastal bend behind a cyan rival past terracotta villas, Mediterranean palm clusters, a striped coastal lighthouse, and a golden-hour sunset ocean panorama in Coastal Drift',
     clipWebm: '/games/clips/coastal-drift.webm',
     clipMp4: '/games/clips/coastal-drift.mp4',
     engine: 'Canvas 2D',
@@ -206,7 +206,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/paper-glider-post.webp',
     imageAlt:
-      'A folded paper airplane gliding over a sea of low-poly clouds toward mossy windmill spires at golden hour in Paper Glider Post',
+      'Textured cream laid-paper airmail glider with red-and-navy edge trim and crimson wax seal gliding over a painterly golden-hour cumulus cloud sea past a mossy limestone windmill spire toward glowing golden wind-rings and vertical postbox beacons in Paper Glider Post',
     clipWebm: '/games/clips/paper-glider-post.webm',
     clipMp4: '/games/clips/paper-glider-post.mp4',
     engine: 'Three.js',
@@ -227,7 +227,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/tideglass-harbor.webp',
     imageAlt:
-      'A red tugboat towing glowing sea-lanterns past a lighthouse bursting into light in a misty teal harbor at twilight in Tideglass Harbor',
+      'Red-and-cream tugboat puffing soft steam as it curves into the mooring ring towing three glowing golden sea-lanterns across shimmering caustic Tideglass water with lacy foam toward a weathered crimson-and-cream masonry lighthouse and keeper cottage on a mossy granite island in Tideglass Harbor',
     clipWebm: '/games/clips/tideglass-harbor.webm',
     clipMp4: '/games/clips/tideglass-harbor.mp4',
     engine: 'Three.js',
@@ -248,7 +248,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/dune-skimmer.webp',
     imageAlt:
-      'A cream-and-terracotta hover sand-skiff carving across sunlit desert dunes leaving turquoise ribbons toward a sandstone arch and golden sunset particles in Dune Skimmer',
+      'Cream-and-terracotta hover sand-skiff with a fluttering crimson pennant carving up sunlit wind-rippled golden dunes at 343 km/h leaving twin glowing turquoise ribbons and sunlit dust plumes toward a carved sandstone arch and glowing Wind-Gate under a fiery desert sunset sky in Dune Skimmer',
     clipWebm: '/games/clips/dune-skimmer.webm',
     clipMp4: '/games/clips/dune-skimmer.mp4',
     engine: 'Three.js',
@@ -294,7 +294,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/micro-city.webp',
     imageAlt:
-      'Isometric sunlit green river valley map with a starter road, building, toolbars, and minimap in Micro City',
+      'Sunlit isometric river-valley metropolis of 11,000 residents showcasing illustrated terracotta residential blocks, golden-domed City Hall, elevated water tower, power plant, fire station, medical clinic, police headquarters, tree-lined parks, curbed avenues with live traffic, and stone-railed river bridges in Micro City',
     clipWebm: '/games/clips/micro-city.webm',
     clipMp4: '/games/clips/micro-city.mp4',
     engine: 'Canvas 2D',
