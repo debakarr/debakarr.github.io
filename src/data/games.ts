@@ -514,4 +514,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/seconds-behind.mp4',
     engine: 'DOM · Web Audio',
   },
+  {
+    index: '23',
+    slug: 'fall-line',
+    title: 'Fall Line',
+    tagline: 'Stay ahead of the slide.',
+    description:
+      'An endless 3D ski descent chased by an accelerating avalanche. Carve through slalom gates, brush past pines, and throw flips and spins off kickers across five alpine zones as the sky shifts from golden hour to aurora night and dawn.',
+    href: '/play/fall-line/',
+    status: 'playable',
+    genreLabel: '3D Alpine Ski',
+    categories: ['3d'],
+    tags: ['3D', 'Skiing', 'Arcade', 'Procedural', 'Single player'],
+    accent: '#ef4444',
+    banner: 'image',
+    image: '/games/fall-line.webp',
+    imageAlt:
+      'Skier in a red jacket and yellow scarf tucking down corduroy snow on a sunset Race Piste toward a blue-edged kicker after landing a Frontflip +1,000, framed by pine trees, jagged peaks, and the avalanche distance gauge in Fall Line',
+    clipWebm: '/games/clips/fall-line.webm',
+    clipMp4: '/games/clips/fall-line.mp4',
+    engine: 'Three.js · Web Audio',
+  },
 ];
