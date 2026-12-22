@@ -185,7 +185,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/lumiquest.webp',
     imageAlt:
-      'Sunlit cel-shaded Brightwater Vale trail where ranger Aero in a cobalt vest and red-and-white cap runs beside orange fox companion Flamkit amid golden Resonance sparkles beneath the cedar arch, waterfall, and elevated outpost lodge in LumiQuest',
+      'Ranger Aero in a blue field jacket, crimson cap and brass goggles stands beside orange fox companion Flamkit on the sunlit brick square of Brightwater Vale, with a star-topped fountain, painted town houses, and the cedar trail arch behind them in LumiQuest',
     clipWebm: '/games/clips/lumiquest.webm',
     clipMp4: '/games/clips/lumiquest.mp4',
     engine: 'Three.js',
