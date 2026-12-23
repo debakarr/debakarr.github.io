@@ -71,7 +71,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/ironline-ops.webp',
     imageAlt:
-      'First-person view of a tactical arena firefight across the sun-warmed Kiln Yard compound at golden dusk in Ironline Ops',
+      'First-person view of a gloved operator firing an M4A1 with a bright muzzle flash past a log stack and a parked armoured truck in the dusk-lit Kiln Yard, with a fuel depot, shipping containers and a crane behind, in Ironline Ops',
     clipWebm: '/games/clips/ironline-ops.webm',
     clipMp4: '/games/clips/ironline-ops.mp4',
     engine: 'Three.js · WebGL',
@@ -530,9 +530,30 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/fall-line.webp',
     imageAlt:
-      'Skier in a red jacket and yellow scarf tucking down corduroy snow on a sunset Race Piste toward a blue-edged kicker after landing a Frontflip +1,000, framed by pine trees, jagged peaks, and the avalanche distance gauge in Fall Line',
+      'Skier in a red jacket and yellow scarf carving groomed snow in a puff of powder after landing a Frontflip +1,250, with red slalom gates ahead, snowy pines, hazy jagged peaks at sunset, and the avalanche distance gauge in Fall Line',
     clipWebm: '/games/clips/fall-line.webm',
     clipMp4: '/games/clips/fall-line.mp4',
+    engine: 'Three.js · Web Audio',
+  },
+  {
+    index: '24',
+    slug: 'curb-appeal',
+    title: 'Curb Appeal',
+    tagline: 'Skate west. Keep the sun up.',
+    description:
+      'An endless downhill skateboarding run toward the sea. Link flips, grinds, grabs and manuals through five city zones, because every line you land lifts the sinking sun, then finish on a magazine cover shot from your own run.',
+    href: '/play/curb-appeal/',
+    status: 'playable',
+    genreLabel: '3D Street Skating',
+    categories: ['3d'],
+    tags: ['3D', 'Skateboarding', 'Arcade', 'Procedural', 'Single player'],
+    accent: '#ffc52e',
+    banner: 'image',
+    image: '/games/curb-appeal.webp',
+    imageAlt:
+      'Skateboarder in a teal cap with a red flannel tied at the waist, airborne over a cracked downtown street past an arcade marquee, with a line worth 6,930 ×24, a sun meter, and the City Hall clock tower in low golden light in Curb Appeal',
+    clipWebm: '/games/clips/curb-appeal.webm',
+    clipMp4: '/games/clips/curb-appeal.mp4',
     engine: 'Three.js · Web Audio',
   },
 ];
