@@ -103,7 +103,7 @@ export const games: GameEntry[] = [
     title: 'Redline Coast',
     tagline: 'Carve sunset hairpins, duel across a storm bridge, and jump the departing ferry.',
     description:
-      'Drive a widebody twin-turbo coupe down dusk mountain switchbacks, chaining handbrake drifts to charge twin-stage nitrous. Beat the Apex Rival across a storm-slicked suspension bridge and evade interceptors through the port.',
+      'Drive a widebody twin-turbo coupe down dusk mountain switchbacks, chaining handbrake drifts to charge twin-stage nitrous. Beat the Apex Rival across a storm-slicked suspension bridge and evade interceptors through the port, or run $1.2 million past police, a helicopter and spike strips in Heist Getaway.',
     href: '/play/redline-coast/',
     status: 'playable',
     genreLabel: '3D Street Racing',
@@ -113,7 +113,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/redline-coast.webp',
     imageAlt:
-      'Rear chase view of the white-and-red Apex 22 GT1 coupe firing twin blue Stage 2 nitrous flames at 228 km/h along the golden-dusk Alpine Ridge coastal highway past an oncoming blue sedan, autumn and pine trees, drifting leaves, and the DUSK weather HUD badge in Redline Coast',
+      'Rear chase view of the white-and-red Apex 22 GT1 coupe with a bag of cash strapped to its roof at 190 km/h, a police interceptor with red lights alongside and a helicopter overhead, on an autumn mountain highway in Redline Coast',
     clipWebm: '/games/clips/redline-coast.webm',
     clipMp4: '/games/clips/redline-coast.mp4',
     engine: 'Three.js',
@@ -124,7 +124,7 @@ export const games: GameEntry[] = [
     title: 'Coastal Drift',
     tagline: 'Pure Canvas 2D Mode 7 pixel-art peninsula racing.',
     description:
-      'Slide a retro wedge coupe along a sun-drenched Mediterranean peninsula with sprite-stacked 3D silhouettes and seamless overhead, chase, and interactive first-person cockpit cameras.',
+      'Slide a retro wedge coupe along a sun-drenched Mediterranean peninsula with sprite-stacked 3D silhouettes and seamless overhead, chase, and interactive first-person cockpit cameras, or race the clock through 16 glowing gates after dark in Neon Night.',
     href: '/play/coastal-drift/',
     status: 'playable',
     genreLabel: '2.5D Mode 7 Racer',
@@ -134,7 +134,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/coastal-drift.webp',
     imageAlt:
-      'Chase view of a red retro pixel-art wedge coupe roaring at 214 km/h around a red-and-white curbed Amalfi coastal bend behind a cyan rival past terracotta villas, Mediterranean palm clusters, a striped coastal lighthouse, and a golden-hour sunset ocean panorama in Coastal Drift',
+      'Chase view of a pink retro pixel-art wedge coupe behind a cyan rival on a wet road lined with glowing pink-and-cyan kerbs, neon signs and palms under a huge banded yellow sun, with 22 seconds on the clock, in Coastal Drift',
     clipWebm: '/games/clips/coastal-drift.webm',
     clipMp4: '/games/clips/coastal-drift.mp4',
     engine: 'Canvas 2D',
@@ -196,7 +196,7 @@ export const games: GameEntry[] = [
     title: 'Paper Glider Post',
     tagline: 'Deliver the mail before the sun sets.',
     description:
-      'Fly a folded paper airplane across a golden-hour sky archipelago of windmill spires. Deliver letters to 12 floating postboxes in Sunset Run, thread wind-rings and warm updrafts, or drift in Free Flight.',
+      'Fly a folded paper airplane across a golden-hour sky archipelago of windmill spires. Deliver letters to 12 floating postboxes in Sunset Run, slip past airships in Sky Pirates, thread wind-rings and warm updrafts, or drift in Free Flight.',
     href: '/play/paper-glider-post/',
     status: 'playable',
     genreLabel: '3D Flight',
@@ -206,7 +206,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/paper-glider-post.webp',
     imageAlt:
-      'Textured cream laid-paper airmail glider with red-and-navy edge trim and crimson wax seal gliding over a painterly golden-hour cumulus cloud sea past a mossy limestone windmill spire toward glowing golden wind-rings and vertical postbox beacons in Paper Glider Post',
+      'Cream airmail paper glider with red-and-navy edge trim banking over a golden cloud sea beneath a red-and-cream striped pirate airship, with windmills on tall rock spires and floating islands behind, in Paper Glider Post',
     clipWebm: '/games/clips/paper-glider-post.webm',
     clipMp4: '/games/clips/paper-glider-post.mp4',
     engine: 'Three.js',
@@ -217,7 +217,7 @@ export const games: GameEntry[] = [
     title: 'Tideglass Harbor',
     tagline: 'Tow the lanterns home and wake the lighthouses.',
     description:
-      'Pilot a red tugboat through a misty twilight harbor. Chain drifting sea-lanterns onto a tow-rope and reel them into four dark lighthouses in Harbor Shift, or cruise freely in Cozy Drift.',
+      'Pilot a red tugboat through a misty twilight harbor. Chain drifting sea-lanterns onto a tow-rope and reel them into four dark lighthouses in Harbor Shift, light them to hold down a kraken in Kraken Watch, or cruise freely in Cozy Drift.',
     href: '/play/tideglass-harbor/',
     status: 'playable',
     genreLabel: '3D Cozy Arcade',
@@ -227,7 +227,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/tideglass-harbor.webp',
     imageAlt:
-      'Red-and-cream tugboat puffing soft steam as it curves into the mooring ring towing three glowing golden sea-lanterns across shimmering caustic Tideglass water with lacy foam toward a weathered crimson-and-cream masonry lighthouse and keeper cottage on a mossy granite island in Tideglass Harbor',
+      'Small lantern-lit tugboat towing a glowing sea-lantern between a raised tentacle and a giant red kraken with burning orange eyes beside a wooden pier, on dark moonlit water below a lighthouse island in Tideglass Harbor',
     clipWebm: '/games/clips/tideglass-harbor.webm',
     clipMp4: '/games/clips/tideglass-harbor.mp4',
     engine: 'Three.js',
@@ -415,7 +415,7 @@ export const games: GameEntry[] = [
     title: 'Apex Stampede',
     tagline: 'Outrun the extinction. Chomp, slam, evolve.',
     description:
-      'Stampede through four cel-shaded prehistoric biomes as the Extinction Meteor closes in. Chomp prey, Meteor Slam rival dinos, chain combos into Apex Frenzy, draft stackable mutations every 400 m, and unlock new dinosaurs in the Fossil Nest.',
+      'Stampede through four cel-shaded prehistoric biomes as the Extinction Meteor closes in. Chomp prey, Meteor Slam rival dinos, chain combos into Apex Frenzy, draft stackable mutations every 400 m, unlock new dinosaurs in the Fossil Nest, or outrun the giant Embermaw in The Hunt.',
     href: '/play/apex-stampede/',
     status: 'playable',
     genreLabel: 'Endless Runner',
@@ -425,7 +425,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/apex-stampede.webp',
     imageAlt:
-      'A golden glowing T-Rex with feathered wings and a baby raptor wingman stampeding across violet Comet Ridge under a huge glowing Extinction Meteor in Apex Stampede',
+      'A horned ember-cracked giant dinosaur lunging with glowing jaws at a small orange T-Rex leaping over a tower of bones, in a lush fern jungle with waterfalls and falling meteors, in Apex Stampede',
     clipWebm: '/games/clips/apex-stampede.webm',
     clipMp4: '/games/clips/apex-stampede.mp4',
     engine: 'Canvas 2D · Web Audio',
