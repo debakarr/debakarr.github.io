@@ -556,4 +556,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/curb-appeal.mp4',
     engine: 'Three.js · Web Audio',
   },
+  {
+    index: '25',
+    slug: 'grand-recall',
+    title: 'The Grand Recall',
+    tagline: 'Every room is an interview answer.',
+    description:
+      'Interview practice in a hotel where every room is an answer. Work twelve ideas by hand, from binary search to race conditions, watch your moves replay as Python, then keep the lamps lit through night shifts of unlabelled questions.',
+    href: '/play/grand-recall/',
+    status: 'playable',
+    genreLabel: 'Interview Practice',
+    categories: ['puzzle'],
+    tags: ['2D', 'Algorithms', 'System Design', 'Testing', 'Single player'],
+    accent: '#ff9a76',
+    banner: 'image',
+    image: '/games/grand-recall.webp',
+    imageAlt:
+      'Cutaway of a small hotel at night under a neon Grand Recall sign and a full moon, with nine of its twelve rooms lit, among them a lift, a ballroom, a cellar bar and a round table, and a card that says 9 of 12 lamps are burning in The Grand Recall',
+    clipWebm: '/games/clips/grand-recall.webm',
+    clipMp4: '/games/clips/grand-recall.mp4',
+    engine: 'Canvas 2D · Web Audio',
+  },
 ];

@@ -38,6 +38,7 @@ export default defineConfig({
     '/games/seconds-behind': '/play/seconds-behind/',
     '/games/fall-line': '/play/fall-line/',
     '/games/curb-appeal': '/play/curb-appeal/',
+    '/games/grand-recall': '/play/grand-recall/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
