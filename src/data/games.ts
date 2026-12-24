@@ -520,7 +520,7 @@ export const games: GameEntry[] = [
     title: 'Fall Line',
     tagline: 'Stay ahead of the slide.',
     description:
-      'An endless 3D ski descent chased by an accelerating avalanche. Carve through slalom gates, brush past pines, and throw flips and spins off kickers across five alpine zones as the sky shifts from golden hour to aurora night and dawn.',
+      'An endless 3D ski descent chased by an accelerating avalanche. Carve through slalom gates, brush past pines, and throw flips and spins off kickers across five alpine zones as the sky shifts from golden hour to aurora night and dawn, or dodge a yeti all the way down to the lodge in Yeti Hunt.',
     href: '/play/fall-line/',
     status: 'playable',
     genreLabel: '3D Alpine Ski',
@@ -530,7 +530,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/fall-line.webp',
     imageAlt:
-      'Skier in a red jacket and yellow scarf carving groomed snow in a puff of powder after landing a Frontflip +1,250, with red slalom gates ahead, snowy pines, hazy jagged peaks at sunset, and the avalanche distance gauge in Fall Line',
+      'A huge shaggy yeti with curled horns, glowing eyes and black claws reaching for a skier in an orange jacket racing past down a sunlit snowfield, with jagged peaks and a low golden sun behind, in Fall Line',
     clipWebm: '/games/clips/fall-line.webm',
     clipMp4: '/games/clips/fall-line.mp4',
     engine: 'Three.js · Web Audio',
@@ -541,7 +541,7 @@ export const games: GameEntry[] = [
     title: 'Curb Appeal',
     tagline: 'Skate west. Keep the sun up.',
     description:
-      'An endless downhill skateboarding run toward the sea. Link flips, grinds, grabs and manuals through five city zones, because every line you land lifts the sinking sun, then finish on a magazine cover shot from your own run.',
+      'An endless downhill skateboarding run toward the sea. Link flips, grinds, grabs and manuals through five city zones, because every line you land lifts the sinking sun, then finish on a magazine cover shot from your own run, or film seven clips on an old camcorder in Roll Tape.',
     href: '/play/curb-appeal/',
     status: 'playable',
     genreLabel: '3D Street Skating',
@@ -551,7 +551,7 @@ export const games: GameEntry[] = [
     banner: 'image',
     image: '/games/curb-appeal.webp',
     imageAlt:
-      'Skateboarder in a teal cap with a red flannel tied at the waist, airborne over a cracked downtown street past an arcade marquee, with a line worth 6,930 ×24, a sun meter, and the City Hall clock tower in low golden light in Curb Appeal',
+      'Old camcorder view of a skateboarder in a teal cap with a red flannel at the waist sliding along a concrete ledge outside City Hall, with a REC light, 42 seconds of tape left, a clip list and a line worth 31,890 ×13, in Curb Appeal',
     clipWebm: '/games/clips/curb-appeal.webm',
     clipMp4: '/games/clips/curb-appeal.mp4',
     engine: 'Three.js · Web Audio',
