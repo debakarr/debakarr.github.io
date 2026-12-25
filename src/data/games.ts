@@ -598,4 +598,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/rainline.mp4',
     engine: 'Three.js · Web Audio',
   },
+  {
+    index: '27',
+    slug: 'lakewind',
+    title: 'Lakewind',
+    tagline: 'No finish line. Just the wind.',
+    description:
+      'Endless calm bicycle ride under towering summer clouds. Follow a dirt path down a flower hill, along a mirror lake, and past rice terraces, wander off into the meadow, and rest whenever you like while the day turns to evening and the village windows light up on the water. Soft piano, wind, and birds. No score, no crashes, no goal.',
+    href: '/play/lakewind/',
+    status: 'playable',
+    genreLabel: '3D Bicycle Ride',
+    categories: ['3d'],
+    tags: ['3D', 'Relaxing', 'Endless', 'Procedural', 'Single player'],
+    accent: '#5aa9e6',
+    banner: 'image',
+    image: '/games/lakewind.webp',
+    imageAlt:
+      'Long-haired girl in a white shirt and blue shorts riding a cream bicycle with a wicker basket along a dirt path through a flower meadow, beside a still lake that mirrors towering white clouds and a red-roofed hillside village in Lakewind',
+    clipWebm: '/games/clips/lakewind.webm',
+    clipMp4: '/games/clips/lakewind.mp4',
+    engine: 'Three.js · Web Audio',
+  },
 ];
