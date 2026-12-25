@@ -577,4 +577,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/grand-recall.mp4',
     engine: 'Canvas 2D · Web Audio',
   },
+  {
+    index: '26',
+    slug: 'rainline',
+    title: 'Rainline',
+    tagline: 'Full-throttle storm trail.',
+    description:
+      'First-person wet-forest dirt bike sprint down a rain-soaked mountain timber trail. Lean through logging switchbacks past red-white chevron barriers, shift through six gears on a live handlebar OLED dash, blast mirror-bright puddles over your orange handguards, and wipe mud off your helmet visor in Stage Run or Endless Storm.',
+    href: '/play/rainline/',
+    status: 'playable',
+    genreLabel: '3D Dirt Bike Sprint',
+    categories: ['3d'],
+    tags: ['3D', 'Racing', 'First person', 'Procedural', 'Single player'],
+    accent: '#ec5f12',
+    banner: 'image',
+    image: '/games/rainline.webp',
+    imageAlt:
+      'First-person dirt bike cockpit with glossy orange handguards, armored dark gloves, and a glowing handlebar OLED dash reading gear 6 at 97 km/h, blasting through a rain-rippled puddle that erupts twin fans of white spray along a misty wet conifer forest trail past stacked logs and a roadside bollard in Rainline',
+    clipWebm: '/games/clips/rainline.webm',
+    clipMp4: '/games/clips/rainline.mp4',
+    engine: 'Three.js · Web Audio',
+  },
 ];

@@ -39,6 +39,7 @@ export default defineConfig({
     '/games/fall-line': '/play/fall-line/',
     '/games/curb-appeal': '/play/curb-appeal/',
     '/games/grand-recall': '/play/grand-recall/',
+    '/games/rainline': '/play/rainline/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',
