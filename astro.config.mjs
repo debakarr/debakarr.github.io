@@ -41,6 +41,7 @@ export default defineConfig({
     '/games/grand-recall': '/play/grand-recall/',
     '/games/rainline': '/play/rainline/',
     '/games/lakewind': '/play/lakewind/',
+    '/games/tabletop-express': '/play/tabletop-express/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',

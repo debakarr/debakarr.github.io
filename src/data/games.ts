@@ -619,4 +619,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/lakewind.mp4',
     engine: 'Three.js · Web Audio',
   },
+  {
+    index: '28',
+    slug: 'tabletop-express',
+    title: 'Tabletop Express',
+    tagline: 'Build the railway. Then take the window seat.',
+    description:
+      'Model railway and train-window simulator. Run trains on eight built tables, lay your own track over hills and rivers, and make up and paint trains from 71 vehicles, from the WAP-7 and Vande Bharat to the N700S, the Crocodile and the Big Boy. Then sit at a full-size train window and watch India, Japan, Switzerland, Germany, Britain or America go by, in any weather and at any hour.',
+    href: '/play/tabletop-express/',
+    status: 'playable',
+    genreLabel: '3D Model Railway Sim',
+    categories: ['3d'],
+    tags: ['3D', 'Simulation', 'Building', 'Relaxing', 'Procedural', 'Single player'],
+    accent: '#f3b21b',
+    banner: 'image',
+    image: '/games/tabletop-express.webp',
+    imageAlt:
+      'Blue streamlined steam engine with teak coaches leaning into a curve on a model railway, white steam over green hills with sheep and a stone barn, in Tabletop Express',
+    clipWebm: '/games/clips/tabletop-express.webm',
+    clipMp4: '/games/clips/tabletop-express.mp4',
+    engine: 'Three.js · Web Audio',
+  },
 ];
