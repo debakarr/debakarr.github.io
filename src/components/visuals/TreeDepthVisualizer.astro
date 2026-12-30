@@ -84,7 +84,7 @@ const { id = "treedepth-main" } = Astro.props;
     <div class="tdviz-controls">
       <div class="tdviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -119,13 +119,13 @@ const { id = "treedepth-main" } = Astro.props;
           <button type="button" data-quiz="c">−1</button>
         </div>
         <p class="tdviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="tdviz-mnemonic">🧠 Memory hook: <strong>“Depth = 1 + taller child.”</strong> Empty is 0, a leaf is 1, everyone else adds one to their tallest answer.</p>
+        <p class="tdviz-mnemonic">Memory hook: <strong>“Depth = 1 + taller child.”</strong> Empty is 0, a leaf is 1, everyone else adds one to their tallest answer.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .tdviz { margin: 1.75rem 0; }
   .tdviz:focus { outline: none; }
   .tdviz:focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 1rem; }
@@ -138,10 +138,10 @@ const { id = "treedepth-main" } = Astro.props;
   }
   .tdviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .tdviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .tdviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .tdviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .tdviz-sub strong, .tdviz-sub em { color: var(--ink); }
   .tdviz-head { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -158,15 +158,15 @@ const { id = "treedepth-main" } = Astro.props;
   .tdviz-edge.is-back { stroke: var(--accent); stroke-width: 2.5; marker-end: url(#tdviz-arrow); }
   .tdviz-arrowhead { fill: var(--accent); }
   .tdviz-node .ring { fill: var(--surface-raised); stroke: var(--line); stroke-width: 1.5; transition: stroke .2s, fill .2s; }
-  .tdviz-node .val { fill: var(--ink); font-weight: 800; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+  .tdviz-node .val { fill: var(--ink); font-weight: 600; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
   .tdviz-node.is-current .ring { stroke: var(--accent); stroke-width: 3; }
   .tdviz-node.is-done .ring { stroke: #22c55e; fill: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .tdviz-node .badge { visibility: hidden; }
   .tdviz-node.is-done .badge { visibility: visible; }
   .tdviz-node .badge .dot { fill: #22c55e; }
-  .tdviz-node .badge .num { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+  .tdviz-node .badge .num { fill: #fff; font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
   .tdviz-ghost .gring { fill: transparent; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 3; }
-  .tdviz-ghost .gval { fill: var(--muted); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .tdviz-ghost .gval { fill: var(--muted); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
   .tdviz-mid { display: grid; gap: .9rem; }
   @media (min-width: 720px) { .tdviz-mid { grid-template-columns: 1fr 1fr; } }
   .tdviz-row-label {
@@ -182,12 +182,12 @@ const { id = "treedepth-main" } = Astro.props;
   }
   .tdviz-frame {
     border: 1px solid var(--accent); border-radius: .55rem; padding: .25rem .55rem;
-    background: color-mix(in oklab, var(--accent) 12%, var(--surface)); font-weight: 700;
+    background: color-mix(in oklab, var(--accent) 12%, var(--surface)); font-weight: 600;
   }
   .tdviz-frame.is-top { border-width: 2px; }
   .tdviz-chip {
     border: 1px solid #22c55e; border-radius: .55rem; padding: .25rem .55rem;
-    background: color-mix(in oklab, #22c55e 14%, var(--surface)); font-weight: 700;
+    background: color-mix(in oklab, #22c55e 14%, var(--surface)); font-weight: 600;
   }
   .tdviz-empty { font-size: .8rem; color: var(--muted); font-family: var(--font-mono); }
   .tdviz-caption {
@@ -198,7 +198,7 @@ const { id = "treedepth-main" } = Astro.props;
   .tdviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .tdviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .tdviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -224,8 +224,8 @@ const { id = "treedepth-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .tdviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .tdviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .tdviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .tdviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .tdviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tdviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -353,12 +353,12 @@ const { id = "treedepth-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

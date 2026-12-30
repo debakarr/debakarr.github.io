@@ -12,7 +12,7 @@ const { id = "sliding-main" } = Astro.props;
   <div class="swviz-card">
     <div class="swviz-head">
       <div>
-        <p class="swviz-kicker">Interactive visual · Sliding Window</p>
+        <p class="swviz-kicker">Interactive visual · Sliding window</p>
         <h3 class="swviz-title">Can you keep the window duplicate-free?</h3>
         <p class="swviz-sub">
           Think of <strong>[left..right]</strong> as a window you drag right.
@@ -44,7 +44,7 @@ const { id = "sliding-main" } = Astro.props;
     <div class="swviz-controls">
       <div class="swviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -66,7 +66,7 @@ const { id = "sliding-main" } = Astro.props;
 
     <div class="swviz-codegrid">
       <div class="swviz-code" aria-label="Algorithm code with current line highlighted">
-        <div data-code="0"><span class="ln">1</span><code>left = 0, best = 0, last = {}</code></div>
+        <div data-code="0"><span class="ln">1</span><code>{"left = 0, best = 0, last = {}"}</code></div>
         <div data-code="1"><span class="ln">2</span><code>for right, ch in enumerate(s):</code></div>
         <div data-code="2"><span class="ln">3</span><code>  if ch in window: left = max(left, last[ch]+1)</code></div>
         <div data-code="3"><span class="ln">4</span><code>  last[ch]=right; best=max(best, right-left+1)</code></div>
@@ -80,13 +80,13 @@ const { id = "sliding-main" } = Astro.props;
           <button type="button" data-quiz="c">Both reset to zero</button>
         </div>
         <p class="swviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="swviz-mnemonic">🧠 Memory hook: <strong>“Instead of starting over, slide.”</strong> Keep the good tail of the window, drop only what repeats.</p>
+        <p class="swviz-mnemonic">Memory hook: <strong>“Instead of starting over, slide.”</strong> Keep the good tail of the window, drop only what repeats.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .swviz { margin: 1.75rem 0; }
   .swviz-card {
     border: 1px solid var(--line);
@@ -97,10 +97,10 @@ const { id = "sliding-main" } = Astro.props;
   }
   .swviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .swviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .swviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .swviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .swviz-sub strong, .swviz-sub em { color: var(--ink); }
   .swviz-head { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -127,10 +127,10 @@ const { id = "sliding-main" } = Astro.props;
     padding: .5rem .6rem .4rem; background: var(--surface);
     transition: transform .2s, border-color .2s, background .2s;
   }
-  .swviz-cell .v { font-weight: 800; font-size: 1.05rem; display: block; font-family: var(--font-mono); }
+  .swviz-cell .v { font-weight: 600; font-size: 1.05rem; display: block; font-family: var(--font-mono); }
   .swviz-cell .i { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); }
   .swviz-cell.is-window { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 12%, var(--surface)); }
-  .swviz-cell.is-right { transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .swviz-cell.is-right { transform: translateY(-2px); }
   .swviz-cell.is-out { opacity: .55; }
   .swviz-cell.is-dup { border-color: #ef4444; background: color-mix(in oklab, #ef4444 16%, var(--surface)); }
   .swviz-cell.is-dup-prev { border-color: #ef4444; border-style: dashed; }
@@ -142,10 +142,10 @@ const { id = "sliding-main" } = Astro.props;
   }
   @media (min-width: 720px) { .swviz-panel { grid-template-columns: 1.2fr 1fr 1fr; align-items: start; } }
   .swviz-stat { min-width: 0; }
-  .swviz-stat .k { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); display: block; margin-bottom: .15rem; }
+  .swviz-stat .k { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); display: block; margin-bottom: .15rem; }
   .swviz-stat .val { font-family: var(--font-mono); font-size: .88rem; word-break: break-all; }
   .swviz-stat .val strong { color: var(--accent-strong); }
-  .swviz-stat .bad { color: #ef4444; font-weight: 700; }
+  .swviz-stat .bad { color: #ef4444; font-weight: 600; }
   .swviz-empty { font-size: .8rem; color: var(--muted); }
   .swviz-caption {
     margin: .9rem 0 0; font-size: .9rem; line-height: 1.6;
@@ -155,7 +155,7 @@ const { id = "sliding-main" } = Astro.props;
   .swviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .swviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .swviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -181,8 +181,8 @@ const { id = "sliding-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .swviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .swviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .swviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .swviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .swviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .swviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -311,12 +311,12 @@ const { id = "sliding-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

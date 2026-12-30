@@ -12,7 +12,7 @@ const { id = "twosum-main" } = Astro.props;
   <div class="tsviz-card">
     <div class="tsviz-head">
       <div>
-        <p class="tsviz-kicker">Interactive visual · Complement Hunt</p>
+        <p class="tsviz-kicker">Interactive visual · Complement hunt</p>
         <h3 class="tsviz-title">Can you find the pair that sums to the target?</h3>
         <p class="tsviz-sub">
           Think of the hash map as a <strong>cloakroom</strong>: you hand in each number,
@@ -48,7 +48,7 @@ const { id = "twosum-main" } = Astro.props;
     <div class="tsviz-controls">
       <div class="tsviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -70,7 +70,7 @@ const { id = "twosum-main" } = Astro.props;
 
     <div class="tsviz-codegrid">
       <div class="tsviz-code" aria-label="Algorithm code with current line highlighted">
-        <div data-code="0"><span class="ln">1</span><code>seen = {}  # cloakroom: number → index</code></div>
+        <div data-code="0"><span class="ln">1</span><code>{"seen = {}  # cloakroom: number → index"}</code></div>
         <div data-code="1"><span class="ln">2</span><code>for i, num in enumerate(nums):</code></div>
         <div data-code="2"><span class="ln">3</span><code>  need = target - num  # complement wanted</code></div>
         <div data-code="3"><span class="ln">4</span><code>  if need in seen: return [seen[need], i]</code></div>
@@ -85,13 +85,13 @@ const { id = "twosum-main" } = Astro.props;
           <button type="button" data-quiz="c">Index → number</button>
         </div>
         <p class="tsviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="tsviz-mnemonic">🧠 Memory hook: <strong>“Need before keep.”</strong> Always <em>check the need</em> (complement) <em>before you keep</em> (store). That order is what prevents using the same element twice.</p>
+        <p class="tsviz-mnemonic">Memory hook: <strong>“Need before keep.”</strong> Always <em>check the need</em> (complement) <em>before you keep</em> (store). That order is what prevents using the same element twice.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .tsviz { margin: 1.75rem 0; }
   .tsviz-card {
     border: 1px solid var(--line);
@@ -102,10 +102,10 @@ const { id = "twosum-main" } = Astro.props;
   }
   .tsviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .tsviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .tsviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .tsviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .tsviz-sub strong, .tsviz-sub em { color: var(--ink); }
   .tsviz-head { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -132,9 +132,9 @@ const { id = "twosum-main" } = Astro.props;
     padding: .5rem .6rem .4rem; background: var(--surface);
     transition: transform .2s, border-color .2s, background .2s;
   }
-  .tsviz-cell .v { font-weight: 800; font-size: 1.05rem; display: block; }
+  .tsviz-cell .v { font-weight: 600; font-size: 1.05rem; display: block; }
   .tsviz-cell .i { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); }
-  .tsviz-cell.is-current { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .tsviz-cell.is-current { border-color: var(--accent); transform: translateY(-2px); }
   .tsviz-cell.is-found { border-color: #22c55e; background: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .tsviz-cell.is-dim { opacity: .55; }
   .tsviz-mid { display: grid; gap: .9rem; margin-top: 1rem; }
@@ -145,8 +145,8 @@ const { id = "twosum-main" } = Astro.props;
     min-height: 5.2rem;
   }
   .tsviz-complement strong { color: var(--accent-strong); }
-  .tsviz-complement .hit { color: #16a34a; font-weight: 700; }
-  .tsviz-complement .miss { color: var(--muted); font-weight: 600; }
+  .tsviz-complement .hit { color: #16a34a; font-weight: 600; }
+  .tsviz-complement .miss { color: var(--muted); font-weight: 500; }
   .tsviz-map {
     display: flex; flex-wrap: wrap; gap: .4rem; min-height: 3.2rem;
     border: 1px solid var(--line); border-radius: .8rem; padding: .6rem;
@@ -167,7 +167,7 @@ const { id = "twosum-main" } = Astro.props;
   .tsviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .tsviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .tsviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -193,8 +193,8 @@ const { id = "twosum-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .tsviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .tsviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .tsviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .tsviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .tsviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tsviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -285,9 +285,9 @@ const { id = "twosum-main" } = Astro.props;
       });
 
       if (s.type === "start") {
-        elBox.innerHTML = `👀 Looking for two numbers that add to <strong>${target}</strong>.<br/>Press <strong>Next</strong> or <strong>Play</strong> to walk.`;
+        elBox.innerHTML = `Looking for two numbers that add to <strong>${target}</strong>.<br/>Press <strong>Next</strong> or <strong>Play</strong> to walk.`;
       } else if (s.type === "hit") {
-        elBox.innerHTML = `num=<strong>${s.num}</strong> · need=<strong>${s.need}</strong><br/><span class="hit">✓ HIT — ${s.need} found → answer [${s.found[0]}, ${s.found[1]}]</span>`;
+        elBox.innerHTML = `num=<strong>${s.num}</strong> · need=<strong>${s.need}</strong><br/><span class="hit">✓ hit — ${s.need} found → answer [${s.found[0]}, ${s.found[1]}]</span>`;
       } else if (s.type === "miss") {
         elBox.innerHTML = `num=<strong>${s.num}</strong> · need=<strong>${target}−${s.num}=${s.need}</strong><br/><span class="miss">✗ miss — keep it for later</span>`;
       } else {
@@ -324,12 +324,12 @@ const { id = "twosum-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

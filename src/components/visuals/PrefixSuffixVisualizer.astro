@@ -12,7 +12,7 @@ const { id = "prefixsuffix-main" } = Astro.props;
   <div class="psviz-card">
     <div class="psviz-head">
       <div>
-        <p class="psviz-kicker">Interactive visual · Left × Right</p>
+        <p class="psviz-kicker">Interactive visual · Left × right</p>
         <h3 class="psviz-title">Everyone except me = left × right</h3>
         <p class="psviz-sub">
           For each position, everything else splits into two groups: what's
@@ -43,7 +43,7 @@ const { id = "prefixsuffix-main" } = Astro.props;
     <div class="psviz-controls">
       <div class="psviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -77,13 +77,13 @@ const { id = "prefixsuffix-main" } = Astro.props;
           <button type="button" data-quiz="b">Zeroes break it</button>
         </div>
         <p class="psviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="psviz-mnemonic">🧠 Memory hook: <strong>“Everyone except me = left × right.”</strong> The answer at each spot is just the product of everything before it times everything after it.</p>
+        <p class="psviz-mnemonic">Memory hook: <strong>“Everyone except me = left × right.”</strong> The answer at each spot is just the product of everything before it times everything after it.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .psviz { margin: 1.75rem 0; }
   .psviz-card {
     border: 1px solid var(--line);
@@ -94,10 +94,10 @@ const { id = "prefixsuffix-main" } = Astro.props;
   }
   .psviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .psviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .psviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .psviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .psviz-sub strong { color: var(--ink); }
   .psviz-sub code { font-family: var(--font-mono); font-size: .82em; color: var(--ink); }
@@ -115,9 +115,9 @@ const { id = "prefixsuffix-main" } = Astro.props;
     padding: .5rem .6rem .4rem; background: var(--surface);
     transition: transform .2s, border-color .2s, background .2s;
   }
-  .psviz-cell .v { font-weight: 800; font-size: 1.05rem; display: block; }
+  .psviz-cell .v { font-weight: 600; font-size: 1.05rem; display: block; }
   .psviz-cell .i { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); }
-  .psviz-cell.is-current { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .psviz-cell.is-current { border-color: var(--accent); transform: translateY(-2px); }
   .psviz-cell.is-done { border-color: #22c55e; background: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .psviz-cell.is-hidden { opacity: .35; }
   .psviz-cell.is-hidden .v { visibility: hidden; }
@@ -129,7 +129,7 @@ const { id = "prefixsuffix-main" } = Astro.props;
   .psviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .psviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .psviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -155,8 +155,8 @@ const { id = "prefixsuffix-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .psviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .psviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .psviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .psviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .psviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .psviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -266,12 +266,12 @@ const { id = "prefixsuffix-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

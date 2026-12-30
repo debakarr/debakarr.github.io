@@ -304,6 +304,9 @@ html.dark .astro-code span {
 .prose :where(code):not(:where(pre code))::after {
   content: none;
 }
+.prose :where([class$='viz'], .hxv) :is(strong, b) {
+  font-weight: 600;
+}
 /* Preserve frozen algorithm visualizers' own #c9d1d9 text inside #0d1117 code panels. */
 .prose :where([class$='viz-code'], .hxv-code) code {
   color: inherit;

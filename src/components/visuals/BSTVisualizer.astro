@@ -12,7 +12,7 @@ const { id = "bst-main" } = Astro.props;
   <div class="bsviz-card">
     <div class="bsviz-head">
       <div>
-        <p class="bsviz-kicker">Interactive visual · Inorder Walk</p>
+        <p class="bsviz-kicker">Interactive visual · Inorder walk</p>
         <h3 class="bsviz-title">Can you stop at the kth smallest?</h3>
         <p class="bsviz-sub">
           Inorder on a BST visits nodes in <strong>sorted order</strong>: left → node → right.
@@ -57,7 +57,7 @@ const { id = "bst-main" } = Astro.props;
     <div class="bsviz-controls">
       <div class="bsviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -93,13 +93,13 @@ const { id = "bst-main" } = Astro.props;
           <button type="button" data-quiz="c">Stacks sort things</button>
         </div>
         <p class="bsviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="bsviz-mnemonic">🧠 Memory hook: <strong>“BST + kth smallest → think inorder.”</strong> Sorted order falls out of left→node→right.</p>
+        <p class="bsviz-mnemonic">Memory hook: <strong>“BST + kth smallest → think inorder.”</strong> Sorted order falls out of left→node→right.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .bsviz { margin: 1.75rem 0; }
   .bsviz-card {
     border: 1px solid var(--line);
@@ -110,10 +110,10 @@ const { id = "bst-main" } = Astro.props;
   }
   .bsviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .bsviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .bsviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .bsviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .bsviz-sub strong, .bsviz-sub em { color: var(--ink); }
   .bsviz-head { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -140,7 +140,7 @@ const { id = "bst-main" } = Astro.props;
     transition: fill .2s, stroke .2s;
   }
   .bsviz-tree [data-node] text {
-    text-anchor: middle; font-weight: 800; font-size: 14px; fill: var(--ink);
+    text-anchor: middle; font-weight: 600; font-size: 14px; fill: var(--ink);
   }
   .bsviz-tree [data-node].is-current circle { stroke: var(--accent); stroke-width: 2.5; }
   .bsviz-tree [data-node].is-visited circle {
@@ -156,7 +156,7 @@ const { id = "bst-main" } = Astro.props;
     background: var(--surface); color: var(--muted);
   }
   .bsviz-chip.is-visited { border-color: var(--accent); color: var(--accent-strong); }
-  .bsviz-chip.is-found { border-color: #22c55e; color: #16a34a; font-weight: 700; }
+  .bsviz-chip.is-found { border-color: #22c55e; color: #16a34a; font-weight: 600; }
   .bsviz-chip.is-skipped { opacity: .5; }
   .bsviz-caption {
     margin: .9rem 0 0; font-size: .9rem; line-height: 1.6;
@@ -167,7 +167,7 @@ const { id = "bst-main" } = Astro.props;
   .bsviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .bsviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .bsviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -193,8 +193,8 @@ const { id = "bst-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .bsviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .bsviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .bsviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .bsviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .bsviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .bsviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -278,7 +278,7 @@ const { id = "bst-main" } = Astro.props;
       });
       out.push({
         visitIdx: kk - 1, value: target, count: kk, code: 3,
-        caption: `FOUND 🎉 — Current: ${target} · Stack: ${stacksAfter[kk - 1]} · Count: ${kk} · Decision: count==k → return ${target}. Popped order ${visitOrder.slice(0, kk).join(", ")} is sorted!`,
+        caption: `Found — Current: ${target} · Stack: ${stacksAfter[kk - 1]} · Count: ${kk} · Decision: count==k → return ${target}. Popped order ${visitOrder.slice(0, kk).join(", ")} is sorted!`,
         found: true,
       });
       return out;
@@ -333,12 +333,12 @@ const { id = "bst-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

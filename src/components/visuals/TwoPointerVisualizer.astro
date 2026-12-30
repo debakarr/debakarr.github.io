@@ -12,32 +12,32 @@ const { id = "tpviz", mode = "threesum" } = Astro.props;
 
 const META = {
   threesum: {
-    kicker: "Interactive visual · Fix One, Converge Two",
+    kicker: "Interactive visual · Fix one, converge two",
     title: "Can you trap a zero-sum triplet?",
     sub: "Sort first, then <strong>fix one element</strong> and hunt with two pointers <strong>converging</strong> from both ends. The live sum tells you which side is wrong.",
   },
   merge: {
-    kicker: "Interactive visual · Back-Fill",
+    kicker: "Interactive visual · Back-fill",
     title: "Can you merge without clobbering?",
     sub: "Both arrays are sorted, but <strong>nums1's tail is empty buffer</strong>. Write the biggest remaining element at <strong>w</strong> and walk backwards — nothing unmerged ever gets overwritten.",
   },
   zeroes: {
-    kicker: "Interactive visual · Packed Region",
+    kicker: "Interactive visual · Packed region",
     title: "Can you pack the non-zeroes left?",
     sub: "<strong>scan</strong> reads every slot, <strong>write</strong> marks where the next non-zero belongs. Everything left of <strong>write</strong> is packed and final.",
   },
   reverse: {
-    kicker: "Interactive visual · Converge & Swap",
+    kicker: "Interactive visual · Converge & swap",
     title: "Can you reverse it without a copy?",
     sub: "Two pointers start at <strong>opposite ends</strong> and swap their way inward. When they <strong>meet in the middle</strong>, the array is reversed.",
   },
   parity: {
-    kicker: "Interactive visual · Partition Patrol",
+    kicker: "Interactive visual · Partition patrol",
     title: "Can you split evens from odds?",
     sub: "<strong>L</strong> hunts an odd from the left, <strong>R</strong> hunts an even from the right. <strong>Swap the misfits</strong> and close in — evens end up left, odds right.",
   },
   shuffle: {
-    kicker: "Interactive visual · One Possible Run",
+    kicker: "Interactive visual · One possible run",
     title: "Can you shuffle fairly?",
     sub: "Fisher–Yates walks <strong>i from the end</strong> and swaps with a random <strong>j ≤ i</strong>. This trace fixes one seed (j = 3,1,0,1) — <strong>one possible run</strong>, every run equally likely.",
   },
@@ -108,7 +108,7 @@ const META = {
           <div class="tpviz-array" data-role="array" aria-live="polite"></div>
           <div class="tpviz-legend" aria-hidden="true">
             <span><i class="sw sw-lr"></i>write / scan</span>
-            <span><i class="sw sw-i"></i>packed ✓</span>
+            <span><i class="sw sw-ok"></i>packed ✓</span>
             <span><i class="sw sw-out"></i>unscanned</span>
           </div>
           <div class="tpviz-readout" data-role="statusbox" aria-live="polite"></div>
@@ -123,7 +123,7 @@ const META = {
           <div class="tpviz-array" data-role="array" aria-live="polite"></div>
           <div class="tpviz-legend" aria-hidden="true">
             <span><i class="sw sw-lr"></i>L / R</span>
-            <span><i class="sw sw-i"></i>settled</span>
+            <span><i class="sw sw-ok"></i>settled</span>
             <span><i class="sw sw-out"></i>unvisited middle</span>
           </div>
           <div class="tpviz-readout" data-role="statusbox" aria-live="polite"></div>
@@ -138,7 +138,7 @@ const META = {
           <div class="tpviz-array" data-role="array" aria-live="polite"></div>
           <div class="tpviz-legend" aria-hidden="true">
             <span><i class="sw sw-lr"></i>L seeks odd · R seeks even</span>
-            <span><i class="sw sw-i"></i>placed ✓</span>
+            <span><i class="sw sw-ok"></i>placed ✓</span>
           </div>
           <div class="tpviz-readout" data-role="statusbox" aria-live="polite"></div>
         </>
@@ -153,7 +153,7 @@ const META = {
           <div class="tpviz-legend" aria-hidden="true">
             <span><i class="sw sw-i"></i>i (slot to fill)</span>
             <span><i class="sw sw-lr"></i>j (random partner ≤ i)</span>
-            <span><i class="sw sw-out"></i>locked ✓</span>
+            <span><i class="sw sw-ok"></i>locked ✓</span>
           </div>
           <div class="tpviz-readout" data-role="statusbox" aria-live="polite"></div>
         </>
@@ -164,7 +164,7 @@ const META = {
     <div class="tpviz-controls">
       <div class="tpviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -293,29 +293,29 @@ const META = {
         )}
         <p class="tpviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
         {mode === "threesum" && (
-          <p class="tpviz-mnemonic">🧠 Memory hook: <strong>“Fix one, converge two — skip repeats.”</strong> Pin <em>i</em>, squeeze <em>L/R</em> inward, and let the sorted order kill duplicates.</p>
+          <p class="tpviz-mnemonic">Memory hook: <strong>“Fix one, converge two — skip repeats.”</strong> Pin <em>i</em>, squeeze <em>L/R</em> inward, and let the sorted order kill duplicates.</p>
         )}
         {mode === "merge" && (
-          <p class="tpviz-mnemonic">🧠 Memory hook: <strong>“Biggest first, from the back.”</strong> The tail is free space — park the largest leftover there and nothing gets clobbered.</p>
+          <p class="tpviz-mnemonic">Memory hook: <strong>“Biggest first, from the back.”</strong> The tail is free space — park the largest leftover there and nothing gets clobbered.</p>
         )}
         {mode === "zeroes" && (
-          <p class="tpviz-mnemonic">🧠 Memory hook: <strong>“Keep the good stuff packed on the left.”</strong> <em>w</em> is the border: packed non-zeroes left, zeroes-to-fix right.</p>
+          <p class="tpviz-mnemonic">Memory hook: <strong>“Keep the good stuff packed on the left.”</strong> <em>w</em> is the border: packed non-zeroes left, zeroes-to-fix right.</p>
         )}
         {mode === "reverse" && (
-          <p class="tpviz-mnemonic">🧠 Memory hook: <strong>“Walk toward each other.”</strong> Swap the ends, step inward, stop when the pointers meet.</p>
+          <p class="tpviz-mnemonic">Memory hook: <strong>“Walk toward each other.”</strong> Swap the ends, step inward, stop when the pointers meet.</p>
         )}
         {mode === "parity" && (
-          <p class="tpviz-mnemonic">🧠 Memory hook: <strong>“Evens left, odds right.”</strong> Each pointer skips what is already home and only the two misfits swap.</p>
+          <p class="tpviz-mnemonic">Memory hook: <strong>“Evens left, odds right.”</strong> Each pointer skips what is already home and only the two misfits swap.</p>
         )}
         {mode === "shuffle" && (
-          <p class="tpviz-mnemonic">🧠 Memory hook: <strong>“Random partner behind you.”</strong> At slot <em>i</em> pick <em>j ≤ i</em> — never ahead, or the deal is rigged.</p>
+          <p class="tpviz-mnemonic">Memory hook: <strong>“Random partner behind you.”</strong> At slot <em>i</em> pick <em>j ≤ i</em> — never ahead, or the deal is rigged.</p>
         )}
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .tpviz { margin: 1.75rem 0; }
   .tpviz-card {
     border: 1px solid var(--line);
@@ -326,10 +326,10 @@ const META = {
   }
   .tpviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .tpviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .tpviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .tpviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .tpviz-sub strong, .tpviz-sub em { color: var(--ink); }
   .tpviz-head { margin-bottom: 1rem; }
@@ -346,24 +346,25 @@ const META = {
     padding: .5rem .6rem .9rem; background: var(--surface);
     transition: transform .2s, border-color .2s, background .2s;
   }
-  .tpviz-cell .v { font-weight: 800; font-size: 1.05rem; display: block; }
+  .tpviz-cell .v { font-weight: 600; font-size: 1.05rem; display: block; }
   .tpviz-cell .i { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); }
   .tpviz-cell .ptr {
     position: absolute; left: 50%; bottom: .15rem; transform: translateX(-50%);
-    font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
+    font-family: var(--font-mono); font-size: .62rem; font-weight: 600;
     color: var(--accent-strong); white-space: nowrap;
   }
   .tpviz-cell.is-i { border-color: var(--accent-strong); box-shadow: 0 0 0 1px var(--accent-strong); }
-  .tpviz-cell.is-l, .tpviz-cell.is-r, .tpviz-cell.is-wline { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .tpviz-cell.is-l, .tpviz-cell.is-r, .tpviz-cell.is-wline { border-color: var(--accent); transform: translateY(-2px); }
   .tpviz-cell.is-out { opacity: .45; }
   .tpviz-cell.is-found { border-color: #22c55e; background: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .tpviz-cell.is-packed { border-color: #22c55e; background: color-mix(in oklab, #22c55e 12%, var(--surface)); }
   .tpviz-cell.is-buffer { border-style: dashed; background: color-mix(in oklab, var(--accent) 8%, var(--surface)); }
-  .tpviz-cell.is-swapped { border-color: #f59e0b; transform: translateY(-2px); box-shadow: 0 6px 18px -10px #f59e0b; }
+  .tpviz-cell.is-swapped { border-color: #f59e0b; transform: translateY(-2px); }
   .tpviz-legend { display: flex; flex-wrap: wrap; gap: .9rem; margin: .55rem 0 0; font-size: .75rem; color: var(--muted); }
   .tpviz-legend .sw { display: inline-block; width: .7rem; height: .7rem; border-radius: .25rem; margin-right: .3rem; vertical-align: baseline; }
   .sw-i { background: var(--accent-strong); }
   .sw-lr { background: var(--accent); }
+  .sw-ok { background: #22c55e; }
   .sw-out { background: transparent; border: 1.5px dashed var(--line); }
   .tpviz-mid { display: grid; gap: .9rem; margin-top: 1rem; }
   @media (min-width: 720px) { .tpviz-mid { grid-template-columns: 1fr 1fr; } }
@@ -373,10 +374,10 @@ const META = {
     min-height: 5.2rem;
   }
   .tpviz-readout strong { color: var(--accent-strong); }
-  .tpviz-readout .low { color: var(--accent-strong); font-weight: 700; }
-  .tpviz-readout .high { color: #d97706; font-weight: 700; }
-  .tpviz-readout .hit { color: #16a34a; font-weight: 700; }
-  .tpviz-readout .miss { color: var(--muted); font-weight: 600; }
+  .tpviz-readout .low { color: var(--accent-strong); font-weight: 600; }
+  .tpviz-readout .high { color: #d97706; font-weight: 600; }
+  .tpviz-readout .hit { color: #16a34a; font-weight: 600; }
+  .tpviz-readout .miss { color: var(--muted); font-weight: 500; }
   .tpviz-map {
     display: flex; flex-wrap: wrap; gap: .4rem; min-height: 3.2rem;
     border: 1px solid var(--line); border-radius: .8rem; padding: .6rem;
@@ -398,7 +399,7 @@ const META = {
   .tpviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .tpviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .tpviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -424,8 +425,8 @@ const META = {
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .tpviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .tpviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .tpviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .tpviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .tpviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tpviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -638,11 +639,11 @@ const META = {
       });
       if (s.total === null || s.total === undefined) {
         elSum.innerHTML = s.found.length
-          ? `✅ <strong>${s.found.length} triplet${s.found.length > 1 ? "s" : ""}</strong> locked in. Sorted order already skipped the repeats.`
-          : `👀 Sorted and ready. <strong>Pin i</strong>, then squeeze <strong>L/R</strong> inward.`;
+          ? `<strong>${s.found.length} triplet${s.found.length > 1 ? "s" : ""}</strong> locked in. Sorted order already skipped the repeats.`
+          : `Sorted and ready. <strong>Pin i</strong>, then squeeze <strong>L/R</strong> inward.`;
       } else {
         const cls = s.total === 0 ? "hit" : (s.total < 0 ? "low" : "high");
-        const word = s.total === 0 ? "✓ FOUND — record it" : (s.total < 0 ? "too small → L+=1" : "too big → R-=1");
+        const word = s.total === 0 ? "✓ found — record it" : (s.total < 0 ? "too small → L+=1" : "too big → R-=1");
         elSum.innerHTML = `a+b+c = <strong>${A[s.i]}+${A[s.L]}+${A[s.R]}=${s.total}</strong><br/><span class="${cls}">${word}</span>`;
       }
       elFound.innerHTML = "";
@@ -685,7 +686,7 @@ const META = {
         elRow2.insertAdjacentHTML("beforeend", cell(v, i, cls, ptr));
       });
       if (s.done) {
-        elBox.innerHTML = `✅ Merged in place. <strong>[${s.a1.join(", ")}]</strong><br/><span class="hit">p2 exhausted — nothing left to copy</span>`;
+        elBox.innerHTML = `Merged in place. <strong>[${s.a1.join(", ")}]</strong><br/><span class="hit">p2 exhausted — nothing left to copy</span>`;
       } else if (s.code === 0 || s.code === 1) {
         elBox.innerHTML = `p1=<strong>${s.p1}</strong> (${s.p1 >= 0 ? s.a1[s.p1] : "—"}) · p2=<strong>${s.p2}</strong> (${s.p2 >= 0 ? s.a2[s.p2] : "—"}) · w=<strong>${s.w}</strong><br/><span class="miss">next: write the larger at w</span>`;
       } else {
@@ -712,9 +713,9 @@ const META = {
         elArray.insertAdjacentHTML("beforeend", cell(v, i, cls, badges.join("·")));
       });
       if (s.done) {
-        elBox.innerHTML = `✅ Done → <strong>[${s.a.join(", ")}]</strong><br/><span class="hit">packed [${s.a.slice(0, s.w).join(", ")}] left of w=${s.w}</span>`;
+        elBox.innerHTML = `Done → <strong>[${s.a.join(", ")}]</strong><br/><span class="hit">packed [${s.a.slice(0, s.w).join(", ")}] left of w=${s.w}</span>`;
       } else if (s.s < 0) {
-        elBox.innerHTML = `👀 <strong>scan</strong> reads, <strong>write</strong> places.<br/>Press <strong>Next</strong> or <strong>Play</strong> to sweep.`;
+        elBox.innerHTML = `<strong>scan</strong> reads, <strong>write</strong> places.<br/>Press <strong>Next</strong> or <strong>Play</strong> to sweep.`;
       } else if (s.code === 2) {
         elBox.innerHTML = `s=${s.s} → <strong>${s.a[s.s]}</strong> ≠ 0 → swap(w=${s.swapped[0]}, s=${s.swapped[1]})<br/><span class="hit">packed left of w=${s.w}</span>`;
       } else {
@@ -742,9 +743,9 @@ const META = {
         elArray.insertAdjacentHTML("beforeend", cell(v, i, cls, badges.join("·")));
       });
       if (s.done) {
-        elBox.innerHTML = `✅ Done → <strong>[${s.a.map((x) => `'${x}'`).join(", ")}]</strong> = “olleh”<br/><span class="hit">L met R — every pair swapped</span>`;
+        elBox.innerHTML = `Done → <strong>[${s.a.map((x) => `'${x}'`).join(", ")}]</strong> = “olleh”<br/><span class="hit">L met R — every pair swapped</span>`;
       } else if (s.code === 0) {
-        elBox.innerHTML = `👀 <strong>L</strong> starts left, <strong>R</strong> starts right.<br/>Press <strong>Next</strong> or <strong>Play</strong> to converge.`;
+        elBox.innerHTML = `<strong>L</strong> starts left, <strong>R</strong> starts right.<br/>Press <strong>Next</strong> or <strong>Play</strong> to converge.`;
       } else if (s.code === 2) {
         elBox.innerHTML = `swapped <strong>'${s.a[s.swapped[0]]}' ↔ '${s.a[s.swapped[1]]}'</strong> at ${s.swapped[0]}↔${s.swapped[1]}<br/><span class="hit">step inward: L→${s.L + 1}, R→${s.R - 1}</span>`;
       } else {
@@ -769,9 +770,9 @@ const META = {
         elArray.insertAdjacentHTML("beforeend", cell(v, i, cls, badges.join("·")));
       });
       if (s.done) {
-        elBox.innerHTML = `✅ Done → <strong>[${s.a.join(", ")}]</strong><br/><span class="hit">evens left, odds right — any such split is accepted</span>`;
+        elBox.innerHTML = `Done → <strong>[${s.a.join(", ")}]</strong><br/><span class="hit">evens left, odds right — any such split is accepted</span>`;
       } else if (s.code === 0) {
-        elBox.innerHTML = `👀 <strong>L</strong> seeks an odd from the left, <strong>R</strong> seeks an even from the right.<br/>Press <strong>Next</strong> or <strong>Play</strong>.`;
+        elBox.innerHTML = `<strong>L</strong> seeks an odd from the left, <strong>R</strong> seeks an even from the right.<br/>Press <strong>Next</strong> or <strong>Play</strong>.`;
       } else if (s.code === 2) {
         elBox.innerHTML = `swapped <strong>${s.a[s.swapped[0]]} ↔ ${s.a[s.swapped[1]]}</strong> (misfit pair)<br/><span class="hit">close in: L→${s.L + 1}, R→${s.R - 1}</span>`;
       } else {
@@ -795,9 +796,9 @@ const META = {
         elArray.insertAdjacentHTML("beforeend", cell(v, i, cls, badges.join("·")));
       });
       if (s.done) {
-        elBox.innerHTML = `✅ One possible run → <strong>[${s.a.join(", ")}]</strong><br/><span class="hit">j was 3,1,0,1 — a real run picks fresh j's each time</span>`;
+        elBox.innerHTML = `One possible run → <strong>[${s.a.join(", ")}]</strong><br/><span class="hit">j was 3,1,0,1 — a real run picks fresh j's each time</span>`;
       } else if (s.i < 0) {
-        elBox.innerHTML = `👀 Fisher–Yates fills from the <strong>end</strong>.<br/>This trace fixes <strong>j = 3,1,0,1</strong> so you can follow one fair run.`;
+        elBox.innerHTML = `Fisher–Yates fills from the <strong>end</strong>.<br/>This trace fixes <strong>j = 3,1,0,1</strong> so you can follow one fair run.`;
       } else if (s.code === 2) {
         const selfPick = s.swapped[0] === s.swapped[1];
         elBox.innerHTML = selfPick
@@ -823,12 +824,12 @@ const META = {
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

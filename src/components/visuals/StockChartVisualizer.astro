@@ -12,7 +12,7 @@ const { id = "stock-main" } = Astro.props;
   <div class="stviz-card">
     <div class="stviz-head">
       <div>
-        <p class="stviz-kicker">Interactive visual · Collect Every Climb</p>
+        <p class="stviz-kicker">Interactive visual · Collect every climb</p>
         <h3 class="stviz-title">When do we collect? Every upward step.</h3>
         <p class="stviz-sub">
           Walk the price chart day by day. Whenever tomorrow's price is higher
@@ -22,7 +22,7 @@ const { id = "stock-main" } = Astro.props;
         </p>
       </div>
       <div class="stviz-total" aria-live="polite">
-        <span class="stviz-total-label">total profit</span>
+        <span class="stviz-total-label">Total profit</span>
         <strong data-role="total">0</strong>
       </div>
     </div>
@@ -36,7 +36,7 @@ const { id = "stock-main" } = Astro.props;
     <div class="stviz-controls">
       <div class="stviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -70,13 +70,13 @@ const { id = "stock-main" } = Astro.props;
           <button type="button" data-quiz="b">Only the biggest jump</button>
         </div>
         <p class="stviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="stviz-mnemonic">🧠 Memory hook: <strong>“Collect every positive climb.”</strong> Any single uphill walk equals the sum of its daily climbs, so grabbing each one is the same as timing the whole valley-to-peak perfectly.</p>
+        <p class="stviz-mnemonic">Memory hook: <strong>“Collect every positive climb.”</strong> Any single uphill walk equals the sum of its daily climbs, so grabbing each one is the same as timing the whole valley-to-peak perfectly.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .stviz { margin: 1.75rem 0; }
   .stviz-card {
     border: 1px solid var(--line);
@@ -87,10 +87,10 @@ const { id = "stock-main" } = Astro.props;
   }
   .stviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .stviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .stviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .stviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .stviz-sub strong { color: var(--ink); }
   .stviz-sub code { font-family: var(--font-mono); font-size: .82em; color: var(--ink); }
@@ -100,12 +100,12 @@ const { id = "stock-main" } = Astro.props;
     text-align: center; border: 1px solid var(--line); border-radius: .8rem;
     background: var(--surface); padding: .6rem 1.2rem; min-width: 8rem;
   }
-  .stviz-total-label { display: block; font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .stviz-total-label { display: block; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
   .stviz-total strong { font-size: 1.6rem; color: #16a34a; }
   .stviz-stage svg { width: 100%; height: auto; display: block; }
   .stviz-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; min-height: 2rem; }
   .stviz-chip {
-    font-family: var(--font-mono); font-size: .75rem; font-weight: 700;
+    font-family: var(--font-mono); font-size: .75rem; font-weight: 600;
     border: 1px solid #22c55e; border-radius: .55rem; padding: .3rem .5rem;
     background: color-mix(in oklab, #22c55e 14%, var(--surface)); color: #16a34a;
   }
@@ -122,7 +122,7 @@ const { id = "stock-main" } = Astro.props;
   .stviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .stviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .stviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -148,8 +148,8 @@ const { id = "stock-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .stviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .stviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .stviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .stviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .stviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .stviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -171,9 +171,9 @@ const { id = "stock-main" } = Astro.props;
     const steps = [
       { code: 0, seg: -1, total: 0, caption: "Start with profit = 0. We walk day by day, comparing each day to the next." },
       { code: 1, seg: 0, total: 0, caption: "Day 0 → 1: 7 → 1, downhill. No trade — you can't lose what you never buy. Profit stays 0." },
-      { code: 2, seg: 1, total: 4, caption: "Day 1 → 2: 1 → 5, uphill! Buy at 1, sell at 5: +4. Profit = 4. 🟢" },
+      { code: 2, seg: 1, total: 4, caption: "Day 1 → 2: 1 → 5, uphill! Buy at 1, sell at 5: +4. Profit = 4." },
       { code: 1, seg: 2, total: 4, caption: "Day 2 → 3: 5 → 3, downhill. Walk past, keep the 4." },
-      { code: 2, seg: 3, total: 7, caption: "Day 3 → 4: 3 → 6, uphill! Buy at 3, sell at 6: +3. Profit = 7. 🟢" },
+      { code: 2, seg: 3, total: 7, caption: "Day 3 → 4: 3 → 6, uphill! Buy at 3, sell at 6: +3. Profit = 7." },
       { code: 1, seg: 4, total: 7, caption: "Day 4 → 5: 6 → 4, downhill. Done — total profit 7, matching buy-at-1-sell-at-5 + buy-at-3-sell-at-6." },
     ];
     const NS = "http://www.w3.org/2000/svg";
@@ -243,7 +243,7 @@ const { id = "stock-main" } = Astro.props;
           t.setAttribute("x", (X(i) + X(i + 1)) / 2);
           t.setAttribute("y", Math.min(Y(prices[i]), Y(prices[i + 1])) - 8);
           t.setAttribute("text-anchor", "middle");
-          t.setAttribute("font-size", "13"); t.setAttribute("font-weight", "700");
+          t.setAttribute("font-size", "13"); t.setAttribute("font-weight", "600");
           t.setAttribute("fill", "#16a34a");
           t.setAttribute("font-family", "var(--font-mono)");
           t.textContent = `+${diff}`;
@@ -263,7 +263,7 @@ const { id = "stock-main" } = Astro.props;
         const t = document.createElementNS(NS, "text");
         t.setAttribute("x", X(i)); t.setAttribute("y", Y(p) + 20);
         t.setAttribute("text-anchor", "middle");
-        t.setAttribute("font-size", "12"); t.setAttribute("font-weight", "700");
+        t.setAttribute("font-size", "12"); t.setAttribute("font-weight", "600");
         t.setAttribute("fill", "var(--ink)");
         t.setAttribute("font-family", "var(--font-mono)");
         t.textContent = `${p} (d${i})`;
@@ -303,12 +303,12 @@ const { id = "stock-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

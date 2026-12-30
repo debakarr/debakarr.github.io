@@ -12,7 +12,7 @@ const { id = "dpmountain-main" } = Astro.props;
   <div class="dpmviz-card">
     <div class="dpmviz-head">
       <div>
-        <p class="dpmviz-kicker">Interactive visual · Carry or Restart</p>
+        <p class="dpmviz-kicker">Interactive visual · Carry or restart</p>
         <h3 class="dpmviz-title">Continue the streak or start over?</h3>
         <p class="dpmviz-sub">
           Carry the best streak <strong>ending here</strong> as you walk left → right.
@@ -22,7 +22,7 @@ const { id = "dpmountain-main" } = Astro.props;
         </p>
       </div>
       <div class="dpmviz-bestbox" aria-live="polite">
-        <span class="dpmviz-best-label">best so far</span>
+        <span class="dpmviz-best-label">Best so far</span>
         <strong data-role="best">—</strong>
         <span class="dpmviz-best-badge" data-role="best-badge" hidden>★ new best</span>
       </div>
@@ -45,7 +45,7 @@ const { id = "dpmountain-main" } = Astro.props;
     <div class="dpmviz-controls">
       <div class="dpmviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -79,13 +79,13 @@ const { id = "dpmountain-main" } = Astro.props;
           <button type="button" data-quiz="b">Restart at 4</button>
         </div>
         <p class="dpmviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="dpmviz-mnemonic">🧠 Memory hook: <strong>“Continue the streak or start over?”</strong> Carry helps only while it stays positive — otherwise drop it and restart.</p>
+        <p class="dpmviz-mnemonic">Memory hook: <strong>“Continue the streak or start over?”</strong> Carry helps only while it stays positive — otherwise drop it and restart.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .dpmviz { margin: 1.75rem 0; }
   .dpmviz-card {
     border: 1px solid var(--line);
@@ -96,10 +96,10 @@ const { id = "dpmountain-main" } = Astro.props;
   }
   .dpmviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .dpmviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .dpmviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .dpmviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .dpmviz-sub strong, .dpmviz-sub em { color: var(--ink); }
   .dpmviz-sub code { font-family: var(--font-mono); font-size: .82rem; color: var(--ink); }
@@ -112,9 +112,9 @@ const { id = "dpmountain-main" } = Astro.props;
     display: flex; align-items: center; gap: .5rem; white-space: nowrap;
   }
   .dpmviz-bestbox strong { color: var(--accent-strong); font-size: 1.05rem; }
-  .dpmviz-best-label { text-transform: uppercase; letter-spacing: .07em; font-size: .68rem; }
+  .dpmviz-best-label { font-size: .68rem; }
   .dpmviz-best-badge {
-    font-size: .68rem; font-weight: 700;
+    font-size: .68rem; font-weight: 600;
     border: 1px solid #22c55e; color: #16a34a; border-radius: 999px;
     padding: .1rem .5rem; background: color-mix(in oklab, #22c55e 12%, transparent);
   }
@@ -124,14 +124,14 @@ const { id = "dpmountain-main" } = Astro.props;
     margin: .2rem 0 .5rem;
   }
   .dpmviz-carry-label strong { color: var(--accent-strong); font-size: .95rem; }
-  .dpmviz-bars { display: flex; gap: .45rem; }
+  .dpmviz-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr)); gap: .45rem; }
   .dpmviz-col {
-    flex: 1 1 0; min-width: 0; text-align: center;
+    min-width: 0; text-align: center;
     border: 1.5px solid var(--line); border-radius: .7rem;
     padding: .4rem .25rem .45rem; background: var(--surface);
     transition: transform .2s, border-color .2s, background .2s;
   }
-  .dpmviz-col .v { font-weight: 800; font-size: .95rem; display: block; font-family: var(--font-mono); }
+  .dpmviz-col .v { font-weight: 600; font-size: .95rem; display: block; font-family: var(--font-mono); }
   .dpmviz-col .i { font-family: var(--font-mono); font-size: .65rem; color: var(--muted); display: block; }
   .dpmviz-track {
     position: relative; height: 104px; margin: .35rem 0;
@@ -142,7 +142,7 @@ const { id = "dpmountain-main" } = Astro.props;
   .dpmviz-bar { position: absolute; left: 20%; right: 20%; border-radius: 3px; min-height: 3px; }
   .dpmviz-bar.is-pos { background: var(--accent); }
   .dpmviz-bar.is-neg { background: color-mix(in oklab, #ef4444 80%, var(--muted)); }
-  .dpmviz-col.is-current { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .dpmviz-col.is-current { border-color: var(--accent); transform: translateY(-2px); }
   .dpmviz-col.is-win { border-color: #22c55e; background: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .dpmviz-col.is-win .dpmviz-bar { background: #22c55e !important; }
   .dpmviz-col.is-dim { opacity: .6; }
@@ -152,7 +152,7 @@ const { id = "dpmountain-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .45rem; padding: .08rem .35rem;
     color: var(--muted); background: var(--surface-raised);
   }
-  .dpmviz-carry-chip.is-on { border-color: var(--accent); color: var(--accent-strong); font-weight: 700; }
+  .dpmviz-carry-chip.is-on { border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
   .dpmviz-carry-chip.is-neg { color: var(--muted); }
   .dpmviz-mid { display: grid; gap: .9rem; margin-top: 1rem; }
   .dpmviz-decision {
@@ -165,7 +165,7 @@ const { id = "dpmountain-main" } = Astro.props;
     border: 1.5px solid var(--line); border-radius: .65rem; padding: .5rem .6rem;
     background: var(--surface-raised);
   }
-  .dpmviz-opt .k { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); display: block; margin-bottom: .15rem; }
+  .dpmviz-opt .k { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); display: block; margin-bottom: .15rem; }
   .dpmviz-opt .val { font-family: var(--font-mono); font-size: .85rem; }
   .dpmviz-opt .val strong { color: var(--ink); }
   .dpmviz-opt.is-winner { border-color: #22c55e; background: color-mix(in oklab, #22c55e 12%, var(--surface-raised)); }
@@ -180,7 +180,7 @@ const { id = "dpmountain-main" } = Astro.props;
   .dpmviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .dpmviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .dpmviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -206,8 +206,8 @@ const { id = "dpmountain-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .dpmviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .dpmviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .dpmviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .dpmviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .dpmviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .dpmviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -347,7 +347,7 @@ const { id = "dpmountain-main" } = Astro.props;
       } else if (isDone) {
         const win = nums.slice(s.bestStart, s.bestEnd + 1);
         elDecision.innerHTML =
-          `<div class="dpmviz-opt is-winner"><span class="k">🏆 Winner</span><span class="val"><strong>[${win.join(", ")}] = ${s.best}</strong></span></div>` +
+          `<div class="dpmviz-opt is-winner"><span class="k">Winner</span><span class="val"><strong>[${win.join(", ")}] = ${s.best}</strong></span></div>` +
           `<div class="dpmviz-opt"><span class="k">Carry out</span><span class="val"><strong>${s.carry}</strong></span></div>` +
           `<div class="dpmviz-opt dpmviz-bestline"><span class="k">Best</span><span class="val"><strong>${s.best}</strong> @ [${s.bestStart}..${s.bestEnd}]</span></div>`;
       } else if (s.i === 0) {
@@ -374,7 +374,7 @@ const { id = "dpmountain-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
@@ -385,7 +385,7 @@ const { id = "dpmountain-main" } = Astro.props;
         return;
       }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

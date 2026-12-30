@@ -88,7 +88,7 @@ const meta = META[mode] ?? META.preorder;
     <div class="ttviz-controls">
       <div class="ttviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -124,13 +124,13 @@ const meta = META[mode] ?? META.preorder;
           <button type="button" data-quiz="c">After its children</button>
         </div>
         <p class="ttviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="ttviz-mnemonic">🧠 Memory hook: <strong>“PRE = node first · IN = node in the middle · POST = node last.”</strong></p>
+        <p class="ttviz-mnemonic">Memory hook: <strong>“PRE = node first · IN = node in the middle · POST = node last.”</strong></p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .ttviz { margin: 1.75rem 0; }
   .ttviz:focus { outline: none; }
   .ttviz:focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 1rem; }
@@ -143,10 +143,10 @@ const meta = META[mode] ?? META.preorder;
   }
   .ttviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .ttviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .ttviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .ttviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .ttviz-sub strong, .ttviz-sub em { color: var(--ink); }
   .ttviz-head { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -160,13 +160,13 @@ const meta = META[mode] ?? META.preorder;
   .ttviz-tree { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; padding: .4rem; }
   .ttviz-edge { stroke: var(--line); stroke-width: 2; }
   .ttviz-node .ring { fill: var(--surface-raised); stroke: var(--line); stroke-width: 1.5; transition: stroke .2s, fill .2s; }
-  .ttviz-node .val { fill: var(--ink); font-weight: 800; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+  .ttviz-node .val { fill: var(--ink); font-weight: 600; font-size: 15px; text-anchor: middle; dominant-baseline: central; }
   .ttviz-node.is-current .ring { stroke: var(--accent); stroke-width: 3; }
   .ttviz-node.is-done .ring { stroke: #22c55e; fill: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .ttviz-node .badge { visibility: hidden; }
   .ttviz-node.is-done .badge { visibility: visible; }
   .ttviz-node .badge .dot { fill: #22c55e; }
-  .ttviz-node .badge .num { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+  .ttviz-node .badge .num { fill: #fff; font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
   .ttviz-row-label {
     display: flex; justify-content: space-between; align-items: center;
     font-family: var(--font-mono); font-size: .75rem; color: var(--muted);
@@ -180,10 +180,10 @@ const meta = META[mode] ?? META.preorder;
   }
   .ttviz-chip {
     border: 1px solid #22c55e; border-radius: .55rem; padding: .25rem .55rem;
-    background: color-mix(in oklab, #22c55e 14%, var(--surface)); font-weight: 700;
+    background: color-mix(in oklab, #22c55e 14%, var(--surface)); font-weight: 600;
   }
   .ttviz-chip.is-todo { border-style: dashed; border-color: var(--line); background: transparent; color: var(--muted); font-weight: 400; }
-  .ttviz-bracket { color: var(--muted); font-weight: 700; }
+  .ttviz-bracket { color: var(--muted); font-weight: 600; }
   .ttviz-caption {
     margin: .1rem 0 0; font-size: .9rem; line-height: 1.6;
     border-left: 3px solid var(--accent); padding-left: .7rem;
@@ -192,7 +192,7 @@ const meta = META[mode] ?? META.preorder;
   .ttviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .ttviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .ttviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -218,8 +218,8 @@ const meta = META[mode] ?? META.preorder;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .ttviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .ttviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .ttviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .ttviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .ttviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .ttviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -344,12 +344,12 @@ const meta = META[mode] ?? META.preorder;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

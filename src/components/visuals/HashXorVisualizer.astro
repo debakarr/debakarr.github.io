@@ -11,7 +11,7 @@ const { mode, id = `hx-${mode}` } = Astro.props;
 
 const META = {
   duplicate: {
-    kicker: "Interactive visual · Seen Set",
+    kicker: "Interactive visual · Seen set",
     title: "Have you seen this number before?",
     sub: `Think of <em>seen</em> as a <strong>bouncer's guest list</strong>: each number walks up and the bouncer asks <em>“Have I seen you?”</em> The first repeat gets flagged.`,
     code: [
@@ -25,7 +25,7 @@ const META = {
     mnemonic: "“Have I seen you?” Ask before you remember.",
   },
   single: {
-    kicker: "Interactive visual · XOR Canceller",
+    kicker: "Interactive visual · XOR canceller",
     title: "Watch pairs cancel out of existence",
     sub: `Think of XOR as a <strong>toggle switch</strong>: the first sighting flips it on, the second flips it back off. Only the loner stays lit. Struck-through cells are cancelled pairs.`,
     code: [
@@ -39,7 +39,7 @@ const META = {
     mnemonic: "“XOR makes duplicates disappear.” Fold everything; the loner survives.",
   },
   missing: {
-    kicker: "Interactive visual · Gap Hunt",
+    kicker: "Interactive visual · Gap hunt",
     title: "Which slot from 0..n is empty?",
     sub: `Line up slots <strong>0…n</strong> and park each number in its slot. XOR every index with every value — parked pairs cancel, and the <em>empty slot's number</em> is all that remains.`,
     code: [
@@ -53,7 +53,7 @@ const META = {
     mnemonic: "“What's missing from 0..n?” Cancel everything present; the gap remains.",
   },
   majority: {
-    kicker: "Interactive visual · Survivor Vote",
+    kicker: "Interactive visual · Survivor vote",
     title: "Cancel out — the majority survives",
     sub: `Imagine a <strong>tug-of-war where different values knock each other out</strong>: a match defends the champion (+1 shield), a mismatch is a duel (−1 shield each). The majority outnumbers the rest combined, so it survives.`,
     code: [
@@ -72,7 +72,7 @@ const META = {
     mnemonic: "“Cancel out, survivor wins.” Same defends, different duels.",
   },
   topk: {
-    kicker: "Interactive visual · Frequency Race",
+    kicker: "Interactive visual · Frequency race",
     title: "Count everything, crown the tallest",
     sub: `Think of <strong>bars growing like a live race chart</strong>: every sighting adds one block. When counting ends, skim the <em>k tallest bars</em> — those are your answer.`,
     code: [
@@ -117,7 +117,7 @@ const meta = META[mode];
     <div class="hxv-controls">
       <div class="hxv-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -152,13 +152,13 @@ const meta = META[mode];
           ))}
         </div>
         <p class="hxv-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="hxv-mnemonic">🧠 Memory hook: <strong>{meta.mnemonic}</strong></p>
+        <p class="hxv-mnemonic">Memory hook: <strong>{meta.mnemonic}</strong></p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .hxv { margin: 1.75rem 0; }
   .hxv:focus { outline: none; }
   .hxv:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 1rem; }
@@ -171,10 +171,10 @@ const meta = META[mode];
   }
   .hxv-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .hxv-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .hxv-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .hxv-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .hxv-sub strong, .hxv-sub em { color: var(--ink); }
   .hxv-head { margin-bottom: 1rem; }
@@ -190,9 +190,9 @@ const meta = META[mode];
     padding: .5rem .6rem .4rem; background: var(--surface);
     transition: transform .2s, border-color .2s, background .2s, opacity .2s;
   }
-  .hxv-cell .v { font-weight: 800; font-size: 1.05rem; display: block; }
+  .hxv-cell .v { font-weight: 600; font-size: 1.05rem; display: block; }
   .hxv-cell .i { font-family: var(--font-mono); font-size: .68rem; color: var(--muted); }
-  .hxv-cell.is-current { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .hxv-cell.is-current { border-color: var(--accent); transform: translateY(-2px); }
   .hxv-cell.is-hit { border-color: #22c55e; background: color-mix(in oklab, #22c55e 14%, var(--surface)); }
   .hxv-cell.is-dim { opacity: .55; }
   .hxv-cell.is-paired { opacity: .55; }
@@ -208,17 +208,17 @@ const meta = META[mode];
     min-height: 5.2rem;
   }
   .hxv-status strong { color: var(--accent-strong); }
-  .hxv-status .hit { color: #16a34a; font-weight: 700; }
-  .hxv-status .miss { color: var(--muted); font-weight: 600; }
+  .hxv-status .hit { color: #16a34a; font-weight: 600; }
+  .hxv-status .miss { color: var(--muted); font-weight: 500; }
   .hxv-status .bin { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); }
-  .hxv-status .big { font-size: 1.3rem; font-weight: 800; color: var(--accent-strong); }
+  .hxv-status .big { font-size: 1.3rem; font-weight: 600; color: var(--accent-strong); }
   .hxv-aux {
     min-height: 3.2rem;
     border: 1px solid var(--line); border-radius: .8rem; padding: .6rem;
     background: var(--surface);
     display: flex; flex-wrap: wrap; gap: .4rem; align-content: flex-start;
   }
-  .hxv-aux.is-bars { flex-direction: column; align-items: stretch; }
+  .hxv-aux.is-bars { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .hxv-chip {
     font-family: var(--font-mono); font-size: .75rem;
     border: 1px solid var(--line); border-radius: .55rem; padding: .3rem .5rem;
@@ -226,16 +226,16 @@ const meta = META[mode];
   }
   .hxv-chip b { color: var(--accent-strong); }
   .hxv-chip.is-current { border-color: var(--accent); }
-  .hxv-chip.is-missing { border-color: #22c55e; color: #16a34a; font-weight: 700; }
+  .hxv-chip.is-missing { border-color: #22c55e; color: #16a34a; font-weight: 600; }
   .hxv-empty { font-size: .8rem; color: var(--muted); }
   .hxv-bar-row { display: grid; grid-template-columns: 2.2rem 1fr 2.4rem; gap: .5rem; align-items: center; font-family: var(--font-mono); font-size: .75rem; }
-  .hxv-bar-row.is-top .hxv-bar-key { color: #16a34a; font-weight: 800; }
+  .hxv-bar-row.is-top .hxv-bar-key { color: #16a34a; font-weight: 600; }
   .hxv-bar-track { height: .7rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 10%, transparent); overflow: hidden; }
   .hxv-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s; }
   .hxv-bar-row.is-top .hxv-bar-fill { background: #22c55e; }
   .hxv-bar-count { text-align: right; color: var(--muted); }
   .hxv-cand { display: flex; align-items: baseline; gap: .6rem; font-size: .85rem; width: 100%; }
-  .hxv-cand .big { font-size: 1.6rem; font-weight: 800; color: var(--accent-strong); }
+  .hxv-cand .big { font-size: 1.6rem; font-weight: 600; color: var(--accent-strong); }
   .hxv-shields { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); }
   .hxv-caption {
     margin: .9rem 0 0; font-size: .9rem; line-height: 1.6;
@@ -245,7 +245,7 @@ const meta = META[mode];
   .hxv-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .hxv-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .hxv-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -271,8 +271,8 @@ const meta = META[mode];
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .hxv-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .hxv-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .hxv-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .hxv-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .hxv-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .hxv-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -551,9 +551,9 @@ const meta = META[mode];
           return "";
         });
         if (s.t === "start") {
-          elStatus.innerHTML = "👀 One walk, left → right. Press <strong>Next</strong> or <strong>Play</strong>.";
+          elStatus.innerHTML = "One walk, left → right. Press <strong>Next</strong> or <strong>Play</strong>.";
         } else if (s.t === "hit") {
-          elStatus.innerHTML = `x=<strong>${s.x}</strong> — on the list? <span class="hit">✓ YES → return True</span>`;
+          elStatus.innerHTML = `x=<strong>${s.x}</strong> — on the list? <span class="hit">✓ yes → return True</span>`;
         } else if (s.t === "miss") {
           elStatus.innerHTML = `x=<strong>${s.x}</strong> — on the list? <span class="miss">✗ no → write it down</span>`;
         } else {
@@ -573,7 +573,7 @@ const meta = META[mode];
         });
         elAux.classList.remove("is-bars");
         if (s.t === "start") {
-          elStatus.innerHTML = "👀 <strong>acc = 0</strong>. Press <strong>Play</strong> — watch pairs annihilate.";
+          elStatus.innerHTML = "<strong>acc = 0</strong>. Press <strong>Play</strong> — watch pairs annihilate.";
         } else if (s.t === "xor") {
           elStatus.innerHTML = `<strong>${s.prev} ^ ${s.x} = ${s.acc}</strong> <span class="bin">(${bin(s.acc)})</span>`;
         } else {
@@ -595,7 +595,7 @@ const meta = META[mode];
           return "";
         });
         if (s.t === "start") {
-          elStatus.innerHTML = `👀 <strong>res = ${n}</strong>. Every slot 0..${n} must cancel — except one.`;
+          elStatus.innerHTML = `<strong>res = ${n}</strong>. Every slot 0..${n} must cancel — except one.`;
         } else if (s.t === "xor") {
           elStatus.innerHTML = `<strong>${s.prev} ^ ${s.i} ^ ${s.x} = ${s.res}</strong> <span class="bin">(${bin(s.res)})</span>`;
         } else {
@@ -623,7 +623,7 @@ const meta = META[mode];
           return cls.join(" ");
         });
         if (s.t === "start") {
-          elStatus.innerHTML = "👀 No champion. Press <strong>Play</strong> — duels begin.";
+          elStatus.innerHTML = "No champion. Press <strong>Play</strong> — duels begin.";
         } else {
           elStatus.innerHTML = `${s.action} <br/>champion <strong>${s.cand}</strong> · shields <strong>${s.count}</strong>`;
         }
@@ -632,7 +632,7 @@ const meta = META[mode];
         const wrap = document.createElement("div");
         wrap.className = "hxv-cand";
         const pct = Math.max(0, Math.round((s.count / nums.length) * 100));
-        wrap.innerHTML = `<span class="big">${s.cand === null ? "—" : s.cand}</span><span class="hxv-shields">🛡 × ${s.count} (${pct}%)</span>`;
+        wrap.innerHTML = `<span class="big">${s.cand === null ? "—" : s.cand}</span><span class="hxv-shields">shields: ${s.count} (${pct}%)</span>`;
         elAux.appendChild(wrap);
         elAuxSize.textContent = s.cand === null ? "" : `cand ${s.cand}`;
       }
@@ -646,7 +646,7 @@ const meta = META[mode];
           return cls.join(" ");
         });
         if (s.t === "start") {
-          elStatus.innerHTML = `👀 k = <strong>${DATA.k}</strong>. Press <strong>Play</strong> — Phase 1 counts, Phase 2 crowns.`;
+          elStatus.innerHTML = `k = <strong>${DATA.k}</strong>. Press <strong>Play</strong> — Phase 1 counts, Phase 2 crowns.`;
         } else if (s.t === "count") {
           elStatus.innerHTML = `x=<strong>${s.x}</strong> → bar height <strong>${s.freq[s.x]}</strong>.`;
         } else {
@@ -689,12 +689,12 @@ const meta = META[mode];
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }

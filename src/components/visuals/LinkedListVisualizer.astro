@@ -12,7 +12,7 @@ const { id = "llviz-main" } = Astro.props;
   <div class="llviz-card">
     <div class="llviz-head">
       <div>
-        <p class="llviz-kicker">Interactive visual · Pointer Flip</p>
+        <p class="llviz-kicker">Interactive visual · Pointer flip</p>
         <h3 class="llviz-title">Can you rewire the arrows without losing the list?</h3>
         <p class="llviz-sub">
           Each arrow can point backwards — but you need <strong>three hands</strong>:
@@ -41,7 +41,7 @@ const { id = "llviz-main" } = Astro.props;
     <div class="llviz-controls">
       <div class="llviz-btns">
         <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
-        <button type="button" data-action="play" aria-label="Play or pause">▶ Play</button>
+        <button type="button" data-action="play" aria-label="Play or pause">Play</button>
         <button type="button" data-action="next" aria-label="Next step">Next →</button>
         <button type="button" data-action="reset" aria-label="Reset">Reset</button>
       </div>
@@ -78,13 +78,13 @@ const { id = "llviz-main" } = Astro.props;
           <button type="button" data-quiz="c">To save memory</button>
         </div>
         <p class="llviz-quiz-feedback" data-role="quiz-feedback" aria-live="polite"></p>
-        <p class="llviz-mnemonic">🧠 Memory hook: <strong>“Save → Reverse → Advance.”</strong> Three hands, one job each: <em>nxt</em> saves, <em>curr</em> flips, <em>prev</em> + <em>curr</em> advance.</p>
+        <p class="llviz-mnemonic">Memory hook: <strong>“Save → Reverse → Advance.”</strong> Three hands, one job each: <em>nxt</em> saves, <em>curr</em> flips, <em>prev</em> + <em>curr</em> advance.</p>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style is:global>
   .llviz { margin: 1.75rem 0; }
   .llviz:focus { outline: none; }
   .llviz:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 1rem; }
@@ -97,10 +97,10 @@ const { id = "llviz-main" } = Astro.props;
   }
   .llviz-kicker {
     font-family: var(--font-mono);
-    font-size: .72rem; letter-spacing: .08em; text-transform: uppercase;
+    font-size: .72rem;
     color: var(--muted); margin: 0 0 .35rem;
   }
-  .llviz-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 .4rem; line-height: 1.35; }
+  .llviz-title { font-size: 1.05rem; font-weight: 500; margin: 0 0 .4rem; line-height: 1.35; }
   .llviz-sub { font-size: .9rem; color: var(--muted); line-height: 1.6; margin: 0; max-width: 62ch; }
   .llviz-sub strong, .llviz-sub em { color: var(--ink); }
   .llviz-head { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -128,7 +128,7 @@ const { id = "llviz-main" } = Astro.props;
     min-height: 1.5rem; display: flex; align-items: center; justify-content: center; gap: .25rem;
   }
   .llviz-tag {
-    font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
+    font-family: var(--font-mono); font-size: .68rem; font-weight: 600;
     border: 1px solid var(--line); border-radius: 999px; padding: .05rem .5rem;
     line-height: 1.3; white-space: nowrap;
   }
@@ -139,32 +139,31 @@ const { id = "llviz-main" } = Astro.props;
     min-width: 3rem; text-align: center;
     border: 1.5px solid var(--line); border-radius: .7rem;
     padding: .5rem .65rem; background: var(--surface);
-    font-weight: 800; font-size: 1.05rem;
+    font-weight: 600; font-size: 1.05rem;
     transition: transform .2s, border-color .2s, background .2s;
   }
   .llviz-box.is-stub, .llviz-box.is-null {
-    border-style: dashed; font-size: .8rem; font-weight: 600;
+    border-style: dashed; font-size: .8rem; font-weight: 500;
     font-family: var(--font-mono); color: var(--muted);
   }
   .llviz-box.is-done { border-color: #22c55e; background: color-mix(in oklab, #22c55e 12%, var(--surface)); }
   .llviz-box.is-next { border-style: dashed; border-color: var(--accent); }
-  .llviz-box.is-current { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px -10px var(--accent); }
+  .llviz-box.is-current { border-color: var(--accent); transform: translateY(-2px); }
   .llviz-box.is-detached { opacity: .45; }
   .llviz-linkcol { display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; }
   .llviz-arrow {
     display: flex; align-items: center; justify-content: center;
     min-width: 2.2rem; min-height: 3.1rem;
-    font-size: 1.35rem; font-weight: 800; line-height: 1;
+    font-size: 1.35rem; font-weight: 600; line-height: 1;
     color: var(--muted);
     transition: color .2s, transform .2s;
   }
   .llviz-arrow.is-fwd { color: var(--muted); }
-  .llviz-arrow.is-current { color: var(--accent-strong); animation: llviz-pulse 1s ease-in-out infinite; }
+  .llviz-arrow.is-current { color: var(--accent-strong); }
   .llviz-arrow.is-flipped { color: #16a34a; }
   .llviz-arrow.is-severed { color: var(--muted); opacity: .6; font-size: 1rem; }
-  @keyframes llviz-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
   .llviz-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .75rem; color: var(--muted); margin-top: .3rem; }
-  .llviz-legend .ar { font-style: normal; font-weight: 800; }
+  .llviz-legend .ar { font-style: normal; font-weight: 600; }
   .llviz-legend .fwd { color: var(--muted); }
   .llviz-legend .cur { color: var(--accent-strong); }
   .llviz-legend .flip { color: #16a34a; }
@@ -177,7 +176,7 @@ const { id = "llviz-main" } = Astro.props;
   .llviz-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
   .llviz-btns button {
     border: 1px solid var(--line); border-radius: .6rem; padding: .45rem .8rem;
-    font-size: .83rem; font-weight: 600; cursor: pointer;
+    font-size: .83rem; font-weight: 500; cursor: pointer;
     background: var(--surface); color: var(--ink);
   }
   .llviz-btns button:hover { border-color: var(--accent); color: var(--accent-strong); }
@@ -203,8 +202,8 @@ const { id = "llviz-main" } = Astro.props;
     border: 1px solid var(--line); border-radius: .8rem; padding: .8rem .9rem;
     background: var(--surface); font-size: .85rem; line-height: 1.55;
   }
-  .llviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .4rem; }
-  .llviz-quiz-q { font-weight: 650; margin: 0 0 .5rem; }
+  .llviz-quiz-title { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }
+  .llviz-quiz-q { font-weight: 500; margin: 0 0 .5rem; }
   .llviz-quiz-btns { display: flex; flex-wrap: wrap; gap: .4rem; }
   .llviz-quiz-btns button {
     font-size: .78rem; border: 1px solid var(--line); border-radius: 999px;
@@ -217,7 +216,6 @@ const { id = "llviz-main" } = Astro.props;
   .llviz-mnemonic strong { color: var(--ink); }
   @media (prefers-reduced-motion: reduce) {
     .llviz-box, .llviz-arrow { transition: none; }
-    .llviz-arrow.is-current { animation: none; }
   }
 </style>
 
@@ -352,12 +350,12 @@ const { id = "llviz-main" } = Astro.props;
     function stop() {
       if (timer) clearInterval(timer);
       timer = null;
-      btnPlay.textContent = "▶ Play";
+      btnPlay.textContent = "Play";
     }
     function play() {
       if (timer) { stop(); return; }
       if (idx >= steps.length - 1) idx = 0;
-      btnPlay.textContent = "⏸ Pause";
+      btnPlay.textContent = "Pause";
       const speed = Number(elSpeed.value) || 900;
       timer = setInterval(() => {
         if (idx >= steps.length - 1) { stop(); return; }
