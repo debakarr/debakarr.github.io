@@ -2,19 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../utils';
 
-export interface LedgerEntry {
-  href: string;
-  title: string;
-  description?: string;
-  date: Date;
-  dateLabel?: string;
-  topic?: string | null;
-  note?: string;
-}
-
 interface Props {
   posts?: CollectionEntry<'posts'>[];
-  entries?: LedgerEntry[];
   /** Show each post's description under its title. */
   descriptions?: boolean;
   /** Show a single plain muted topic label per row. */
@@ -41,22 +30,19 @@ function pickTopic(categories: string[]): string | null {
 
 const {
   posts = [],
-  entries,
   descriptions = false,
   showTopic = false,
   bordered = true,
   compact = false,
 } = Astro.props;
 
-const rows: LedgerEntry[] =
-  entries ??
-  posts.map((post) => ({
-    href: `/posts/${post.id}`,
-    title: post.data.title,
-    description: post.data.description,
-    date: post.data.date,
-    topic: showTopic ? pickTopic(post.data.categories) : null,
-  }));
+const rows = posts.map((post) => ({
+  href: `/posts/${post.id}`,
+  title: post.data.title,
+  description: post.data.description,
+  date: post.data.date,
+  topic: showTopic ? pickTopic(post.data.categories) : null,
+}));
 ---
 
 <ul class:list={['post-ledger', bordered && 'post-ledger--bordered']}>
@@ -80,11 +66,6 @@ const rows: LedgerEntry[] =
               >
                 {row.title}
               </span>
-              {row.note && (
-                <span class="shrink-0 font-mono text-xs text-muted tabular-nums">
-                  {row.note}
-                </span>
-              )}
             </span>
             {descriptions && row.description && (
               <span class="post-ledger-desc mt-1 line-clamp-2 block text-sm leading-5 sm:line-clamp-1">
@@ -100,7 +81,7 @@ const rows: LedgerEntry[] =
               datetime={row.date.toISOString()}
               class="shrink-0 font-mono text-xs text-muted tabular-nums sm:min-w-[6.75rem] sm:text-right"
             >
-              {row.dateLabel ?? formatDate(row.date)}
+              {formatDate(row.date)}
             </time>
           </span>
         </a>
