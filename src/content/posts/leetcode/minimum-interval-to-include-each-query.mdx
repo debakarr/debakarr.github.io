@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 1851. Minimum Interval to Include Each Query"
+date: "2026-12-31"
+description: "Answer the queries from small to large and keep the open intervals in a heap by size. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Intervals", "Heap", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Sort the questions too.”
+
+## The problem — 20 seconds
+
+`intervals = [[1, 4], [2, 4], [3, 6], [4, 4]]`, `queries = [2, 3, 4, 5]` → `[3, 3, 1, 4]`.
+
+For each query, find the size of the **smallest** interval that contains it. `[a, b]` has the size `b − a + 1`. If there is none, the answer is `-1`.
+
+[Original on LeetCode](https://leetcode.com/problems/minimum-interval-to-include-each-query/)
+
+You are walking along a number line, from left to right. On the way, intervals begin and end. **When you stand on a query, which intervals matter?** Those that have begun and not yet ended. And of those, you want the smallest.
+
+## Your first instinct
+
+Check every interval for each query:
+
+```python
+for q in queries:
+    sizes = [b - a + 1 for a, b in intervals if a <= q <= b]
+    answer.append(min(sizes, default=-1))
+```
+
+Clear and correct, O(n × q). With 100,000 of each, that's ten billion checks.
+
+## The turning point
+
+All the queries are known from the start. So answer them **sorted**, and put the results back in the right order at the end.
+
+Going from left to right, each interval is added once, when it begins. Put it into a heap, sorted by **size**. The smallest is on top. If it ended before the query, throw it out for good, since all later queries are even further right.
+
+What is in the heap below the top may have ended as well. That doesn't matter, as long as it isn't on top.
+
+## Watch it work
+
+Press **Play**. The heap is sorted by size.
+
+<ProblemVisualizer slug="minimum-interval-to-include-each-query" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List, Tuple
+
+class Solution:
+    def minInterval(self, intervals: List[List[int]], queries: List[int]) -> List[int]:
+        waiting = sorted(intervals, reverse=True)  # next one at the end
+        heap: List[Tuple[int, int]] = []  # (size, end)
+        answers = {}
+        for q in sorted(set(queries)):
+            while waiting and waiting[-1][0] <= q:
+                start, end = waiting.pop()
+                heapq.heappush(heap, (end - start + 1, end))
+            while heap and heap[0][1] < q:
+                heapq.heappop(heap)  # over before q
+            answers[q] = heap[0][0] if heap else -1
+        return [answers[q] for q in queries]
+```
+
+The dictionary brings the answers back into the original order, and handles equal queries on the side.
+
+## Why it works
+
+When `q` is answered, every interval that starts at or before `q` has been in the heap. Those removed ended before `q` or an earlier query. So the top contains `q`, and nothing smaller does.
+
+```text
+n intervals, q queries
+Time O(n log n + q log q), space O(n + q).
+```
+
+## 🧠 Remember
+
+> **Minimum Interval to Include Each Query → “Sort the questions too.”** If you may answer in any order, choose the convenient one.
+
+🔁 **Try this:** how would you do it if the queries had to be answered at once, as they arrive?
+
+Related: [Meeting Rooms II](/posts/leetcode/meeting-rooms-ii) · [Merge Intervals](/posts/leetcode/merge-intervals) · [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream)

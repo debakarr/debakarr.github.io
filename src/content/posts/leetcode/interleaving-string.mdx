@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 97. Interleaving String"
+date: "2026-12-31"
+description: "Walk through a grid: down takes a letter from the first word, right from the second. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Matrix", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Down takes from one word, right from the other.”
+
+## The problem — 20 seconds
+
+`s1 = "aab"`, `s2 = "axy"`, `s3 = "aaxaby"` → `True`.
+
+Can you mix `s1` and `s2` so that `s3` comes out? The letters of each word have to keep their order, like two queues merging at one door.
+
+[Original on LeetCode](https://leetcode.com/problems/interleaving-string/)
+
+Next in `s3` is an `a`. Both queues have an `a` in front. **Which one goes?** You can't tell yet. If you guess wrong, you may only notice it much later. So keep both options open.
+
+## Your first instinct
+
+Take from `s1` whenever it fits, otherwise from `s2`:
+
+```python
+if i < len(s1) and s1[i] == ch:
+    i += 1
+elif j < len(s2) and s2[j] == ch:
+    j += 1
+else:
+    return False
+```
+
+With `s1 = "ab"`, `s2 = "ac"`, `s3 = "acab"` it takes the `a` from `s1`, needs a `c`, and gives up. The right move was the `a` from `s2`.
+
+## The turning point
+
+What describes the situation completely? How many letters of `s1` are used (`i`) and how many of `s2` (`j`). The position in `s3` is then `i + j`. **How** you got there doesn't matter.
+
+That is a grid. A step down uses a letter of `s1`, a step right one of `s2`, and it is allowed only if that letter comes next in `s3`. Can you get to the bottom right?
+
+## Watch it work
+
+Press **Play**. Green cells can be reached.
+
+<ProblemVisualizer slug="interleaving-string" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:
+        if len(s1) + len(s2) != len(s3):
+            return False
+        reach = [[False] * (len(s2) + 1) for _ in range(len(s1) + 1)]
+        reach[0][0] = True
+        for i in range(len(s1) + 1):
+            for j in range(len(s2) + 1):
+                if i and s1[i - 1] == s3[i + j - 1]:
+                    reach[i][j] |= reach[i - 1][j]
+                if j and s2[j - 1] == s3[i + j - 1]:
+                    reach[i][j] |= reach[i][j - 1]
+        return reach[-1][-1]
+```
+
+The length check at the start isn't just for speed. Without it, `s3[i + j - 1]` could run past the end.
+
+## Why it works
+
+A cell can be reached if the last letter came from `s1`, so you were above, or from `s2`, so you were on the left. There is no third way. Each cell is decided after both of these, so its value is right.
+
+```text
+m × n cells, two checks each
+Time O(m × n), space O(m × n), or O(n) if you keep only one row.
+```
+
+## 🧠 Remember
+
+> **Interleaving String → “Down takes from one word, right from the other.”** How much of each word is used up says everything.
+
+🔁 **Try this:** count in how many ways the words can be interleaved. What does each cell hold then?
+
+Related: [Unique Paths](/posts/leetcode/unique-paths) · [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence) · [Edit Distance](/posts/leetcode/edit-distance)

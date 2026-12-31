@@ -1,0 +1,103 @@
+---
+title: "[LeetCode] 417. Pacific Atlantic Water Flow"
+date: "2026-12-31"
+description: "Start at the two oceans and walk uphill. The cells both walks reach are the answer. Interactive grid walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Matrix", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Start at the sea and climb.”
+
+## The problem — 20 seconds
+
+Each cell is a height. The Pacific touches the top and left edges, the Atlantic the bottom and right edges. Water flows to neighbours that are **equal or lower**. From which cells can it reach both?
+
+```text
+Pacific
+  1  2  3
+  8  9  4      9 → 8 → Pacific, 9 → 5 → Atlantic ✅
+  7  6  5      1 → can't reach the Atlantic ❌
+      Atlantic
+```
+
+[Original on LeetCode](https://leetcode.com/problems/pacific-atlantic-water-flow/)
+
+You could ask each cell “where does your water go?” Or you could ask each ocean: **whose water reaches you?**
+
+## Your first instinct
+
+From each cell, follow the water down:
+
+```python
+for each cell:
+    if flows_to(cell, pacific) and flows_to(cell, atlantic):
+        result.append(cell)
+```
+
+Every search may cover the whole grid, so it is O((R × C)²). Neighbouring cells follow almost the same streams, and we trace them again each time.
+
+## The turning point
+
+There are many cells but only **two** oceans. So run it backwards: start at the coast and go **uphill**, to neighbours that are equal or higher. Every cell you reach is one whose water can come down to this ocean.
+
+Do that once for each ocean. The answer is the overlap.
+
+## Watch it work
+
+Press **Play**. First the Pacific climbs, then the Atlantic. Green cells were reached by both.
+
+<ProblemVisualizer slug="pacific-atlantic-water-flow" />
+
+## What the code is really saying
+
+```python
+from typing import Iterable, List, Set, Tuple
+
+Cell = Tuple[int, int]
+
+class Solution:
+    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:
+        rows, cols = len(heights), len(heights[0])
+
+        def climb(coast: Iterable[Cell]) -> Set[Cell]:
+            reached = set(coast)
+            stack = list(reached)
+            while stack:
+                r, c = stack.pop()
+                for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if (
+                        0 <= y < rows
+                        and 0 <= x < cols
+                        and (y, x) not in reached
+                        and heights[y][x] >= heights[r][c]  # uphill or level
+                    ):
+                        reached.add((y, x))
+                        stack.append((y, x))
+            return reached
+
+        pacific = climb([(0, c) for c in range(cols)] + [(r, 0) for r in range(rows)])
+        atlantic = climb([(rows - 1, c) for c in range(cols)] + [(r, cols - 1) for r in range(rows)])
+        return [[r, c] for r, c in sorted(pacific & atlantic)]
+```
+
+The comparison is `>=`, the reverse of the water's rule. That is the one line people get wrong when they turn the search round.
+
+## Why it works
+
+A path downhill from a cell to the sea is the same path uphill, read from the other end. So “reachable from the coast going up” and “can flow to the coast” describe the same cells.
+
+```text
+two walks, each over at most R × C cells
+Time O(R × C), space O(R × C).
+```
+
+## 🧠 Remember
+
+> **Pacific Atlantic Water Flow → “Start at the sea and climb.”** When many starts share few goals, search backwards from the goals.
+
+🔁 **Try this:** how would you count the cells from which water reaches neither ocean?
+
+Related: [Number of Islands](/posts/leetcode/number-of-islands) · [Surrounded Regions](/posts/leetcode/surrounded-regions) · [Rotting Oranges](/posts/leetcode/rotting-oranges)

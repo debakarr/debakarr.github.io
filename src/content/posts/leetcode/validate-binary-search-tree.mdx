@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 98. Validate Binary Search Tree"
+date: "2026-12-31"
+description: "Every node must fit a range that its ancestors set, not just agree with its parent. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Search Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Pass the limits down.”
+
+## The problem — 20 seconds
+
+Is this binary tree a valid search tree? For **every** node, everything on its left must be smaller and everything on its right must be bigger.
+
+```text
+    5
+   / \
+  3   8        6 is fine for its parent 8 (it is smaller),
+     / \       and fine for the root 5 (it is bigger).
+    6   9      → True
+```
+
+[Original on LeetCode](https://leetcode.com/problems/validate-binary-search-tree/)
+
+Now change the `6` to a `4`. Its parent `8` is still happy: 4 is smaller. **Who should complain?** The grandparent: `4` sits on the right side of `5`.
+
+## Your first instinct
+
+Compare each node with its two children:
+
+```python
+return node.left.val < node.val < node.right.val and valid(node.left) and valid(node.right)
+```
+
+This misses exactly that `4`. Every parent agrees with its children, and the tree is still wrong, because the rule is about *everything* below a node, not only the next level.
+
+## The turning point
+
+A node far down has to respect every ancestor. But you don't need the whole list of them, only the **tightest** limits: the lowest ceiling and the highest floor so far.
+
+- Going left, the current value becomes the new ceiling.
+- Going right, it becomes the new floor.
+
+So each node just asks: am I between my floor and my ceiling?
+
+## Watch it work
+
+Press **Play** and watch the range shrink on the way down. Then try the sneaky example.
+
+<ProblemVisualizer slug="validate-binary-search-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isValidBST(self, root: Optional[TreeNode]) -> bool:
+        def fits(node: Optional[TreeNode], low: float, high: float) -> bool:
+            if not node:
+                return True
+            if not low < node.val < high:
+                return False
+            return fits(node.left, low, node.val) and fits(node.right, node.val, high)
+
+        return fits(root, float("-inf"), float("inf"))
+```
+
+Both comparisons are strict, so an equal value is rejected. That is what the problem asks for.
+
+## Why it works
+
+The range handed to a node is exactly what all its ancestors allow. If every node fits its range, every ancestor's rule holds, and that is the definition of a search tree.
+
+```text
+n nodes, each checked once
+Time O(n), space O(h) for the recursion.
+```
+
+## 🧠 Remember
+
+> **Validate Binary Search Tree → “Pass the limits down.”** A rule about whole subtrees needs information from all ancestors.
+
+🔁 **Try this:** solve it with an inorder walk instead. What must be true about each value and the one before it?
+
+Related: [Kth Smallest Element in a BST](/posts/leetcode/kth-smallest-element-in-a-bst) · [Binary Tree Inorder Traversal](/posts/leetcode/binary-tree-inorder-traversal) · [Lowest Common Ancestor of a Binary Search Tree](/posts/leetcode/lowest-common-ancestor-of-a-binary-search-tree)

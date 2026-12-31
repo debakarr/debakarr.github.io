@@ -1,0 +1,89 @@
+---
+title: "[LeetCode] 90. Subsets II"
+date: "2026-12-31"
+description: "Equal numbers side by side: only the first of them may start a new branch. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Backtracking", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Same number, same level: skip it.”
+
+## The problem — 20 seconds
+
+`nums = [1, 2, 2]` → `[[], [1], [1, 2], [1, 2, 2], [2], [2, 2]]`.
+
+Return all subsets of an array that may contain **duplicates**. No subset may appear twice.
+
+[Original on LeetCode](https://leetcode.com/problems/subsets-ii/)
+
+There are two 2s, call them 2a and 2b. `{1, 2a}` and `{1, 2b}` look the same. **Which one do you keep?** It doesn't matter, but you need a rule. For example: take the second 2 only if you have taken the first.
+
+## Your first instinct
+
+Create all subsets and remove the duplicates with a set:
+
+```python
+return list({tuple(sorted(s)) for s in all_subsets(nums)})
+```
+
+It works. But with twenty equal numbers you create a million subsets in order to keep 21.
+
+## The turning point
+
+Sort, so that equal numbers stand next to each other. In the recursion, one loop picks the next number: “the subset goes on with …”. If two equal numbers are up for the **same place**, both lead to exactly the same subsets. So use only the first and skip the others.
+
+Then how does `[2, 2]` come about? There the second 2 is picked at a **deeper** level, for another place. That is allowed.
+
+`if i > start and nums[i] == nums[i - 1]: continue`
+
+## Watch it work
+
+Press **Play**. Watch when a 2 is skipped and when it isn't.
+
+<ProblemVisualizer slug="subsets-ii" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:
+        nums.sort()
+        found: List[List[int]] = []
+        path: List[int] = []
+
+        def grow(start: int) -> None:
+            found.append(path[:])
+            for i in range(start, len(nums)):
+                if i > start and nums[i] == nums[i - 1]:
+                    continue  # same number for the same place
+                path.append(nums[i])
+                grow(i + 1)
+                path.pop()
+
+        grow(0)
+        return found
+```
+
+The condition is `i > start`, not `i > 0`. With `i > 0` you would never get `[2, 2]`.
+
+## Why it works
+
+At each level, every *different* number is picked at most once. So two paths differ at some place, and therefore the subsets differ too. And nothing is lost: any subset can be built by always using the first of several equal numbers.
+
+```text
+at most 2ⁿ subsets, each copied once
+Time O(n × 2ⁿ), space O(n) for the path.
+```
+
+## 🧠 Remember
+
+> **Subsets II → “Same number, same level: skip it.”** Sort first, so that duplicates stand next to each other.
+
+🔁 **Try this:** solve it by asking how many of each number you take: 0, 1, 2…
+
+Related: [Subsets](/posts/leetcode/subsets) · [Combination Sum II](/posts/leetcode/combination-sum-ii) · [Permutations](/posts/leetcode/permutations)

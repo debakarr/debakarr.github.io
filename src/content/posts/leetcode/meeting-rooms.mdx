@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 252. Meeting Rooms"
+date: "2026-12-31"
+description: "Sort by start time and compare each meeting with the one before it. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Intervals", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Sort, then compare neighbours.”
+
+## The problem — 20 seconds
+
+`intervals = [[0, 30], [5, 10], [15, 20]]` → `False`. `intervals = [[7, 10], [2, 4]]` → `True`.
+
+Each pair is a meeting with a start and an end. Can one person attend them all?
+
+[Original on LeetCode](https://leetcode.com/problems/meeting-rooms/) (needs a LeetCode subscription)
+
+How do you check your own calendar? You look at the day **in order** and ask at every meeting: is the previous one over yet?
+
+```text
+sorted: [0, 30], [5, 10], …
+5 < 30 → the second one starts too early ❌
+```
+
+## Your first instinct
+
+Compare every pair:
+
+```python
+for a, b in combinations(intervals, 2):
+    if a[0] < b[1] and b[0] < a[1]:
+        return False
+```
+
+Correct, O(n²). But most pairs are far apart and could never clash.
+
+## The turning point
+
+Sort by start. Now if a meeting clashes with *any* earlier one, there is also a clash between two **neighbours**. So comparing each with the one before it is enough.
+
+Why? If no neighbours clash, each meeting starts after the previous one has ended, which started after the one before that ended, and so on. The whole row is clean.
+
+## Watch it work
+
+Press **Play**. Each meeting is compared only with the row above it.
+
+<ProblemVisualizer slug="meeting-rooms" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:
+        intervals = sorted(intervals)
+        return all(a[1] <= b[0] for a, b in zip(intervals, intervals[1:]))
+```
+
+`<=`, not `<`: a meeting may start at the very moment the last one ends.
+
+`all` of an empty list is `True`, so no meetings or a single one work without extra lines.
+
+## Why it works
+
+If all neighbours are in order, `end₁ ≤ start₂ ≤ end₂ ≤ start₃ …` holds along the whole list, so no two meetings can overlap. If some pair of neighbours isn't, we have found a clash.
+
+```text
+n meetings, sorted once, then one pass
+Time O(n log n), space O(n) for the sorted copy.
+```
+
+## 🧠 Remember
+
+> **Meeting Rooms → “Sort, then compare neighbours.”** After sorting, a clash always shows up between neighbours.
+
+🔁 **Try this:** you can't attend them all. How many rooms does the office need?
+
+Related: [Meeting Rooms II](/posts/leetcode/meeting-rooms-ii) · [Merge Intervals](/posts/leetcode/merge-intervals) · [Non-overlapping Intervals](/posts/leetcode/non-overlapping-intervals)

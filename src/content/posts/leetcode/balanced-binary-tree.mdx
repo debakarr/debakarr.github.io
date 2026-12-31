@@ -1,0 +1,105 @@
+---
+title: "[LeetCode] 110. Balanced Binary Tree"
+date: "2026-12-31"
+description: "Report the height, or an alarm as soon as one subtree is out of balance. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Report a height or an alarm.”
+
+## The problem — 20 seconds
+
+A tree is balanced if at **every** node the heights of both sides differ by at most 1.
+
+```text
+    3                  1
+   / \                / \
+  9  20  ✅          2   2   ❌
+    /  \            / \
+   15   7          3   3
+                  / \
+                 4   4
+```
+
+[Original on LeetCode](https://leetcode.com/problems/balanced-binary-tree/)
+
+You are the root and ask your two children: *How tall are you?* They say 3 and 1. **What do you conclude?** Out of balance. And if they say 3 and 3? Then you still don't know whether it is balanced further down.
+
+## Your first instinct
+
+Check each node with the depth function:
+
+```python
+def balanced(node):
+    if not node:
+        return True
+    return (
+        abs(depth(node.left) - depth(node.right)) <= 1
+        and balanced(node.left)
+        and balanced(node.right)
+    )
+```
+
+Correct and easy to read. But the heights of the lower nodes are measured again by each ancestor.
+
+## The turning point
+
+The children have to compute their heights anyway, and while doing so they notice whether something is wrong below. Let them say so.
+
+The answer is a height, or `-1` for “out of balance somewhere down here”. If a node hears `-1` from a child, it passes it straight on. A real height is never negative, so the two can't be confused.
+
+## Watch it work
+
+Press **Play** on the second example. The alarm goes all the way up to the root.
+
+<ProblemVisualizer slug="balanced-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isBalanced(self, root: Optional[TreeNode]) -> bool:
+        def height(node: Optional[TreeNode]) -> int:
+            if not node:
+                return 0
+            left = height(node.left)
+            if left == -1:
+                return -1
+            right = height(node.right)
+            if right == -1 or abs(left - right) > 1:
+                return -1
+            return 1 + max(left, right)
+
+        return height(root) != -1
+```
+
+If the left side has already failed, the right one isn't even looked at.
+
+## Why it works
+
+`height` returns `-1` exactly when some node in this subtree is out of balance: either one below, whose alarm was passed on, or this one. So the root's answer covers all nodes.
+
+```text
+n nodes, each visited at most once
+Time O(n), space O(h).
+```
+
+## 🧠 Remember
+
+> **Balanced Binary Tree → “Report a height or an alarm.”** One return value can carry both the answer and the bad news.
+
+🔁 **Try this:** how few nodes can a balanced tree of height 5 have?
+
+Related: [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Diameter of Binary Tree](/posts/leetcode/diameter-of-binary-tree) · [Validate Binary Search Tree](/posts/leetcode/validate-binary-search-tree)

@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 72. Edit Distance"
+date: "2026-12-31"
+description: "Insert, delete and replace are just three neighbours in one table. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Matrix", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Same letter: free. Otherwise 1 + the best of three.”
+
+## The problem — 20 seconds
+
+`"horse"` → `"ros"` takes `3` edits: horse → rorse → rose → ros.
+
+You can insert, delete or replace a letter. How many edits do you need at least to turn `word1` into `word2`?
+
+[Original on LeetCode](https://leetcode.com/problems/edit-distance/)
+
+Look at the last letters only: `e` and `s`. They differ, so something has to be done. **What are your options?**
+
+```text
+replace e by s  → then turn "hors" into "ro"
+delete the e    → then turn "hors" into "ros"
+insert an s     → then turn "horse" into "ro"
+```
+
+And if the last letters are equal? Then nothing is needed. Go on with the rest.
+
+## Your first instinct
+
+Compare position by position and count the differences:
+
+```python
+return sum(a != b for a, b in zip(word1, word2)) + abs(len(word1) - len(word2))
+```
+
+For `abcd` and `bcda` this says 4. But delete the `a` in front and add it at the end, and you need only 2. One shift changes *all* the positions after it.
+
+## The turning point
+
+Every option leads to a smaller question of the same kind: “how many edits from the first `i` letters to the first `j` letters?” That gives a table, and the three edits are its three neighbours:
+
+- **above**: delete a letter of `word1`
+- **left**: insert a letter of `word2`
+- **diagonal**: replace, or nothing at all if the letters are the same
+
+The edges are easy: to get from `i` letters to nothing, delete `i` times.
+
+## Watch it work
+
+Press **Play**. Green cells are matches and cost nothing.
+
+<ProblemVisualizer slug="edit-distance" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def minDistance(self, word1: str, word2: str) -> int:
+        rows, cols = len(word1), len(word2)
+        edits = [[i + j if i == 0 or j == 0 else 0 for j in range(cols + 1)] for i in range(rows + 1)]
+        for i in range(1, rows + 1):
+            for j in range(1, cols + 1):
+                if word1[i - 1] == word2[j - 1]:
+                    edits[i][j] = edits[i - 1][j - 1]
+                else:
+                    edits[i][j] = 1 + min(
+                        edits[i - 1][j],  # delete
+                        edits[i][j - 1],  # insert
+                        edits[i - 1][j - 1],  # replace
+                    )
+        return edits[rows][cols]
+```
+
+With equal letters you don't have to compare the other two. Doing nothing is never worse than an extra edit.
+
+## Why it works
+
+The last letters must end up equal, and there are only these three ways to make that happen. After each of them, a smaller pair is left, and its best answer is already in the table.
+
+```text
+m × n cells, three comparisons each
+Time O(m × n), space O(m × n), or O(n) with two rows.
+```
+
+## 🧠 Remember
+
+> **Edit Distance → “Same letter: free. Otherwise 1 + the best of three.”** Each edit is a step in the table.
+
+🔁 **Try this:** list the edits themselves. Where in the table do you begin?
+
+Related: [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence) · [Distinct Subsequences](/posts/leetcode/distinct-subsequences) · [Interleaving String](/posts/leetcode/interleaving-string)

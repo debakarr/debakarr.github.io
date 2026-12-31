@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 309. Best Time to Buy and Sell Stock with Cooldown"
+date: "2026-12-31"
+description: "You are always in one of three situations, so carry the best profit for each. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Three situations, three numbers.”
+
+## The problem — 20 seconds
+
+`prices = [1, 2, 3, 0, 2]` → `3`: buy at 1, sell at 2, pause, buy at 0, sell at 2.
+
+You may buy and sell as often as you like, but hold only one share at a time. After **selling**, you have to wait one day before you can buy again. What is the largest profit?
+
+[Original on LeetCode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/)
+
+Stop the film on any evening. **What situations can you be in?** You are holding a share. You sold today. Or you have no share and are free to buy. That is all there is.
+
+## Your first instinct
+
+Try all decisions for each day:
+
+```python
+def best(day, holding):
+    if day >= len(prices):
+        return 0
+    wait = best(day + 1, holding)
+    if holding:
+        return max(wait, prices[day] + best(day + 2, False))
+    return max(wait, -prices[day] + best(day + 1, True))
+```
+
+The logic is right. But for each day there are two branches, and so 2ⁿ paths. Yet there are only two different questions per day: with or without a share.
+
+## The turning point
+
+Go forward instead, and carry the best profit for each of the three situations:
+
+- **hold**: I held one already, or I bought today, after being **free**
+- **sold**: I held one and sold it today
+- **free**: I was free already, or I sold **yesterday**
+
+The pause is hidden in the arrows: you can't get from `sold` to `hold` directly, only through `free`.
+
+## Watch it work
+
+Press **Play**. Follow which of the old numbers each new one comes from.
+
+<ProblemVisualizer slug="best-time-to-buy-and-sell-stock-with-cooldown" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maxProfit(self, prices: List[int]) -> int:
+        hold, sold, free = float("-inf"), 0, 0
+        for price in prices:
+            hold, sold, free = max(hold, free - price), hold + price, max(free, sold)
+        return int(max(sold, free))
+```
+
+All three are updated on **one** line, so each uses yesterday's values. `hold` starts at minus infinity, because nobody can hold a share before the first day.
+
+## Why it works
+
+Each of the three numbers is the largest profit with which you can end the day in that situation. Tomorrow depends only on the situation, not on how you got there. So the best of each is all you have to remember.
+
+```text
+n days, three comparisons each
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Best Time to Buy and Sell Stock with Cooldown → “Three situations, three numbers.”** Name the states you can be in, then write down who may follow whom.
+
+🔁 **Try this:** every sale costs a fee, but there is no pause. Which lines change?
+
+Related: [Best Time to Buy and Sell Stock](/posts/leetcode/best-time-to-buy-and-sell-stock) · [House Robber](/posts/leetcode/house-robber) · [Coin Change II](/posts/leetcode/coin-change-ii)

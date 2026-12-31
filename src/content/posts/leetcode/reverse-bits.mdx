@@ -1,0 +1,81 @@
+---
+title: "[LeetCode] 190. Reverse Bits"
+date: "2026-12-31"
+description: "Take bits off one end and push them onto the other, 32 times. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Bit Manipulation", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Off one end, onto the other.”
+
+## The problem — 20 seconds
+
+Reverse the 32 bits of a number. With 8 bits, to keep it short:
+
+```text
+0000 0110  →  0110 0000
+```
+
+[Original on LeetCode](https://leetcode.com/problems/reverse-bits/)
+
+You have a stack of cards and want it in reverse order. **Take the top card and lay it down, then the next one on top of it.** The first card you took ends up at the very bottom. With bits it is the same: the last bit of the input is the first to go into the result, and all later ones push it further left.
+
+## Your first instinct
+
+Go through text:
+
+```python
+return int(bin(n)[2:].zfill(32)[::-1], 2)
+```
+
+It works. The easy mistake is to leave out `zfill`: `bin` drops leading zeros, and they become *trailing* zeros in the result, so they matter.
+
+## The turning point
+
+You don't need text. In each round:
+
+- make room at the right of the result: `result << 1`
+- take the last bit of the input: `n & 1`
+- put it into the free spot, and drop it from the input: `n >> 1`
+
+And always do **32 rounds**, not “until `n` is 0”. The leading zeros have to be moved too.
+
+## Watch it work
+
+Press **Play**. The visual uses 8 bits, so that you can follow every one.
+
+<ProblemVisualizer slug="reverse-bits" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def reverseBits(self, n: int) -> int:
+        result = 0
+        for _ in range(32):
+            result = (result << 1) | (n & 1)
+            n >>= 1
+        return result
+```
+
+Python integers grow without limit, but 32 rounds put in exactly 32 bits, so the result always fits.
+
+## Why it works
+
+After `k` rounds, `result` holds the last `k` bits of the input in reverse order, and `n` holds the rest. After 32 rounds, that is all of them.
+
+```text
+always 32 rounds
+Time O(1), space O(1).
+```
+
+## 🧠 Remember
+
+> **Reverse Bits → “Off one end, onto the other.”** Shift the result left, shift the input right.
+
+🔁 **Try this:** the function is called millions of times. What could you prepare for each group of 8 bits?
+
+Related: [Number of 1 Bits](/posts/leetcode/number-of-1-bits) · [Counting Bits](/posts/leetcode/counting-bits) · [Sum of Two Integers](/posts/leetcode/sum-of-two-integers)

@@ -1,0 +1,97 @@
+---
+title: "[LeetCode] 261. Graph Valid Tree"
+date: "2026-12-31"
+description: "A tree has exactly n − 1 edges and none of them closes a loop. Interactive union-find walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Union Find", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “n − 1 edges, and no loops.”
+
+## The problem — 20 seconds
+
+Given `n` nodes and a list of undirected edges, do they form a tree: all connected, with no loops?
+
+```text
+0 — 1 — 4            0 — 1 — 2
+|   |        ✅          |   |     ❌ loop 1-2-3
+2   3                4 — 3 — ┘
+```
+
+[Original on LeetCode](https://leetcode.com/problems/graph-valid-tree/) (needs a LeetCode subscription)
+
+Think of nodes as islands and edges as bridges you build one by one. Each useful bridge joins two separate groups. **What does a bridge do when both ends are already in the same group?** It closes a loop.
+
+## Your first instinct
+
+For each edge, search for another way between its two ends:
+
+```python
+for a, b in edges:
+    if connected_without(a, b):
+        return False
+```
+
+A full search per edge is O(E × (V + E)). And nothing is remembered from one search to the next.
+
+## The turning point
+
+What you need to remember is only **who is in which group**. Give each group a leader. To add an edge, look up the leader on both sides:
+
+- different leaders: join the groups
+- same leader: this edge closes a loop, so it isn't a tree
+
+And counting comes for free. You start with `n` groups, and each useful edge removes one. To end with a single group you need exactly `n − 1` edges.
+
+## Watch it work
+
+Press **Play**. Colours are groups. Watch the edge that finds both its ends in the same group.
+
+<ProblemVisualizer slug="graph-valid-tree" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def validTree(self, n: int, edges: List[List[int]]) -> bool:
+        if len(edges) != n - 1:
+            return False
+        parent = list(range(n))
+
+        def leader(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]  # shorten the way for next time
+                x = parent[x]
+            return x
+
+        for a, b in edges:
+            a, b = leader(a), leader(b)
+            if a == b:
+                return False  # already connected: a loop
+            parent[a] = b
+        return True
+```
+
+The edge count isn't just a shortcut. Without it, two separate pieces with no loops would pass.
+
+## Why it works
+
+With `n − 1` edges and no loop, every edge joined two groups, so `n` groups became `n − (n − 1) = 1`. One group and no loop is exactly what a tree is.
+
+```text
+E edges, each with two almost constant lookups
+Time O(n) in practice, space O(n).
+```
+
+## 🧠 Remember
+
+> **Graph Valid Tree → “n − 1 edges, and no loops.”** Joining two groups is fine, an edge inside one group is a loop.
+
+🔁 **Try this:** solve it with a single search from node 0 instead. What two things do you check at the end?
+
+Related: [Number of Connected Components in an Undirected Graph](/posts/leetcode/number-of-connected-components-in-an-undirected-graph) · [Redundant Connection](/posts/leetcode/redundant-connection) · [Course Schedule](/posts/leetcode/course-schedule)

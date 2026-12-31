@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 332. Reconstruct Itinerary"
+date: "2026-12-31"
+description: "Fly until you are stuck, and write the route down from its end. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "DFS", "Stack", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Stuck? Then this is the end of the route.”
+
+## The problem — 20 seconds
+
+`tickets = [["JFK","KUL"], ["JFK","NRT"], ["NRT","JFK"]]` → `["JFK", "NRT", "JFK", "KUL"]`.
+
+Use **every** ticket exactly once, starting at `JFK`. If there are several routes, take the one that comes first in the alphabet. There is always at least one.
+
+[Original on LeetCode](https://leetcode.com/problems/reconstruct-itinerary/)
+
+From JFK you can go to KUL or NRT. KUL comes first in the alphabet. You fly there, and now you are **stuck**: no ticket leads on, and you still hold two. Was the ticket to KUL wrong? No, you just have to use it **last**.
+
+## Your first instinct
+
+Always try the smallest destination, and step back if it fails:
+
+```python
+def fly(city, route):
+    if len(route) == len(tickets) + 1:
+        return route
+    for ticket in unused_from(city):  # in alphabetical order
+        ...  # use it, recurse, give it back
+```
+
+Backtracking finds the right answer. But a wrong decision near the start may only show up much later, and so the time can grow exponentially.
+
+## The turning point
+
+When you are stuck, you know something for sure: **this city is the last one on the route**. You can only get stuck where the trip has to end.
+
+So write it down at the *end*, go back one city and carry on from there with the tickets that are left. If you get stuck again, that is the second to last city of the route, and so on. Every ticket is used once, and nothing is ever undone.
+
+At the end, turn the list round.
+
+## Watch it work
+
+Press **Play**. The route is written from the back to the front.
+
+<ProblemVisualizer slug="reconstruct-itinerary" />
+
+## What the code is really saying
+
+```python
+from collections import defaultdict
+from typing import DefaultDict, List
+
+class Solution:
+    def findItinerary(self, tickets: List[List[str]]) -> List[str]:
+        flights: DefaultDict[str, List[str]] = defaultdict(list)
+        for start, end in sorted(tickets, reverse=True):
+            flights[start].append(end)  # smallest destination at the end
+
+        route: List[str] = []
+        stack = ["JFK"]
+        while stack:
+            if flights[stack[-1]]:
+                stack.append(flights[stack[-1]].pop())
+            else:
+                route.append(stack.pop())  # stuck here
+        return route[::-1]
+```
+
+Sorting in **reverse** order looks odd. It is there so that `pop()` takes the smallest destination from the end, in O(1).
+
+## Why it works
+
+The first dead end is the only city where the route can end. After that, every side trip from a city on the way returns to that city, because it can't end anywhere else, and it is inserted in just the right place. Choosing the smallest destination first gives the alphabetically first route.
+
+```text
+E tickets, sorted once and used once
+Time O(E log E), space O(E).
+```
+
+## 🧠 Remember
+
+> **Reconstruct Itinerary → “Stuck? Then this is the end of the route.”** If only the end is certain, build the answer backwards.
+
+🔁 **Try this:** how can you tell in advance whether all tickets can be used in one trip?
+
+Related: [Course Schedule II](/posts/leetcode/course-schedule-ii) · [Clone Graph](/posts/leetcode/clone-graph) · [Network Delay Time](/posts/leetcode/network-delay-time)

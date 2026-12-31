@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 377. Combination Sum IV"
+date: "2026-12-31"
+description: "Order matters here, so ask which number came last and add up the ways. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Which number came last? Add them all up.”
+
+## The problem — 20 seconds
+
+`nums = [1, 2, 3]`, `target = 4` → `7`.
+
+In how many ways can you add up to `target`, if different **orders** count as different ways? Numbers can be reused.
+
+```text
+1+1+1+1  1+1+2  1+2+1  2+1+1  2+2  1+3  3+1
+```
+
+[Original on LeetCode](https://leetcode.com/problems/combination-sum-iv/)
+
+It is a staircase of 4 steps, and you can climb 1, 2 or 3 at a time. **Where were you before the last step?** On 3, 2 or 1. Add up the ways to get to each.
+
+## Your first instinct
+
+Try every number as the next one:
+
+```python
+def ways(left):
+    if left == 0:
+        return 1
+    return sum(ways(left - num) for num in nums if num <= left)
+```
+
+Short and correct. But `ways(1)` is worked out again by every path that ends there, and the number of calls grows exponentially.
+
+## The turning point
+
+There are only `target + 1` different questions. Answer them from small to large:
+
+`ways[total] = ways[total − 1] + ways[total − 2] + …`, one term for each number that fits.
+
+Because every *total* looks at all numbers, `1 + 3` and `3 + 1` both get counted: once with 3 as the last number, once with 1. That is just what this problem wants.
+
+## Watch it work
+
+Press **Play**. Each cell adds up the highlighted cells before it.
+
+<ProblemVisualizer slug="combination-sum-iv" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def combinationSum4(self, nums: List[int], target: int) -> int:
+        ways = [1] + [0] * target  # one way to reach 0: take nothing
+        for total in range(1, target + 1):
+            for num in nums:
+                if num <= total:
+                    ways[total] += ways[total - num]
+        return ways[target]
+```
+
+The order of the loops decides what is counted. With `total` outside, as here, orders count separately. With `num` outside, each combination counts once, and you have solved Coin Change II.
+
+## Why it works
+
+Each ordered sum has exactly one last number. Take it away, and what is left is an ordered sum for a smaller total. So the terms cover every case once.
+
+```text
+T totals × N numbers
+Time O(T × N), space O(T).
+```
+
+## 🧠 Remember
+
+> **Combination Sum IV → “Which number came last? Add them all up.”** When order counts, the amount goes in the outer loop.
+
+🔁 **Try this:** swap the two loops. What exactly are you counting then?
+
+Related: [Coin Change](/posts/leetcode/coin-change) · [Coin Change II](/posts/leetcode/coin-change-ii) · [Climbing Stairs](/posts/leetcode/climbing-stairs)

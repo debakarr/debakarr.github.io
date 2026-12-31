@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 215. Kth Largest Element in an Array"
+date: "2026-12-31"
+description: "Split around one number, then go on only in the part where the answer must be. Interactive quickselect walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Heap", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Split, then search only one side.”
+
+## The problem — 20 seconds
+
+`nums = [3, 2, 1, 5, 6, 4]`, `k = 2` → `5`.
+
+Find the `k`-th largest number, counting duplicates. Can you do it without sorting everything?
+
+[Original on LeetCode](https://leetcode.com/problems/kth-largest-element-in-an-array/)
+
+You want the third tallest of 100 people. You pick someone at random and say: *taller ones to the left, everyone else to the right.* 40 people go to the left. **Where do you search on?** Only on the left. The 59 on the right can go home.
+
+## Your first instinct
+
+Sort:
+
+```python
+return sorted(nums)[-k]
+```
+
+O(n log n), one line, hard to beat in practice. A min-heap with the `k` largest takes O(n log k). Both do more than was asked, though: they find an order among numbers that don't interest us.
+
+## The turning point
+
+Pick a number as the **pivot** and split all others into larger, equal and smaller. Now you know its place without having sorted anything:
+
+- `k` is at most the count of larger ones: the answer is among the larger ones.
+- `k` falls within the equal ones: the pivot is the answer.
+- Otherwise: search the smaller ones, but `k` gets smaller by those you skipped.
+
+Quicksort would go on with both sides. Here **one** is enough.
+
+## Watch it work
+
+Press **Play**. The visual takes the middle number as the pivot, so that you can follow it.
+
+<ProblemVisualizer slug="kth-largest-element-in-an-array" />
+
+## What the code is really saying
+
+```python
+import random
+from typing import List
+
+class Solution:
+    def findKthLargest(self, nums: List[int], k: int) -> int:
+        while True:
+            pivot = random.choice(nums)
+            larger = [x for x in nums if x > pivot]
+            equal = nums.count(pivot)
+            if k <= len(larger):
+                nums = larger
+            elif k <= len(larger) + equal:
+                return pivot
+            else:
+                k -= len(larger) + equal
+                nums = [x for x in nums if x < pivot]
+```
+
+The random choice is the protection. With a fixed rule, somebody could build an array on which every split removes just one number.
+
+The equal ones have a group of their own. Without it, an array full of the same number would be the worst case.
+
+## Why it works
+
+Each round keeps exactly the group that must contain the answer, and adjusts `k` to it. On average a good part of the numbers drops out, so the work is about `n + n/2 + n/4 + …`, less than `2n` in the best case and a small multiple of `n` on average.
+
+```text
+Time O(n) on average, O(n²) in the very unlikely worst case.
+Space O(n) for the groups.
+```
+
+## 🧠 Remember
+
+> **Kth Largest Element in an Array → “Split, then search only one side.”** Quicksort with half the work left out.
+
+🔁 **Try this:** why does picking the first number as the pivot go wrong on a sorted array?
+
+Related: [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream) · [K Closest Points to Origin](/posts/leetcode/k-closest-points-to-origin) · [Find Median from Data Stream](/posts/leetcode/find-median-from-data-stream)

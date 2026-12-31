@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 253. Meeting Rooms II"
+date: "2026-12-31"
+description: "A new meeting takes the room that becomes free first, if it is free by now. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Intervals", "Heap", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Is the earliest room free yet?”
+
+## The problem — 20 seconds
+
+`intervals = [[0, 30], [5, 10], [15, 20]]` → `2`.
+
+Each pair is a meeting. How many rooms do you need so that all can take place?
+
+[Original on LeetCode](https://leetcode.com/problems/meeting-rooms-ii/) (needs a LeetCode subscription)
+
+You run the front desk. The next group arrives at 15. You have a list of the rooms in use and when each becomes free: 30 and 10. **Which room do you look at?** The one that is free *first*. If even that one is still busy, all of them are.
+
+```text
+0–30  → open room A
+5–10  → A is busy until 30 → open room B
+15–20 → B has been free since 10 → use B
+rooms: 2
+```
+
+## Your first instinct
+
+For each start time, count the meetings that are running:
+
+```python
+return max(sum(s <= start < e for s, e in intervals) for start, _ in intervals)
+```
+
+Correct: the number only ever goes up when a meeting starts, so those are the moments to check. But it compares every meeting with every other, O(n²).
+
+## The turning point
+
+Go through the meetings in order of start time and remember only the **end times** of the rooms in use. You always want the smallest of them, and new ones keep being added. That is a min-heap.
+
+- Smallest end ≤ the new start: that room is free. Take it, and replace its end time.
+- Otherwise: open a new room.
+
+## Watch it work
+
+Press **Play**. The rooms are sorted by when they become free.
+
+<ProblemVisualizer slug="meeting-rooms-ii" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List
+
+class Solution:
+    def minMeetingRooms(self, intervals: List[List[int]]) -> int:
+        busy_until: List[int] = []  # one end time per room, smallest first
+        for start, end in sorted(intervals):
+            if busy_until and busy_until[0] <= start:
+                heapq.heapreplace(busy_until, end)  # reuse that room
+            else:
+                heapq.heappush(busy_until, end)  # open a new one
+        return len(busy_until)
+```
+
+Rooms are never removed from the heap, only handed on. So its size at the end is the number of rooms you had to open.
+
+## Why it works
+
+A new room is opened only when every other room is busy at that very moment. So if we open the k-th room, `k` meetings really are running at the same time, and no plan could do with fewer.
+
+```text
+n meetings, one heap operation each, plus sorting
+Time O(n log n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Meeting Rooms II → “Is the earliest room free yet?”** You need as many rooms as there are meetings at the busiest moment.
+
+🔁 **Try this:** solve it without a heap, by sorting all starts and all ends separately.
+
+Related: [Meeting Rooms](/posts/leetcode/meeting-rooms) · [Merge Intervals](/posts/leetcode/merge-intervals) · [Task Scheduler](/posts/leetcode/task-scheduler)

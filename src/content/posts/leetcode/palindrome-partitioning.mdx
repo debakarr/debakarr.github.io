@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 131. Palindrome Partitioning"
+date: "2026-12-31"
+description: "Choose the first piece, make sure it is a palindrome, and cut up the rest the same way. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Backtracking", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Cut off a palindrome, repeat with the rest.”
+
+## The problem — 20 seconds
+
+`s = "aab"` → `[["a", "a", "b"], ["aa", "b"]]`.
+
+Cut the string into pieces so that every piece is a palindrome. Return all the ways to do it.
+
+[Original on LeetCode](https://leetcode.com/problems/palindrome-partitioning/)
+
+You hold a paper strip that says `aab` and a pair of scissors. **Where can you make the first cut?** After `a`, after `aa`, or after `aab`. The last one is no palindrome, so forget it. For the other two you have a shorter strip in your hand, and the same question.
+
+## Your first instinct
+
+Between the letters there are `n − 1` places, and at each you cut or you don't:
+
+```python
+for cuts in product([False, True], repeat=len(s) - 1):
+    pieces = split(s, cuts)
+    if all(p == p[::-1] for p in pieces):
+        found.append(pieces)
+```
+
+That is correct, but it builds each partition completely before checking it. If the first piece is already wrong, every partition starting with it is built for nothing.
+
+## The turning point
+
+Check **while** you cut. Take the first piece only if it is a palindrome, and only then go on with the rest. So bad beginnings are dropped at once, with everything that would have come from them.
+
+If nothing is left, all pieces were good: save the partition.
+
+## Watch it work
+
+Press **Play**. A red piece is not a palindrome, and nothing after it is ever tried.
+
+<ProblemVisualizer slug="palindrome-partitioning" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def partition(self, s: str) -> List[List[str]]:
+        found: List[List[str]] = []
+        pieces: List[str] = []
+
+        def cut(start: int) -> None:
+            if start == len(s):
+                found.append(pieces[:])
+                return
+            for end in range(start + 1, len(s) + 1):
+                piece = s[start:end]
+                if piece == piece[::-1]:
+                    pieces.append(piece)
+                    cut(end)
+                    pieces.pop()
+
+        cut(0)
+        return found
+```
+
+`end` runs to `len(s) + 1`, because the end of a slice isn't included. With `len(s)` the last letter would never be part of a piece.
+
+## Why it works
+
+Every partition has exactly one first piece. The loop tries all of them, and the recursion does the same for the rest. So each partition is found exactly once.
+
+```text
+at most 2^(n−1) partitions, O(n) work for each
+Time O(n × 2ⁿ), space O(n).
+```
+
+## 🧠 Remember
+
+> **Palindrome Partitioning → “Cut off a palindrome, repeat with the rest.”** One decision per level: where does the first piece end?
+
+🔁 **Try this:** what is the smallest number of cuts? Do you still need all the partitions for that?
+
+Related: [Palindromic Substrings](/posts/leetcode/palindromic-substrings) · [Word Break](/posts/leetcode/word-break) · [Subsets](/posts/leetcode/subsets)

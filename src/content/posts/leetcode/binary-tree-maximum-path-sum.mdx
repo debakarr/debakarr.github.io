@@ -1,0 +1,103 @@
+---
+title: "[LeetCode] 124. Binary Tree Maximum Path Sum"
+date: "2026-12-31"
+description: "Each node can bend a path, but it may pass only one side up to its parent. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Bend here, but pass up only one arm.”
+
+## The problem — 20 seconds
+
+```text
+   -10
+   /  \
+  9   20        → 42, for the path 15 → 20 → 7
+     /  \
+    15   7
+```
+
+A path is any chain of connected nodes. It doesn't have to touch the root, and it needs at least one node. Return the largest sum.
+
+[Original on LeetCode](https://leetcode.com/problems/binary-tree-maximum-path-sum/)
+
+Every path has one **highest** node, where it comes up from one side and goes down the other. Stand on a node and pretend it is that one. What do you need from your children? The best arm that starts at each of them and runs **downwards**.
+
+## Your first instinct
+
+For every node, compute the best arm on both sides from scratch:
+
+```python
+def best_arm(node):  # best sum going straight down
+    return node.val + max(0, best_arm(node.left), best_arm(node.right))
+
+answer = max(node.val + max(0, best_arm(node.left)) + max(0, best_arm(node.right)) for node in all_nodes)
+```
+
+Correct, but every arm is computed again for each ancestor. In a long chain that is O(n²).
+
+## The turning point
+
+One walk is enough if every node does two **different** things:
+
+1. **Record**: my value plus both arms. That is the best path that bends at me.
+2. **Return**: my value plus the *better* arm. My parent wants to extend the path through me, and a path can't fork.
+
+And if an arm is negative, don't take it. An empty arm counts as 0.
+
+## Watch it work
+
+Press **Play**. The tag on a finished node is the arm it passes up, while `best` keeps the full bend.
+
+<ProblemVisualizer slug="binary-tree-maximum-path-sum" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def maxPathSum(self, root: Optional[TreeNode]) -> int:
+        best = float("-inf")
+
+        def arm(node: Optional[TreeNode]) -> int:
+            nonlocal best
+            if not node:
+                return 0
+            left = max(0, arm(node.left))  # a negative arm is worse than none
+            right = max(0, arm(node.right))
+            best = max(best, node.val + left + right)
+            return node.val + max(left, right)
+
+        arm(root)
+        return int(best)
+```
+
+`best` starts at minus infinity, not at 0. In a tree with only negative values, the answer is the least negative node.
+
+## Why it works
+
+Each path has exactly one highest node. When we are there, we consider the best path that bends at it. So after visiting every node, no path was missed.
+
+```text
+n nodes, each visited once, children before parents
+Time O(n), space O(h).
+```
+
+## 🧠 Remember
+
+> **Binary Tree Maximum Path Sum → “Bend here, but pass up only one arm.”** What you record and what you return are two different things.
+
+🔁 **Try this:** return the path itself, not just its sum. What does each call have to hand up now?
+
+Related: [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Diameter of Binary Tree](/posts/leetcode/diameter-of-binary-tree) · [Maximum Subarray](/posts/leetcode/maximum-subarray)

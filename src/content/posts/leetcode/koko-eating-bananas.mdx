@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 875. Koko Eating Bananas"
+date: "2026-12-31"
+description: "Search the answer itself: too slow on one side, fast enough on the other. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Search the answer, not the array.”
+
+## The problem — 20 seconds
+
+`piles = [3, 6, 7, 11]`, `h = 8` → `4`.
+
+Koko eats `k` bananas per hour. Each hour she picks one pile, and if fewer than `k` are left in it, she eats those and waits. What is the smallest `k` with which she finishes within `h` hours?
+
+[Original on LeetCode](https://leetcode.com/problems/koko-eating-bananas/)
+
+Say she tries speed 5 and makes it. **Do you still have to test 6, 7 or 8?** No, faster always works as well. And if 3 is too slow, then so are 2 and 1.
+
+```text
+speed   1  2  3  4  5  6  7 …
+in time ✗  ✗  ✗  ✓  ✓  ✓  ✓
+```
+
+## Your first instinct
+
+Try each speed, starting at 1:
+
+```python
+k = 1
+while hours(k) > h:
+    k += 1
+return k
+```
+
+Right, but if a pile holds a billion bananas, you may have to try a billion speeds.
+
+## The turning point
+
+Look at the row of ✗ and ✓. It is **sorted**: first only no, then only yes. You are looking for the first yes, and binary search can find that, even though there is no array anywhere.
+
+- Lowest speed: 1. Highest useful speed: the biggest pile, since she eats only one pile per hour.
+- If the middle speed works, the answer is this one or a slower one.
+- If it doesn't, the answer is faster.
+
+## Watch it work
+
+Press **Play**. The lower row shows the hours that each pile takes at the current speed.
+
+<ProblemVisualizer slug="koko-eating-bananas" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def minEatingSpeed(self, piles: List[int], h: int) -> int:
+        low, high = 1, max(piles)
+        while low < high:
+            speed = (low + high) // 2
+            hours = sum((pile + speed - 1) // speed for pile in piles)
+            if hours <= h:
+                high = speed  # works, maybe slower works too
+            else:
+                low = speed + 1
+        return low
+```
+
+`(pile + speed - 1) // speed` rounds up without floating point numbers. With huge piles, `math.ceil(pile / speed)` can be off by one.
+
+## Why it works
+
+Invariant: every speed below `low` is too slow, and `high` always works. When they meet, that is the smallest speed that works.
+
+```text
+n piles, the biggest has M bananas
+Time O(n log M), space O(1).
+```
+
+## 🧠 Remember
+
+> **Koko Eating Bananas → “Search the answer, not the array.”** If faster always works too, you can binary search the speed.
+
+🔁 **Try this:** ship packages within `D` days with the smallest possible boat. What is the same here?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Search a 2D Matrix](/posts/leetcode/search-a-2d-matrix) · [Find Minimum in Rotated Sorted Array](/posts/leetcode/find-minimum-in-rotated-sorted-array)

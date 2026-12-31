@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "npm run check:games && astro build && pagefind --site dist",
     "check:games": "node scripts/check-games.mjs",
+    "check:steps": "node scripts/check-steps.mjs",
     "preview": "astro preview",
     "extract": "node scripts/extract-posts.mjs",
     "resume": "docker run --rm -v \"$PWD/resume\":/work -w /work texlive/texlive:latest latexmk -xelatex -interaction=nonstopmode -halt-on-error resume.tex && cp resume/resume.pdf public/resume/debakar_roy_resume.pdf"

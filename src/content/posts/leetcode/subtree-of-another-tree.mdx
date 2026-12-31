@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 572. Subtree of Another Tree"
+date: "2026-12-31"
+description: "Try every node as a possible root and ask whether the trees match from there. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Is it here, or in one of my children?”
+
+## The problem — 20 seconds
+
+Does `sub` appear somewhere inside `root`, as a node together with **all** of its descendants?
+
+```text
+    3          4
+   / \        / \
+  4   5      1   2    → True
+ / \
+1   2
+```
+
+[Original on LeetCode](https://leetcode.com/problems/subtree-of-another-tree/)
+
+You already know how to check whether two trees are the same. **So where do you start comparing?** You don't know, so ask at every node: does the match start here?
+
+## Your first instinct
+
+Look for the node with the right value, then compare once:
+
+```python
+start = find(root, sub.val)
+return is_same(start, sub)
+```
+
+Values can repeat. The first `4` may be the wrong one, while the right one is further down. One attempt isn't enough.
+
+## The turning point
+
+Split it into two questions, each one easy:
+
+1. `same(a, b)`: are these two trees identical? That is the Same Tree problem.
+2. `is_subtree(root, sub)`: is it the same **here**, or is it a subtree of my left child, or of my right child?
+
+Keeping them apart matters. A match must be complete from the point where it starts. It can't begin at one node and carry on somewhere else.
+
+## Watch it work
+
+Press **Play**. In the second example a node with the right value turns out to be a false start: there is one extra node below it.
+
+<ProblemVisualizer slug="subtree-of-another-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isSubtree(self, root: Optional[TreeNode], sub: Optional[TreeNode]) -> bool:
+        if not root:
+            return not sub
+        if self.same(root, sub):
+            return True
+        return self.isSubtree(root.left, sub) or self.isSubtree(root.right, sub)
+
+    def same(self, a: Optional[TreeNode], b: Optional[TreeNode]) -> bool:
+        if not a or not b:
+            return a is b  # True only when both are None
+        return a.val == b.val and self.same(a.left, b.left) and self.same(a.right, b.right)
+```
+
+`a is b` is a neat way to say “both empty”: at that point at least one of them is `None`.
+
+## Why it works
+
+A subtree has to start at some node of `root`, and we try every one. `same` accepts only a complete match, so there are no false hits.
+
+```text
+n nodes in root, m in sub: at worst a comparison of m nodes at each of n
+Time O(n × m), space O(h).
+```
+
+## 🧠 Remember
+
+> **Subtree of Another Tree → “Is it here, or in one of my children?”** Solve the small question first, then ask it at every node.
+
+🔁 **Try this:** turn both trees into strings and search one in the other. What must you write for an empty child?
+
+Related: [Same Tree](/posts/leetcode/same-tree) · [Invert Binary Tree](/posts/leetcode/invert-binary-tree) · [Serialize and Deserialize Binary Tree](/posts/leetcode/serialize-and-deserialize-binary-tree)

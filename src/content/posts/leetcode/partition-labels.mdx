@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 763. Partition Labels"
+date: "2026-12-31"
+description: "A piece may end only when none of its letters shows up again. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Greedy", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A piece ends where its last letter ends.”
+
+## The problem — 20 seconds
+
+`s = "ababcbacadefegdehijhklij"` → `[9, 7, 8]`.
+
+Cut the string into **as many** pieces as possible, so that each letter appears in only one of them. Return the lengths.
+
+[Original on LeetCode](https://leetcode.com/problems/partition-labels/)
+
+You start with an `a`. **Where can the first cut be at the earliest?** After the last `a` of the string, at position 8. But on the way there you meet a `b` and a `c`. If one of those appears after position 8, you have to go further.
+
+## Your first instinct
+
+Try each place for a cut and check whether the two sides share a letter:
+
+```python
+for i in range(1, len(s) + 1):
+    if not set(s[start:i]) & set(s[i:]):
+        cut(i)
+```
+
+It is right, but builds two new sets at each position: O(n²).
+
+## The turning point
+
+“Does this letter come again?” is a question you can answer in advance. One pass notes the **last position** of each letter.
+
+In the second pass, carry an `end`: the farthest last position of all letters in the current piece. Each new letter may push it back. When you **arrive** at `end`, no letter of the piece comes again. Cut.
+
+## Watch it work
+
+Press **Play**. The tag marks the end that the current piece must reach at least.
+
+<ProblemVisualizer slug="partition-labels" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def partitionLabels(self, s: str) -> List[int]:
+        last = {ch: i for i, ch in enumerate(s)}
+        sizes: List[int] = []
+        start = end = 0
+        for i, ch in enumerate(s):
+            end = max(end, last[ch])
+            if i == end:
+                sizes.append(i - start + 1)
+                start = i + 1
+        return sizes
+```
+
+The dictionary overwrites earlier positions as it is built, so what remains is the last one. No comparison needed.
+
+## Why it works
+
+Before `end`, a cut is impossible: some letter of the piece would be on both sides. At `end` it is possible, and cutting at the first chance never costs a piece later on. So the number of pieces is as large as it can be.
+
+```text
+n letters, two passes
+Time O(n), space O(1) for a fixed alphabet.
+```
+
+## 🧠 Remember
+
+> **Partition Labels → “A piece ends where its last letter ends.”** Know the last position of each letter, then push the end along.
+
+🔁 **Try this:** treat each letter as an interval from first to last. Which other problem do you get?
+
+Related: [Merge Intervals](/posts/leetcode/merge-intervals) · [Jump Game II](/posts/leetcode/jump-game-ii) · [Longest Substring Without Repeating Characters](/posts/leetcode/longest-substring-without-repeating-characters)

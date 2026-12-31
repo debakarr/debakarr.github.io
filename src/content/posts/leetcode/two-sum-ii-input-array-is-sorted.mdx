@@ -1,0 +1,89 @@
+---
+title: "[LeetCode] 167. Two Sum II - Input Array Is Sorted"
+date: "2026-12-31"
+description: "In a sorted list, a sum that is too big or too small tells you which end to move. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Too big: drop the big one. Too small: drop the small one.”
+
+## The problem — 20 seconds
+
+`numbers = [2, 7, 11, 15]`, `target = 9` → `[1, 2]`.
+
+The list is sorted, there is exactly one answer, and positions count from 1. Use no extra space.
+
+[Original on LeetCode](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)
+
+Take the smallest and the largest: 2 + 15 = 17. Too much. **Can 15 be part of any answer?** Even with the *smallest* partner it is too big. So no, and you never have to look at it again.
+
+## Your first instinct
+
+Use the dictionary from Two Sum:
+
+```python
+for i, x in enumerate(numbers):
+    if target - x in seen:
+        return [seen[target - x], i + 1]
+    seen[x] = i + 1
+```
+
+O(n), and correct. But it needs O(n) space, and it doesn't use the best thing we were given: the list is **sorted**.
+
+## The turning point
+
+Put one finger on each end and look at the sum:
+
+- **Too big**: the right number is too big even for the smallest partner left. Drop it.
+- **Too small**: the left number is too small even for the largest partner left. Drop it.
+- **Equal**: done.
+
+Each step removes one number, so there are at most `n − 1` steps.
+
+## Watch it work
+
+Press **Play**. Grey numbers are out for good.
+
+<ProblemVisualizer slug="two-sum-ii-input-array-is-sorted" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def twoSum(self, numbers: List[int], target: int) -> List[int]:
+        left, right = 0, len(numbers) - 1
+        while left < right:
+            total = numbers[left] + numbers[right]
+            if total == target:
+                return [left + 1, right + 1]
+            if total > target:
+                right -= 1
+            else:
+                left += 1
+        return []
+```
+
+Don't forget the `+ 1`. This problem counts from 1.
+
+## Why it works
+
+Invariant: if there is an answer, both of its numbers are still between the two fingers. A number is dropped only when no partner left could work with it, so the answer is never thrown away.
+
+```text
+n numbers, one dropped per step
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Two Sum II - Input Array Is Sorted → “Too big: drop the big one. Too small: drop the small one.”** Every comparison rules out one number for good.
+
+🔁 **Try this:** find all triples that add up to zero. How does this become a part of that?
+
+Related: [Two Sum](/posts/leetcode/two-sum) · [3Sum](/posts/leetcode/3sum) · [Container With Most Water](/posts/leetcode/container-with-most-water)

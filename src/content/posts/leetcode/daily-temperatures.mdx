@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 739. Daily Temperatures"
+date: "2026-12-31"
+description: "Days without a warmer one wait on a stack until it arrives. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Stack", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Cold days wait for a warmer one.”
+
+## The problem — 20 seconds
+
+`temperatures = [73, 74, 75, 71, 69, 72, 76, 73]` → `[1, 1, 4, 2, 1, 1, 0, 0]`.
+
+For each day, how many days do you have to wait for a warmer one? Write 0 if none comes.
+
+[Original on LeetCode](https://leetcode.com/problems/daily-temperatures/)
+
+Imagine everyone who is waiting for a warmer day standing in a queue. Today it is 72. **Who may go home?** Everybody whose day was colder than 72. Those with 75 have to keep waiting.
+
+And here is the useful part: whoever joined last had the coldest day.
+
+## Your first instinct
+
+From each day, look ahead:
+
+```python
+for i, t in enumerate(temperatures):
+    for j in range(i + 1, len(temperatures)):
+        if temperatures[j] > t:
+            answer[i] = j - i
+            break
+```
+
+O(n²) if the summer slowly cools down. Every day then walks over the same colder days as the one before.
+
+## The turning point
+
+Turn the question round. Don't ask “when does it get warmer for day `i`?”, but “**whose** wait does today end?”
+
+Put waiting days on a stack. If a new day is warmer than the top, the top one's wait is over, so pop it and check the next. When the top is at least as warm as today, stop: everyone below it is even warmer.
+
+## Watch it work
+
+Press **Play**. On 76, several days are answered at once.
+
+<ProblemVisualizer slug="daily-temperatures" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
+        answer = [0] * len(temperatures)
+        waiting: List[int] = []  # days, temperatures falling
+        for today, temp in enumerate(temperatures):
+            while waiting and temperatures[waiting[-1]] < temp:
+                day = waiting.pop()
+                answer[day] = today - day
+            waiting.append(today)
+        return answer
+```
+
+Days still waiting at the end keep their 0. That is what the problem asks for, so there is no cleaning up to do.
+
+## Why it works
+
+Invariant: the temperatures on the stack never rise from bottom to top. A warmer one would have sent the colder one before it home. So as soon as the top isn't colder than today, nobody below is either.
+
+```text
+each day is pushed once and popped at most once
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Daily Temperatures → “Cold days wait for a warmer one.”** A stack of open questions, and one new value can answer several at once.
+
+🔁 **Try this:** the week repeats in a circle. How do you let Sunday look at Monday?
+
+Related: [Largest Rectangle in Histogram](/posts/leetcode/largest-rectangle-in-histogram) · [Sliding Window Maximum](/posts/leetcode/sliding-window-maximum) · [Car Fleet](/posts/leetcode/car-fleet)

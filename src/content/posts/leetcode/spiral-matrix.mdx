@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 54. Spiral Matrix"
+date: "2026-12-31"
+description: "Four walls close in: read along one, then move it inward. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Read along a wall, then move it in.”
+
+## The problem — 20 seconds
+
+```text
+1 2 3
+4 5 6     → [1, 2, 3, 6, 9, 8, 7, 4, 5]
+7 8 9
+```
+
+Return all values, going round in a spiral from the outside in.
+
+[Original on LeetCode](https://leetcode.com/problems/spiral-matrix/)
+
+You are mowing a lawn along its edge. After the top strip is done, the lawn is one row shorter. **So move the top wall down.** Do the same on the right, at the bottom and on the left, until there is no lawn left.
+
+## Your first instinct
+
+Walk, and turn when you hit something:
+
+```python
+if outside(r, c) or (r, c) in visited:
+    direction = turn_right(direction)
+```
+
+It works, but it remembers every cell it has visited, O(m × n) of extra space, just to know where the edge is.
+
+## The turning point
+
+What is left is always a **rectangle**. Four numbers describe it: `top`, `bottom`, `left`, `right`.
+
+One lap: top row → `top += 1`. Right column → `right -= 1`. Bottom row, backwards → `bottom -= 1`. Left column, upwards → `left += 1`. Repeat while there is a rectangle.
+
+## Watch it work
+
+Press **Play** and watch the lawn shrink. The wide example has only one row left at the end.
+
+<ProblemVisualizer slug="spiral-matrix" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:
+        out: List[int] = []
+        top, bottom = 0, len(matrix) - 1
+        left, right = 0, len(matrix[0]) - 1
+        while top <= bottom and left <= right:
+            out += matrix[top][left : right + 1]
+            top += 1
+            out += [matrix[r][right] for r in range(top, bottom + 1)]
+            right -= 1
+            if top <= bottom:
+                out += [matrix[bottom][c] for c in range(right, left - 1, -1)]
+                bottom -= 1
+            if left <= right:
+                out += [matrix[r][left] for r in range(bottom, top - 1, -1)]
+                left += 1
+        return out
+```
+
+The two `if`s in the middle are the classic trap. If only one row was left, the top step has already read it. Without the check, you would read it again backwards.
+
+## Why it works
+
+Invariant: everything outside the four walls has been read, everything inside hasn't. Each step reads one full edge and moves its wall, so no cell is read twice and none is left out.
+
+```text
+m × n cells, each read once
+Time O(m × n), space O(1) besides the result.
+```
+
+## 🧠 Remember
+
+> **Spiral Matrix → “Read along a wall, then move it in.”** Four borders say it all, no visited grid needed.
+
+🔁 **Try this:** fill an empty matrix with 1, 2, 3… in spiral order. What stays the same?
+
+Related: [Rotate Image](/posts/leetcode/rotate-image) · [Set Matrix Zeroes](/posts/leetcode/set-matrix-zeroes) · [Number of Islands](/posts/leetcode/number-of-islands)

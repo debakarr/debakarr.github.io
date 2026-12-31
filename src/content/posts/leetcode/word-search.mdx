@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 79. Word Search"
+date: "2026-12-31"
+description: "Step onto a matching cell, mark it, try its neighbours, and unmark it on the way back. Interactive board walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Backtracking", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Mark it, try around, unmark it.”
+
+## The problem — 20 seconds
+
+```text
+A B C E
+S F C S      word = "ABCCED" → True
+A D E E      word = "ABCB"   → False
+```
+
+Can you spell `word` by moving up, down, left or right? Each cell can be used only once.
+
+[Original on LeetCode](https://leetcode.com/problems/word-search/)
+
+You are standing on the first letter. **Which of your neighbours is the next one?** If there are two candidates, try one, and if it leads nowhere, come back and try the other.
+
+## Your first instinct
+
+Search like a flood fill, with one shared set of visited cells:
+
+```python
+if cell in visited:
+    return False
+visited.add(cell)  # and never remove it
+```
+
+That was right for islands, but here it is wrong. A failed attempt leaves its marks behind and blocks a later path that needs those cells.
+
+## The turning point
+
+“Used” means *used by the path I am on right now*. When you step back from a cell, it is free again.
+
+So there are three parts around every step: **mark** the cell, **try** the neighbours, **unmark** it. That is backtracking, and the last part is what makes it different from a flood fill.
+
+## Watch it work
+
+Press **Play**. When a path gets stuck, watch the cells become free again.
+
+<ProblemVisualizer slug="word-search" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def exist(self, board: List[List[str]], word: str) -> bool:
+        rows, cols = len(board), len(board[0])
+
+        def walk(r: int, c: int, i: int) -> bool:
+            if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:
+                return False
+            if i == len(word) - 1:
+                return True
+            board[r][c] = "#"  # mark: in use on this path
+            found = (
+                walk(r + 1, c, i + 1)
+                or walk(r - 1, c, i + 1)
+                or walk(r, c + 1, i + 1)
+                or walk(r, c - 1, i + 1)
+            )
+            board[r][c] = word[i]  # unmark
+            return found
+
+        return any(walk(r, c, 0) for r in range(rows) for c in range(cols))
+```
+
+Writing `"#"` into the board replaces the visited set. No letter of the word is `#`, so the normal comparison already refuses to step there.
+
+## Why it works
+
+For every start, `walk` tries all paths that match so far. A mark never outlives its path, so no valid path is blocked by an old attempt.
+
+```text
+R × C starts, then at most 3 new directions per letter
+Time O(R × C × 3^L), space O(L) for the recursion.
+```
+
+## 🧠 Remember
+
+> **Word Search → “Mark it, try around, unmark it.”** The mark belongs to the current path, not to the whole search.
+
+🔁 **Try this:** before you search at all, count the letters on the board. When can you say no right away?
+
+Related: [Number of Islands](/posts/leetcode/number-of-islands) · [Word Search II](/posts/leetcode/word-search-ii) · [Permutations](/posts/leetcode/permutations)

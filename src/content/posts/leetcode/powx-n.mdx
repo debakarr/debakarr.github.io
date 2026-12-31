@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 50. Pow(x, n)"
+date: "2026-12-31"
+description: "Square the base, halve the exponent, and a billion steps become thirty. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Math", "Recursion", "Bit Manipulation", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Square the base, halve the exponent.”
+
+## The problem — 20 seconds
+
+`x = 2`, `n = 10` → `1024`. `x = 2`, `n = -2` → `0.25`.
+
+Compute `x` to the power of `n`, without the built-in function. `n` can be negative and very large.
+
+[Original on LeetCode](https://leetcode.com/problems/powx-n/)
+
+How would you work out 2¹⁰ by hand? You know that 2⁵ = 32. **Do you need five more multiplications?** No: 32 × 32 = 1024. Half the way is enough, you just take it twice.
+
+## Your first instinct
+
+Multiply `n` times:
+
+```python
+result = 1
+for _ in range(n):
+    result *= x
+```
+
+For `n = 2,000,000,000` that takes minutes. And negative exponents aren't covered yet.
+
+## The turning point
+
+Look at the exponent:
+
+- **Even**: `x¹⁰ = (x²)⁵`. Square the base, halve the exponent.
+- **Odd**: `x⁵ = x · x⁴`. Take one factor out, and the rest is even.
+
+Each time, the exponent is halved. After 31 rounds, two billion is down to 0.
+
+And a negative exponent just means one divided by it: `x⁻² = (1/x)²`.
+
+## Watch it work
+
+Press **Play**. The product `result × xⁿ` stays the same all the way.
+
+<ProblemVisualizer slug="powx-n" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def myPow(self, x: float, n: int) -> float:
+        if n < 0:
+            x, n = 1 / x, -n
+        result = 1.0
+        while n:
+            if n % 2:
+                result *= x
+            x *= x
+            n //= 2
+        return result
+```
+
+At an odd `n`, `n //= 2` drops the one that you've just taken care of. So you don't need a separate `n -= 1`.
+
+## Why it works
+
+Invariant: `result × xⁿ` is always the answer. Taking a factor out moves it from one side to the other. Squaring and halving leaves `xⁿ` as it is. When `n` is 0, `result` alone is what remains.
+
+```text
+the exponent is halved in each round
+Time O(log n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Pow(x, n) → “Square the base, halve the exponent.”** Halving turns n steps into log n.
+
+🔁 **Try this:** compute the last three digits of `7` to the power of a billion.
+
+Related: [Counting Bits](/posts/leetcode/counting-bits) · [Happy Number](/posts/leetcode/happy-number) · [Multiply Strings](/posts/leetcode/multiply-strings)

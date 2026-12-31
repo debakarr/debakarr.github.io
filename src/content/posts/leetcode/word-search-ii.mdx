@@ -1,0 +1,107 @@
+---
+title: "[LeetCode] 212. Word Search II"
+date: "2026-12-31"
+description: "Walk the board and a prefix tree in step, and leave any path no word begins with. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Trie", "Backtracking", "Matrix", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Walk the board and the trie together.”
+
+## The problem — 20 seconds
+
+Given a board of letters and a list of words, return every word you can spell by moving up, down, left or right. A cell can be used only once per word.
+
+```text
+o a t
+e t h       words: eat, oath, tea, rain  → oath, eat
+r a e
+```
+
+[Original on LeetCode](https://leetcode.com/problems/word-search-ii/)
+
+You have walked `o → a`. Before you go on, one question: **does any word on the list start with "oa"?** If not, turn round now.
+
+## Your first instinct
+
+Run a single-word search once for each word:
+
+```python
+return [word for word in words if exists(board, word)]
+```
+
+With 30,000 words, that walks the whole board 30,000 times. And `oath`, `oat` and `oats` each walk the same first three letters again.
+
+## The turning point
+
+Turn it round. Don't look for each word on the board. Walk the board once and check **all words at the same time**.
+
+A prefix tree answers “does any word start like this?” in one step per letter. So take a step on the board and the same step in the trie. No branch for that letter? Then no word can come of this path, so go back.
+
+## Watch it work
+
+Press **Play**. A path is given up as soon as the trie has no branch for it.
+
+<ProblemVisualizer slug="word-search-ii" />
+
+## What the code is really saying
+
+```python
+from typing import Dict, List
+
+class Solution:
+    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:
+        root: Dict = {}
+        for word in words:
+            node = root
+            for ch in word:
+                node = node.setdefault(ch, {})
+            node["word"] = word  # stored where the word ends
+
+        rows, cols = len(board), len(board[0])
+        found: List[str] = []
+
+        def walk(r: int, c: int, parent: Dict) -> None:
+            ch = board[r][c]
+            node = parent.get(ch)
+            if node is None:
+                return
+            if "word" in node:
+                found.append(node.pop("word"))  # pop: report it only once
+            board[r][c] = "#"  # in use
+            for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= y < rows and 0 <= x < cols:
+                    walk(y, x, node)
+            board[r][c] = ch
+            if not node:
+                del parent[ch]  # nothing left below: prune the branch
+
+        for r in range(rows):
+            for c in range(cols):
+                walk(r, c, root)
+        return found
+```
+
+Two small tricks do a lot. Taking a word out when it is found prevents duplicates, and deleting empty branches means finished words cost nothing more.
+
+`"#"` marks a cell in use. No trie branch is called `#`, so the walk refuses to step on it without any extra check.
+
+## Why it works
+
+The walk visits every path on the board that is the beginning of some word, and no others. Each word is such a path, so it is found if it is there.
+
+```text
+R × C cells, words of up to L letters
+Time O(R × C × 4 × 3^(L−1)) at worst, far less thanks to the trie.
+```
+
+## 🧠 Remember
+
+> **Word Search II → “Walk the board and the trie together.”** Search for all words at once and let the trie say when to give up.
+
+🔁 **Try this:** why does removing a found word's leaf from the trie make the rest of the search faster?
+
+Related: [Word Search](/posts/leetcode/word-search) · [Implement Trie (Prefix Tree)](/posts/leetcode/implement-trie-prefix-tree) · [Design Add and Search Words Data Structure](/posts/leetcode/design-add-and-search-words-data-structure)

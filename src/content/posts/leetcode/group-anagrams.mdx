@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 49. Group Anagrams"
+date: "2026-12-31"
+description: "Give every word a label that all its anagrams share, then let a hash map do the grouping. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "HashMap", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Same letters, same label.”
+
+## The problem — 20 seconds
+
+`["eat", "tea", "tan", "ate", "nat", "bat"]` → `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]`.
+
+Put words that are anagrams of each other in the same group. The order of the groups doesn't matter.
+
+[Original on LeetCode](https://leetcode.com/problems/group-anagrams/)
+
+You are sorting post into pigeonholes. **What would you write on the pigeonhole** so that `eat`, `tea` and `ate` all go into the same one?
+
+```text
+eat → letters in order → aet
+tea → letters in order → aet   same label ✅
+tan → letters in order → ant   new label
+```
+
+## Your first instinct
+
+Compare each word with one from every group so far:
+
+```python
+for word in words:
+    for group in groups:
+        if is_anagram(word, group[0]):
+            group.append(word)
+            break
+    else:
+        groups.append([word])
+```
+
+If most words are different, that is O(n²) comparisons. We keep asking “are these two alike?” when we could ask each word once: “what are you?”
+
+## The turning point
+
+Two words are anagrams exactly when their **sorted letters are identical**. So the sorted word is a label that every member of the group agrees on.
+
+Now nobody has to be compared with anybody. Compute the label, drop the word in that hole. A hash map is a wall of pigeonholes.
+
+## Watch it work
+
+Press **Play** and watch each word get its label first, then find its group.
+
+<ProblemVisualizer slug="group-anagrams" />
+
+## What the code is really saying
+
+```python
+from collections import defaultdict
+from typing import DefaultDict, List
+
+class Solution:
+    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:
+        groups: DefaultDict[str, List[str]] = defaultdict(list)
+        for word in strs:
+            label = "".join(sorted(word))
+            groups[label].append(word)
+        return list(groups.values())
+```
+
+`sorted(word)` returns a list, and a list can't be a dictionary key. Join it back into a string first.
+
+## Why it works
+
+The label is a perfect test: the same for all anagrams, different for everything else. So each hole holds one whole group and nothing extra.
+
+```text
+n words of up to k letters
+Time O(n × k log k), space O(n × k).
+```
+
+## 🧠 Remember
+
+> **Group Anagrams → “Same letters, same label.”** Find a key that is equal exactly when two items belong together.
+
+🔁 **Try this:** words of 100 letters make sorting feel wasteful. What could you use as the label instead?
+
+Related: [Valid Anagram](/posts/leetcode/valid-anagram) · [Top K Frequent Elements](/posts/leetcode/top-k-frequent-elements) · [Two Sum](/posts/leetcode/two-sum)

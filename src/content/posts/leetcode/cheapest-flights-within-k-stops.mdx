@@ -1,0 +1,82 @@
+---
+title: "[LeetCode] 787. Cheapest Flights Within K Stops"
+date: "2026-12-31"
+description: "One round per flight, and each round builds only on the prices of the round before. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One round per flight, prices from the last round.”
+
+## The problem — 20 seconds
+
+`flights = [[0, 1, 100], [1, 2, 100], [0, 2, 500]]`, `src = 0`, `dst = 2`, `k = 1` → `200`. With `k = 0`, the answer is `500`.
+
+What is the cheapest price from `src` to `dst` with **at most `k` stops** in between? Return `-1` if there is no such trip.
+
+[Original on LeetCode](https://leetcode.com/problems/cheapest-flights-within-k-stops/)
+
+One stop means at most two flights. Suppose you know the cheapest price to each city with at most *one* flight. **How do you get the prices for two?** Take each flight and ask: “If I add this one to the end of a cheaper trip, does it get better?”
+
+## Your first instinct
+
+Dijkstra: always go on with the cheapest city, and never visit it again.
+
+```python
+if city in visited:
+    continue
+```
+
+This goes wrong. The cheapest way to a city may already have used up all the stops. A more expensive way with **fewer flights** could still get to the goal, but it has been thrown away.
+
+## The turning point
+
+Go by the number of flights rather than by the price. Round 1 gives the best prices with one flight, round 2 with at most two, and so on. After `k + 1` rounds you are done.
+
+In each round go through **all** flights once: `price[to] = min(price[to], old_price[from] + cost)`.
+
+The point is `old_price`. Always use the prices from the **last** round. Otherwise a price that has just been improved is used again at once, and in one round you would take two flights.
+
+## Watch it work
+
+Press **Play**. Compare the row of old prices with the new one.
+
+<ProblemVisualizer slug="cheapest-flights-within-k-stops" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:
+        price = [float("inf")] * n
+        price[src] = 0
+        for _ in range(k + 1):
+            old = price[:]
+            for start, end, cost in flights:
+                price[end] = min(price[end], old[start] + cost)
+        return int(price[dst]) if price[dst] < float("inf") else -1
+```
+
+`k` stops mean `k + 1` flights. With `range(k)`, you'd be one flight short.
+
+## Why it works
+
+After round `r`, `price[c]` is the cheapest way to `c` with at most `r` flights. The best trip with `r + 1` flights is a best trip with `r`, plus one last flight. And as we try every flight as the last one, we find it.
+
+```text
+k + 1 rounds over E flights
+Time O(k × E), space O(n).
+```
+
+## 🧠 Remember
+
+> **Cheapest Flights Within K Stops → “One round per flight, prices from the last round.”** A limit on the number of steps turns into a number of rounds.
+
+🔁 **Try this:** why does plain Dijkstra, which visits each city once, give wrong answers here?
+
+Related: [Network Delay Time](/posts/leetcode/network-delay-time) · [Coin Change](/posts/leetcode/coin-change) · [Min Cost to Connect All Points](/posts/leetcode/min-cost-to-connect-all-points)

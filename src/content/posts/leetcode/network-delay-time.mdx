@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 743. Network Delay Time"
+date: "2026-12-31"
+description: "Settle the node with the smallest arrival time first, because it can't get any faster. Interactive Dijkstra walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Heap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The earliest arrival is final.”
+
+## The problem — 20 seconds
+
+`times = [[1, 2, 1], [1, 3, 4], [2, 3, 2], [3, 4, 1]]`, `n = 4`, `k = 1` → `4`.
+
+`[u, v, w]` means: a signal takes `w` from `u` to `v`. It is sent from node `k`. After how long has **everyone** received it? Return `-1` if someone never does.
+
+[Original on LeetCode](https://leetcode.com/problems/network-delay-time/)
+
+```text
+1 → 2 takes 1
+1 → 3 takes 4, but 1 → 2 → 3 takes only 3
+```
+
+At the start you know two arrival times: node 2 at 1, node 3 at 4. **Which one is certain?** Node 2. Every other way to it would first have to pass through a node that is reached later. Node 3, on the other hand, could still get faster.
+
+## Your first instinct
+
+Breadth first search:
+
+```python
+queue = deque([(k, 0)])
+# first visit counts as the arrival time
+```
+
+That counts the number of **edges**. Here a way with more edges can be faster. The first visit to node 3 would say 4, and that is wrong.
+
+## The turning point
+
+Don't process nodes in order of discovery but in order of **arrival time**. A min-heap always gives you the earliest.
+
+When a node comes out of the heap for the first time, its time is final. From there, pass the signal on to its neighbours: `time + w`. A node may be in the heap several times. If it comes up again later, ignore it.
+
+This is Dijkstra's algorithm.
+
+## Watch it work
+
+Press **Play**. Green nodes are final. Blue ones can still get faster.
+
+<ProblemVisualizer slug="network-delay-time" />
+
+## What the code is really saying
+
+```python
+import heapq
+from collections import defaultdict
+from typing import DefaultDict, List, Tuple
+
+class Solution:
+    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:
+        edges: DefaultDict[int, List[Tuple[int, int]]] = defaultdict(list)
+        for u, v, w in times:
+            edges[u].append((v, w))
+
+        arrival = {}
+        heap = [(0, k)]
+        while heap:
+            time, node = heapq.heappop(heap)
+            if node in arrival:
+                continue  # it was reached earlier
+            arrival[node] = time
+            for neighbour, w in edges[node]:
+                heapq.heappush(heap, (time + w, neighbour))
+        return max(arrival.values()) if len(arrival) == n else -1
+```
+
+The time has to come **first** in the pair, because the heap sorts by it.
+
+## Why it works
+
+When a node leaves the heap with time `t`, all others in there have a time of at least `t`. Since edges never take negative time, no way through them can be faster. So `t` is final.
+
+The signal has reached everybody when it reaches the last one, hence the maximum.
+
+```text
+V nodes, E edges, each pushed at most once
+Time O(E log E), space O(V + E).
+```
+
+## 🧠 Remember
+
+> **Network Delay Time → “The earliest arrival is final.”** With different edge lengths, a heap replaces the queue.
+
+🔁 **Try this:** what goes wrong if an edge may have a negative time?
+
+Related: [Cheapest Flights Within K Stops](/posts/leetcode/cheapest-flights-within-k-stops) · [Swim in Rising Water](/posts/leetcode/swim-in-rising-water) · [Min Cost to Connect All Points](/posts/leetcode/min-cost-to-connect-all-points)

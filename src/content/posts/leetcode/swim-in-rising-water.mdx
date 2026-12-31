@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 778. Swim in Rising Water"
+date: "2026-12-31"
+description: "Always step to the lowest cell on the shore and remember the highest one you needed. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Graph", "Heap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Take the lowest cell you can reach.”
+
+## The problem — 20 seconds
+
+```text
+0 2      → 3
+1 3
+```
+
+Each number is the height of a cell. At time `t` the water stands at `t` everywhere, and you can swim between two neighbouring cells if **both** are at most `t` high. How early can you get from the top left to the bottom right?
+
+[Original on LeetCode](https://leetcode.com/problems/swim-in-rising-water/)
+
+Swimming itself takes no time. You only wait for the water. **So what does a route cost?** Not the sum of its cells but its **highest** one. You are looking for the route whose highest cell is as low as possible.
+
+## Your first instinct
+
+Let the time run and check each minute if there is a way:
+
+```python
+t = 0
+while not reachable(grid, t):
+    t += 1
+return t
+```
+
+It is correct. But each check starts a new search from zero, although nearly the whole flooded area is the same as a minute ago: O(n⁴) for an n × n grid.
+
+## The turning point
+
+Keep the flooded area and just make it grow. On its shore there are cells that you could go to next. Which one? The **lowest**, because it costs the least waiting.
+
+A min-heap gives you this cell. Remember the highest cell you have needed so far. When the bottom right corner comes out of the heap, that is the answer.
+
+## Watch it work
+
+Press **Play**. Green is flooded, blue is the shore.
+
+<ProblemVisualizer slug="swim-in-rising-water" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List
+
+class Solution:
+    def swimInWater(self, grid: List[List[int]]) -> int:
+        n = len(grid)
+        heap = [(grid[0][0], 0, 0)]
+        seen = {(0, 0)}
+        time = 0
+        while True:
+            height, r, c = heapq.heappop(heap)
+            time = max(time, height)
+            if r == c == n - 1:
+                return time
+            for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= y < n and 0 <= x < n and (y, x) not in seen:
+                    seen.add((y, x))
+                    heapq.heappush(heap, (grid[y][x], y, x))
+```
+
+The answer is `time`, not the height of the corner cell. It may be quite low and still lie behind a high ridge.
+
+## Why it works
+
+To get out of the flooded area, you have to cross its shore, and the lowest shore cell is the cheapest way out. So no route can do without waiting for it. When the corner is reached, `time` was unavoidable.
+
+```text
+n × n cells, each in the heap once
+Time O(n² log n), space O(n²).
+```
+
+## 🧠 Remember
+
+> **Swim in Rising Water → “Take the lowest cell you can reach.”** Dijkstra works for “smallest maximum” as well as for “smallest sum”.
+
+🔁 **Try this:** solve it with binary search over the time. What do you check for each one?
+
+Related: [Network Delay Time](/posts/leetcode/network-delay-time) · [Pacific Atlantic Water Flow](/posts/leetcode/pacific-atlantic-water-flow) · [Koko Eating Bananas](/posts/leetcode/koko-eating-bananas)

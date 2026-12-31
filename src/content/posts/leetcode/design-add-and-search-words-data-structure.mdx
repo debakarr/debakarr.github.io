@@ -1,0 +1,99 @@
+---
+title: "[LeetCode] 211. Design Add and Search Words Data Structure"
+date: "2026-12-31"
+description: "A dot matches any letter, so at a dot try every branch of the trie. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Trie", "Design", "Backtracking", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “At a dot, try every branch.”
+
+## The problem — 20 seconds
+
+Build a class with `addWord(word)` and `search(pattern)`. In a pattern, `.` stands for any single letter.
+
+```text
+add "bad", "dad", "mad"
+search("pad") → False
+search(".ad") → True
+search("b..") → True
+```
+
+[Original on LeetCode](https://leetcode.com/problems/design-add-and-search-words-data-structure/)
+
+Without dots this is a plain prefix tree: follow the letters. **What do you do when the next letter could be anything?** Go down every branch, and see if one of them works out.
+
+## Your first instinct
+
+Compare the pattern with every stored word:
+
+```python
+any(len(w) == len(p) and all(a in (b, ".") for a, b in zip(p, w)) for w in words)
+```
+
+Correct, but each search reads every word. A pattern like `bad` should take three steps, no matter how many words there are.
+
+## The turning point
+
+Use the trie for what it does well: a normal letter picks **one** branch and rules out all others at once.
+
+Only a dot forces a choice, and a choice where you try one option and come back if it fails is a job for recursion: “can the rest of the pattern be matched from this node?”
+
+## Watch it work
+
+Press **Play** on `.ad`. The dot opens all branches, and the first one that works ends the search.
+
+<ProblemVisualizer slug="design-add-and-search-words-data-structure" />
+
+## What the code is really saying
+
+```python
+from typing import Dict
+
+class Node:
+    def __init__(self) -> None:
+        self.next: Dict[str, "Node"] = {}
+        self.is_word = False
+
+class WordDictionary:
+    def __init__(self) -> None:
+        self.root = Node()
+
+    def addWord(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            node = node.next.setdefault(ch, Node())
+        node.is_word = True
+
+    def search(self, word: str) -> bool:
+        def match(node: Node, i: int) -> bool:
+            if i == len(word):
+                return node.is_word
+            if word[i] == ".":
+                return any(match(child, i + 1) for child in node.next.values())
+            return word[i] in node.next and match(node.next[word[i]], i + 1)
+
+        return match(self.root, 0)
+```
+
+At the end of the pattern, return `is_word`, not `True`. Otherwise `ba` would match because of `bad`.
+
+## Why it works
+
+`match(node, i)` explores every way the rest of the pattern can fit below this node, and nothing else. `any` stops at the first success.
+
+```text
+no dots → O(L) steps for a pattern of L letters
+only dots → in the worst case every node of the trie
+```
+
+## 🧠 Remember
+
+> **Design Add and Search Words Data Structure → “At a dot, try every branch.”** A normal letter follows one branch, a wildcard follows all of them.
+
+🔁 **Try this:** support `*` for “any number of letters”. What are the choices at a star?
+
+Related: [Implement Trie (Prefix Tree)](/posts/leetcode/implement-trie-prefix-tree) · [Word Search II](/posts/leetcode/word-search-ii) · [Subsets](/posts/leetcode/subsets)

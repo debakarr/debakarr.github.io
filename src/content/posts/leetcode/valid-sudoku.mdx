@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 36. Valid Sudoku"
+date: "2026-12-31"
+description: "One pass, and each digit is checked against its row, its column and its box. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Has this row, column or box seen it?”
+
+## The problem — 20 seconds
+
+Is this 9 × 9 Sudoku board valid so far? No digit may appear twice in a row, a column or one of the nine 3 × 3 boxes. Empty cells are `"."`. The puzzle doesn't have to be solvable.
+
+[Original on LeetCode](https://leetcode.com/problems/valid-sudoku/)
+
+You hold a `5` over a cell. **Which three questions do you ask?** Is there a 5 in this row? In this column? In this box? The only tricky one is the last: how do you know which box you are in?
+
+```text
+row 4, column 7  →  box (4 // 3, 7 // 3) = (1, 2): middle row, right side
+```
+
+## Your first instinct
+
+Check the rows, then the columns, then the boxes, each in its own loop:
+
+```python
+for row in board: ...
+for col in zip(*board): ...
+for box in boxes(board): ...
+```
+
+That is perfectly good. But you go over the board three times with three slightly different loops, and the box loop is the one where the indexes go wrong.
+
+## The turning point
+
+Turn it round. Visit each **cell** once, and ask all three questions there. For that, each row, column and box needs to remember which digits it has seen: a set for each.
+
+It gets shorter still with a single set of facts such as “5 in row 4”, “5 in column 7”, “5 in box (1, 2)”. If a fact is already there, the board is invalid.
+
+## Watch it work
+
+Press **Play**. The row, column and box of the current digit are highlighted.
+
+<ProblemVisualizer slug="valid-sudoku" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def isValidSudoku(self, board: List[List[str]]) -> bool:
+        seen = set()
+        for r in range(9):
+            for c in range(9):
+                digit = board[r][c]
+                if digit == ".":
+                    continue
+                facts = {("row", r, digit), ("col", c, digit), ("box", r // 3, c // 3, digit)}
+                if facts & seen:
+                    return False
+                seen |= facts
+        return True
+```
+
+The words `"row"` and `"col"` in the tuples matter. Without them, `(4, "5")` could mean row 4 or column 4.
+
+## Why it works
+
+When a cell is visited, `seen` knows all digits of earlier cells. If two equal digits share a line or box, the later one of them finds the fact left by the earlier one.
+
+```text
+81 cells, three facts each
+Time O(1), space O(1), since the board never grows. For an n × n board: O(n²).
+```
+
+## 🧠 Remember
+
+> **Valid Sudoku → “Has this row, column or box seen it?”** `r // 3, c // 3` names the box a cell is in.
+
+🔁 **Try this:** now solve the puzzle. How do these three sets help you there?
+
+Related: [Contains Duplicate](/posts/leetcode/contains-duplicate) · [Group Anagrams](/posts/leetcode/group-anagrams) · [N-Queens](/posts/leetcode/n-queens)

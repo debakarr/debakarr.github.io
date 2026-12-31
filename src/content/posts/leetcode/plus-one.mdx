@@ -1,0 +1,81 @@
+---
+title: "[LeetCode] 66. Plus One"
+date: "2026-12-31"
+description: "Only nines pass the one along, so stop at the first digit that isn't a nine. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Nines turn to zero, the first other digit takes the one.”
+
+## The problem — 20 seconds
+
+`digits = [1, 2, 9]` → `[1, 3, 0]`. `digits = [9, 9]` → `[1, 0, 0]`.
+
+A large number is given as a list of digits. Add 1.
+
+[Original on LeetCode](https://leetcode.com/problems/plus-one/)
+
+Think of the mileage counter in a car. From 1299 to 1300, **which wheels turn?** The last one goes from 9 to 0 and takes the next one along. That one is a 9 too. Then comes the 2, becomes a 3, and nothing further moves.
+
+## Your first instinct
+
+Turn it into a number, add one, and take it apart again:
+
+```python
+return [int(d) for d in str(int("".join(map(str, digits))) + 1)]
+```
+
+In Python that works. In languages with fixed number sizes it fails from about 19 digits on, and avoiding that is the point of this problem.
+
+## The turning point
+
+Go from right to left:
+
+- The digit is **less than 9**: add 1, done. Nothing to the left changes.
+- The digit **is 9**: it becomes 0, and the one moves on to the left.
+
+If you get past the front, all digits were nines. Then the result is a 1 followed by zeros.
+
+## Watch it work
+
+Press **Play**. Try `999`, the only case in which the number gets longer.
+
+<ProblemVisualizer slug="plus-one" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def plusOne(self, digits: List[int]) -> List[int]:
+        for i in reversed(range(len(digits))):
+            if digits[i] < 9:
+                digits[i] += 1
+                return digits
+            digits[i] = 0
+        return [1] + digits
+```
+
+No carry variable is needed. As long as the loop is running, the carry is always 1.
+
+## Why it works
+
+When the loop is at position `i`, everything to its right was a 9 and is a 0 now, and a 1 still has to be added here. The first digit below 9 can take it. If there is none, a new digit appears at the front.
+
+```text
+n digits, usually only the last one is touched
+Time O(n) at worst, space O(1), apart from the case with all nines.
+```
+
+## 🧠 Remember
+
+> **Plus One → “Nines turn to zero, the first other digit takes the one.”** Most of the time only the last digit changes.
+
+🔁 **Try this:** write the same for “minus one”. Which digit passes something along now?
+
+Related: [Add Two Numbers](/posts/leetcode/add-two-numbers) · [Multiply Strings](/posts/leetcode/multiply-strings) · [Reverse Integer](/posts/leetcode/reverse-integer)

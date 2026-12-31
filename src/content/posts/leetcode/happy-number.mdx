@@ -1,0 +1,81 @@
+---
+title: "[LeetCode] 202. Happy Number"
+date: "2026-12-31"
+description: "The sequence either ends at 1 or runs in a circle, so watch for a number you have seen. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Math", "HashMap", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Reaches 1 or goes round in circles.”
+
+## The problem — 20 seconds
+
+`n = 19` → `True`.
+
+```text
+19 → 1² + 9² = 82 → 8² + 2² = 68 → 6² + 8² = 100 → 1² + 0² + 0² = 1 ✅
+```
+
+Replace a number by the sum of the squares of its digits, over and over. If you get to 1, the number is happy. Is `n` happy?
+
+[Original on LeetCode](https://leetcode.com/problems/happy-number/)
+
+Try it with 2: `4, 16, 37, 58, 89, 145, 42, 20, 4`… **Stop. You've had 4 before.** What comes next? The very same numbers as last time, for ever.
+
+## Your first instinct
+
+Calculate until 1 appears:
+
+```python
+while n != 1:
+    n = sum(int(d) ** 2 for d in str(n))
+return True
+```
+
+For happy numbers this is fine. For all others the loop never ends. The question is how you can tell that it isn't going to.
+
+## The turning point
+
+Could the numbers grow for ever? No. The largest number with three digits, 999, becomes 243. And large numbers shrink very fast. So sooner or later you are below 244 and stay there. With only so many numbers, one **must** come up again.
+
+So there are exactly two endings: 1, or a circle. Keep a set of the numbers you have seen, and stop at the first repeat.
+
+## Watch it work
+
+Press **Play**. In the example with 2, the circle closes at the end.
+
+<ProblemVisualizer slug="happy-number" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def isHappy(self, n: int) -> bool:
+        seen = set()
+        while n != 1 and n not in seen:
+            seen.add(n)
+            n = sum(int(digit) ** 2 for digit in str(n))
+        return n == 1
+```
+
+1 is a circle of its own, since `1² = 1`. That's why it is enough to look at which number the loop stopped on.
+
+## Why it works
+
+Each number has exactly one successor. As soon as one repeats, everything after it repeats too, and if 1 wasn't among them, it never will be.
+
+```text
+the numbers drop below 244 almost at once
+Time O(log n) for the first step, then a constant number of steps. Space O(1).
+```
+
+## 🧠 Remember
+
+> **Happy Number → “Reaches 1 or goes round in circles.”** A question about “for ever” becomes a question about repeats.
+
+🔁 **Try this:** do it without a set, with one slow and one fast walker.
+
+Related: [Linked List Cycle](/posts/leetcode/linked-list-cycle) · [Find the Duplicate Number](/posts/leetcode/find-the-duplicate-number) · [Contains Duplicate](/posts/leetcode/contains-duplicate)

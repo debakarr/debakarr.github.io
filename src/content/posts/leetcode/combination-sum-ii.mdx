@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 40. Combination Sum II"
+date: "2026-12-31"
+description: "Each number once, and equal numbers never compete for the same place. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Backtracking", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Move on after each pick, skip its twins.”
+
+## The problem — 20 seconds
+
+`candidates = [10, 1, 2, 7, 6, 1, 5]`, `target = 8` → `[[1, 1, 6], [1, 2, 5], [1, 7], [2, 6]]`.
+
+Find all combinations with the sum `target`. Each entry may be used only **once**, and the same combination must not appear twice.
+
+[Original on LeetCode](https://leetcode.com/problems/combination-sum-ii/)
+
+In Combination Sum you had an endless supply of each coin. Now you have exactly the coins in your hand, and two of them are 1s. **What changes?** After taking a coin you have to go on to the next one. And it shouldn't matter *which* of the two 1s you used.
+
+## Your first instinct
+
+Take the old solution, go on with `i + 1`, and filter out the duplicates:
+
+```python
+if left == 0 and path not in found:
+    found.append(path[:])
+```
+
+The result is right, but the search still walks each duplicate path to the end, and `not in` compares it with everything found so far.
+
+## The turning point
+
+Two rules, and both are old friends:
+
+- **Each one only once**: go on with `i + 1` instead of `i`.
+- **No duplicates**: sort, and skip a number if its twin has just been tried for the same place. That is the rule from Subsets II.
+
+And as with every sorted list: if a number is too large, so are all after it.
+
+## Watch it work
+
+Press **Play**. A twin is skipped only if it stands for the same place.
+
+<ProblemVisualizer slug="combination-sum-ii" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:
+        candidates.sort()
+        found: List[List[int]] = []
+        path: List[int] = []
+
+        def pick(start: int, left: int) -> None:
+            if left == 0:
+                found.append(path[:])
+                return
+            for i in range(start, len(candidates)):
+                if candidates[i] > left:
+                    break
+                if i > start and candidates[i] == candidates[i - 1]:
+                    continue  # its twin was here already
+                path.append(candidates[i])
+                pick(i + 1, left - candidates[i])
+                path.pop()
+
+        pick(0, target)
+        return found
+```
+
+`break` and `continue` do different things here. Too large: the loop is finished. A twin: only this number is skipped.
+
+## Why it works
+
+Going on with `i + 1` uses every entry at most once. And since each value is tried once per place, no two paths spell the same combination.
+
+```text
+Time O(n × 2ⁿ) at worst, usually far less because of the early break.
+Space O(n) for the path.
+```
+
+## 🧠 Remember
+
+> **Combination Sum II → “Move on after each pick, skip its twins.”** Two small changes turn one backtracking problem into another.
+
+🔁 **Try this:** how many combinations are there, without listing them? Which other problem is that?
+
+Related: [Combination Sum](/posts/leetcode/combination-sum) · [Subsets II](/posts/leetcode/subsets-ii) · [Partition Equal Subset Sum](/posts/leetcode/partition-equal-subset-sum)

@@ -1,0 +1,58 @@
+---
+// Step-through visual for LeetCode 704: halve the candidates on every look.
+import StepPlayer from './StepPlayer.astro';
+import { searchPresets } from './leetcodeSteps';
+---
+
+<StepPlayer
+  name="binary-search"
+  kicker="Binary search"
+  title="How much can one look rule out?"
+  presets={searchPresets.map((p) => p.label)}
+  code={[
+    'lo, hi = 0, len(nums) - 1',
+    'while lo <= hi:',
+    '    mid = (lo + hi) // 2',
+    '    if nums[mid] == target: return mid',
+    '    if nums[mid] < target: lo = mid + 1',
+    '    else: hi = mid - 1',
+    'return -1',
+  ]}
+  quiz={{
+    question: 'nums[mid] is too small. What is the new lo?',
+    options: ['mid', 'mid + 1', 'lo + 1'],
+    answer: 1,
+    right: 'Correct. We already checked mid, so skip it.',
+    wrong: 'Not quite. We already checked mid, and everything left of it is smaller still.',
+  }}
+  hook="“Look once, drop half.”"
+>
+  The numbers are sorted, so the middle one tells you which <strong>half</strong> cannot hold the target.
+  Faded numbers are ruled out for good.
+</StepPlayer>
+
+<script>
+  import { mountPlayers } from './stepPlayer';
+  import { searchPresets, searchSteps } from './leetcodeSteps';
+
+  mountPlayers('binary-search', searchPresets, searchSteps, (step, { nums, target }) => {
+    const left = Math.max(0, step.hi - step.lo + 1);
+    const cells = nums
+      .map((value, i) => {
+        const state =
+          i === step.mid ? (step.answer === i ? 'is-ok' : 'is-on') : i < step.lo || i > step.hi ? 'is-out' : '';
+        const tags = [i === step.lo && 'lo', i === step.mid && 'mid', i === step.hi && 'hi'].filter(Boolean).join(' ');
+        return `<div class="searchviz-col"><div class="stepviz-cell ${state}"><b>${value}</b><small>${i}</small></div><span class="searchviz-tag">${tags}</span></div>`;
+      })
+      .join('');
+    return `<p class="stepviz-label">target = <strong>${target}</strong> · candidates left = <strong>${left}</strong></p>
+      <div class="searchviz-row">${cells}</div>`;
+  });
+</script>
+
+<style is:global>
+  .searchviz-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.3rem; }
+  .searchviz-row .stepviz-cell { min-width: 0; padding-inline: 0; }
+  .searchviz-col { text-align: center; }
+  .searchviz-tag { display: block; min-height: 1.4em; margin-top: 0.2rem; font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-strong); }
+</style>

@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 1584. Min Cost to Connect All Points"
+date: "2026-12-31"
+description: "Grow one network and always add the point that is cheapest to reach. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Greedy", "Heap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Always add the nearest point.”
+
+## The problem — 20 seconds
+
+`points = [[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]` → `20`.
+
+Connect all points with lines. A line costs `|x1 − x2| + |y1 − y2|`. What is the least it can cost to have everything connected?
+
+[Original on LeetCode](https://leetcode.com/problems/min-cost-to-connect-all-points/)
+
+You are laying cable between houses. One is connected to the grid already. **Which house comes next?** The one closest to *any* house that is connected, not the one closest to the last house.
+
+## Your first instinct
+
+Always go from the current point to the nearest unvisited one:
+
+```python
+while unvisited:
+    nearest = min(unvisited, key=lambda p: distance(current, p))
+    total += distance(current, nearest)
+    current = nearest
+```
+
+That makes one long chain. But a network may **branch**. If a point close to the start is left until the end, the chain pays for the whole way back.
+
+## The turning point
+
+Keep one number for each point outside: how far is it to the **network**, that is, to the nearest point inside?
+
+1. Take the point with the smallest number. Pay for it. It belongs to the network now.
+2. The new point could be closer to some of the others. Update their numbers.
+
+After `n` rounds everybody is in. This method is known as Prim's algorithm.
+
+## Watch it work
+
+Press **Play**. The number beside a point is its distance to the network.
+
+<ProblemVisualizer slug="min-cost-to-connect-all-points" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def minCostConnectPoints(self, points: List[List[int]]) -> int:
+        cost = {i: 0 if i == 0 else float("inf") for i in range(len(points))}
+        total = 0
+        while cost:
+            i = min(cost, key=cost.get)
+            total += cost.pop(i)
+            x, y = points[i]
+            for j in cost:
+                cost[j] = min(cost[j], abs(x - points[j][0]) + abs(y - points[j][1]))
+        return int(total)
+```
+
+This is often shown with a heap. But here *every* pair of points is connected, so there are about n² edges, and simply looking for the minimum is even faster than a heap.
+
+## Why it works
+
+Take the cheapest line that leads out of the network. Any solution has to cross that border somewhere. If it does so by another line, you can swap it for the cheapest without breaking the connection. So the greedy choice is never worse.
+
+```text
+n rounds, each looks at n points
+Time O(n²), space O(n).
+```
+
+## 🧠 Remember
+
+> **Min Cost to Connect All Points → “Always add the nearest point.”** Compare with the whole network, not with the point you added last.
+
+🔁 **Try this:** some points are already connected for free. What do you change?
+
+Related: [Network Delay Time](/posts/leetcode/network-delay-time) · [Graph Valid Tree](/posts/leetcode/graph-valid-tree) · [Redundant Connection](/posts/leetcode/redundant-connection)

@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 846. Hand of Straights"
+date: "2026-12-31"
+description: "The smallest card left can only be the start of a group, so there is nothing to decide. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Greedy", "HashMap", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The smallest card must start a group.”
+
+## The problem — 20 seconds
+
+`hand = [1, 2, 3, 6, 2, 3, 4, 7, 8]`, `groupSize = 3` → `True`: `[1,2,3]`, `[2,3,4]`, `[6,7,8]`.
+
+Can you divide the cards into groups of `groupSize` **consecutive** numbers each?
+
+[Original on LeetCode](https://leetcode.com/problems/hand-of-straights/)
+
+A 5 could be at the front of a group, in the middle or at the end. That's hard to decide. **Which card has no choice?** The smallest. There is nothing below it, so it has to be at the front. And with that, the rest of its group is fixed as well.
+
+## Your first instinct
+
+Try all ways of building groups, with backtracking:
+
+```python
+for group in possible_groups(hand):
+    if solve(hand - group):
+        return True
+```
+
+It would work, but it treats something as a decision that isn't one.
+
+## The turning point
+
+Take the smallest card. Its group **has to be** `x, x + 1, …, x + groupSize − 1`. If one of these is missing, the answer is no. Otherwise take them all away and repeat with the next smallest.
+
+Counts instead of single cards make it quick. If the smallest card occurs three times, three groups start there at once.
+
+## Watch it work
+
+Press **Play**. The table shows how many of each card are left.
+
+<ProblemVisualizer slug="hand-of-straights" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+from typing import List
+
+class Solution:
+    def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:
+        if len(hand) % groupSize:
+            return False
+        left = Counter(hand)
+        for card in sorted(left):
+            groups = left[card]
+            if groups:
+                for nxt in range(card, card + groupSize):
+                    if left[nxt] < groups:
+                        return False
+                    left[nxt] -= groups
+        return True
+```
+
+`left[nxt]` is 0 for unknown cards, because a `Counter` doesn't raise an error. So a gap in the sequence needs no extra check.
+
+## Why it works
+
+In every step, the smallest card left has exactly one possible place. So we never choose, and therefore never choose wrongly. If a card is missing on the way, no division exists.
+
+```text
+n cards, of which d are different, g = groupSize
+each successful step takes away at least one card
+Time O(n log n) for sorting, plus at most n steps. Space O(d).
+```
+
+## 🧠 Remember
+
+> **Hand of Straights → “The smallest card must start a group.”** Look for the item with only one option, and begin there.
+
+🔁 **Try this:** groups may have any length of at least 3. What do you have to remember now?
+
+Related: [Longest Consecutive Sequence](/posts/leetcode/longest-consecutive-sequence) · [Task Scheduler](/posts/leetcode/task-scheduler) · [Group Anagrams](/posts/leetcode/group-anagrams)

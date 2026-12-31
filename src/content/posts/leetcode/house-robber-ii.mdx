@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 213. House Robber II"
+date: "2026-12-31"
+description: "In a circle the first and last house can't both be robbed, so solve the street twice. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Leave out the first, then leave out the last.”
+
+## The problem — 20 seconds
+
+`nums = [2, 3, 2]` → `3`. The houses stand in a **circle**, so the first and the last are neighbours. Everything else is as in House Robber.
+
+[Original on LeetCode](https://leetcode.com/problems/house-robber-ii/)
+
+On a straight street, `[2, 3, 2]` would give 2 + 2 = 4. **What is wrong with that plan here?** It robs both ends, and now they touch.
+
+```text
+[1, 2, 3, 1]
+without the last:  [1, 2, 3] → 4
+without the first: [2, 3, 1] → 3
+answer: 4
+```
+
+## Your first instinct
+
+Run the straight version, and fix the result if both ends were robbed:
+
+```python
+total = rob(nums)
+if first_and_last_both_robbed:
+    total -= min(nums[0], nums[-1])
+```
+
+That isn't the best plan any more. Without one of the ends, a completely different choice in the middle could be better.
+
+## The turning point
+
+The circle adds only **one** new rule: not both ends. So in every allowed plan, at least one end is left alone.
+
+- Leave out the last house: a straight street.
+- Leave out the first house: a straight street.
+
+You have already solved the straight street. Solve it twice and take the larger.
+
+## Watch it work
+
+Press **Play**. The greyed-out house is the one that is left out in this round.
+
+<ProblemVisualizer slug="house-robber-ii" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def rob(self, nums: List[int]) -> int:
+        if len(nums) == 1:
+            return nums[0]
+        return max(self.street(nums[1:]), self.street(nums[:-1]))
+
+    def street(self, nums: List[int]) -> int:
+        two_back = best = 0
+        for money in nums:
+            two_back, best = best, max(best, two_back + money)
+        return best
+```
+
+A single house needs its own line. Leaving out the first *and* the last would leave nothing at all.
+
+## Why it works
+
+Every allowed plan skips the first or the last house, so it is allowed in at least one of the two streets. And every plan for either street is allowed in the circle. So the larger of the two is the answer.
+
+```text
+two passes over n − 1 houses
+Time O(n), space O(1), apart from the slices.
+```
+
+## 🧠 Remember
+
+> **House Robber II → “Leave out the first, then leave out the last.”** Break a circle by deciding about one meeting point.
+
+🔁 **Try this:** what if the houses were arranged as a binary tree? What would each node report to its parent?
+
+Related: [House Robber](/posts/leetcode/house-robber) · [Climbing Stairs](/posts/leetcode/climbing-stairs) · [Coin Change](/posts/leetcode/coin-change)

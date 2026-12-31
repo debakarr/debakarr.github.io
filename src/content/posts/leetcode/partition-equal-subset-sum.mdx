@@ -1,0 +1,79 @@
+---
+title: "[LeetCode] 416. Partition Equal Subset Sum"
+date: "2026-12-31"
+description: "Collect every sum you can reach and look for one half of the total. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Which sums can I reach?”
+
+## The problem — 20 seconds
+
+`nums = [1, 5, 11, 5]` → `True`, since `1 + 5 + 5 = 11`. `nums = [1, 2, 3, 5]` → `False`.
+
+Can you split the numbers into two groups with the same sum?
+
+[Original on LeetCode](https://leetcode.com/problems/partition-equal-subset-sum/)
+
+The total is 22. **What does each group have to add up to?** 11. So you don't need to look for two groups. If you find *one* with the sum 11, the rest is worth 11 as well. And if the total is odd, you can stop right away.
+
+## Your first instinct
+
+Try every subset:
+
+```python
+return any(sum(s) == half for k in range(len(nums) + 1) for s in combinations(nums, k))
+```
+
+With 200 numbers that is 2²⁰⁰ subsets. But their sums are at most 20,000. So an enormous number of subsets share the same few sums.
+
+## The turning point
+
+Whether you got to 6 with `1 + 5` or in another way makes no difference to what comes next. So keep only the **set of sums** you can reach.
+
+At the start that is `{0}`. Each number doubles your options: leave it, or add it to every sum so far. If the half turns up, the answer is yes.
+
+## Watch it work
+
+Press **Play**. Green marks the sums that can be reached.
+
+<ProblemVisualizer slug="partition-equal-subset-sum" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def canPartition(self, nums: List[int]) -> bool:
+        half, odd = divmod(sum(nums), 2)
+        if odd:
+            return False
+        reachable = {0}
+        for num in nums:
+            reachable |= {s + num for s in reachable if s + num <= half}
+        return half in reachable
+```
+
+The new set is finished **before** it is merged into the old one. That way each number is used at most once. If you added to the set while walking through it, a 5 could be counted several times.
+
+## Why it works
+
+After each number, `reachable` holds exactly the sums of all subsets of the numbers so far (up to the half). Each such subset contains the last number or doesn't, and both cases are covered.
+
+```text
+n numbers, at most half + 1 different sums
+Time O(n × sum), space O(sum).
+```
+
+## 🧠 Remember
+
+> **Partition Equal Subset Sum → “Which sums can I reach?”** Remember the reachable sums, not the subsets behind them.
+
+🔁 **Try this:** how close can you get to a fair split if it isn't possible exactly?
+
+Related: [Target Sum](/posts/leetcode/target-sum) · [Coin Change](/posts/leetcode/coin-change) · [Last Stone Weight](/posts/leetcode/last-stone-weight)

@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 704. Binary Search"
+date: "2026-12-31"
+description: "Look at the middle, drop half, repeat. Interactive binary search walkthrough + typed Python, O(log n) time, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Search", "Arrays", "Programming"]
+draft: false
+---
+
+import BinarySearchVisualizer from '../../../components/visuals/BinarySearchVisualizer.astro';
+
+> 🧠 **Remember:** “Look once, drop half.”
+
+## The problem — 20 seconds
+
+`nums = [-1, 0, 3, 5, 9, 12, 15, 20]`, `target = 9` → `4`.
+
+The array is sorted and has no duplicates. Return the index of `target`, or `-1` if it isn't there.
+
+[Original on LeetCode](https://leetcode.com/problems/binary-search/)
+
+Think of a dictionary. You don't start at page one. You open it in the middle and ask: is my word before or after this page?
+
+```text
+candidates 0..7 → middle is 5  → too small → keep 4..7
+candidates 4..7 → middle is 12 → too big   → keep 4..4
+candidates 4..4 → middle is 9  → found it  → 4
+```
+
+That is the whole algorithm. Everything below just makes it obvious *why*.
+
+## Your first instinct
+
+Walk the array until you hit the target:
+
+```python
+for i, num in enumerate(nums):
+    if num == target:
+        return i
+return -1
+```
+
+It works, and for `n = 1,000,000` it can take a million checks. It would also work on a shuffled array, which is the clue: we were told the array is sorted, and we never used it.
+
+## The turning point
+
+Look at one number, `5`, when you want `9`. Because the array is sorted, `5` being too small means *everything to its left* is too small as well. One look ruled out a whole side.
+
+So which look rules out the most, whichever way it goes? The middle one. It always removes at least half.
+
+## Watch it work
+
+Press **Play**. Watch the candidates fade in halves. Then try the missing target: `lo` and `hi` cross, and that crossing is how the loop knows to give up.
+
+<BinarySearchVisualizer />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def search(self, nums: List[int], target: int) -> int:
+        lo, hi = 0, len(nums) - 1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            if nums[mid] == target:
+                return mid
+            if nums[mid] < target:
+                lo = mid + 1  # mid and everything left of it is too small
+            else:
+                hi = mid - 1  # mid and everything right of it is too big
+        return -1
+```
+
+Two traps, both about being off by one:
+
+- `lo <= hi`, not `lo < hi`. When they are equal there is still one candidate left to check.
+- `mid + 1` and `mid - 1`, not `mid`. We already checked `mid`. Keep it, and a two-element range can loop forever.
+
+## Why it works
+
+Invariant: if `target` is in the array, its index is always inside `[lo..hi]`. Each step only drops numbers we have proved are wrong, and the range shrinks every time. So we either land on the target or run out of places it could be.
+
+```text
+n = 1,000,000 → scan up to 1,000,000 checks · this way at most 20
+Time O(log n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Binary Search → “Look once, drop half.”** Sorted input means one comparison answers for a whole side.
+
+🔁 **Try this:** if the target is missing, where should it be *inserted*? (Hint: look at where `lo` ends up.)
+
+Related: [Two Sum](/posts/leetcode/two-sum) · [Kth Smallest Element in a BST](/posts/leetcode/kth-smallest-element-in-a-bst) · [Convert Sorted Array to BST](/posts/leetcode/convert-sorted-array-to-binary-search-tree)

@@ -1,0 +1,71 @@
+---
+// Step-through visual for LeetCode 20: push openers, pop on a match.
+import StepPlayer from './StepPlayer.astro';
+import { bracketPresets } from './leetcodeSteps';
+---
+
+<StepPlayer
+  name="valid-parentheses"
+  kicker="Stack"
+  title="Which bracket must close next?"
+  presets={bracketPresets.map((p) => p.label)}
+  code={[
+    'stack = []',
+    'for ch in s:',
+    '    if ch in opener:  # a closing bracket',
+    '        if stack and stack[-1] == opener[ch]: stack.pop()',
+    '        else: return False',
+    '    else: stack.append(ch)',
+    'return not stack',
+  ]}
+  quiz={{
+    question: 'Why is counting openers and closers not enough?',
+    options: ['It is too slow', '([)] has equal counts', 'It needs more memory'],
+    answer: 1,
+    right: 'Correct. The counts match, but the order is wrong.',
+    wrong: 'Not quite. Counting is fast and small, but it says yes to ([)].',
+  }}
+  hook="“Last opened, first closed.”"
+>
+  Every opener waits on the pile. A closer may only match the <strong>top</strong> one.
+</StepPlayer>
+
+<script>
+  import { mountPlayers } from './stepPlayer';
+  import { bracketPresets, bracketSteps } from './leetcodeSteps';
+
+  mountPlayers('valid-parentheses', bracketPresets, bracketSteps, (step, { s }) => {
+    const input = [...s]
+      .map((ch, i) => {
+        const state = i === step.i ? `is-${step.mark}` : i < step.i ? 'is-out' : '';
+        return `<div class="stepviz-cell ${state}"><b>${ch}</b><small>${i}</small></div>`;
+      })
+      .join('');
+    const leftover = step.answer === false && step.i === s.length;
+    const stack = step.stack
+      .map((ch, i) => {
+        const top = i === step.stack.length - 1;
+        return `<div class="stepviz-cell ${leftover ? 'is-bad' : top ? 'is-on' : ''}"><b>${ch}</b><small>${top ? 'top' : '&nbsp;'}</small></div>`;
+      })
+      .join('');
+    return `<p class="stepviz-label">string s</p>
+      <div class="stepviz-row">${input}</div>
+      <p class="stepviz-label bracketviz-gap">stack (grows to the right)</p>
+      <div class="bracketviz-stack">${stack || '<span class="bracketviz-empty">empty</span>'}</div>`;
+  });
+</script>
+
+<style is:global>
+  .stepviz-label.bracketviz-gap { margin-top: 1rem; }
+  .bracketviz-stack {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 4.4rem;
+    padding: 0.4rem 0.6rem;
+    border: 1.5px dashed var(--line-strong);
+    border-right: 0;
+    border-radius: 0.7rem 0 0 0.7rem;
+  }
+  .bracketviz-empty { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-secondary); }
+</style>

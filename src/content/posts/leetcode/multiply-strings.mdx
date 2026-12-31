@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 43. Multiply Strings"
+date: "2026-12-31"
+description: "Digit i times digit j always lands at the same two places, so collect everything there. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Digit i times digit j lands on i + j + 1.”
+
+## The problem — 20 seconds
+
+`num1 = "123"`, `num2 = "45"` → `"5535"`.
+
+Multiply two numbers given as strings. You may not turn the whole strings into numbers.
+
+[Original on LeetCode](https://leetcode.com/problems/multiply-strings/)
+
+```text
+    1 2 3
+  ×   4 5
+  -------
+    6 1 5
+  4 9 2
+  -------
+  5 5 3 5
+```
+
+You learned this at school. **Which place does 2 × 4 go to?** It's 20 × 40 = 800, so the hundreds. That depends only on where the two digits stand, not on what the other digits are.
+
+## Your first instinct
+
+Repeat the addition:
+
+```python
+total = "0"
+for _ in range(int(num2)):
+    total = add(total, num1)
+```
+
+For a `num2` with 100 digits this never ends. School multiplication line by line is much better, but you need extra code to add the lines.
+
+## The turning point
+
+Leave out the lines. Create one array with `len(num1) + len(num2)` places, since the product never gets longer. For each pair of digits, add the product straight to its place: **`i + j + 1`**, counted from the left.
+
+The numbers at a place can become larger than 9 for the time being. Then go once from right to left and pass on the tens. At the very end, remove a leading zero.
+
+## Watch it work
+
+Press **Play**. First everything is collected, then the carries are sorted out.
+
+<ProblemVisualizer slug="multiply-strings" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def multiply(self, num1: str, num2: str) -> str:
+        places = [0] * (len(num1) + len(num2))
+        for i, a in enumerate(num1):
+            for j, b in enumerate(num2):
+                places[i + j + 1] += int(a) * int(b)
+        for k in range(len(places) - 1, 0, -1):
+            places[k - 1] += places[k] // 10
+            places[k] %= 10
+        return "".join(map(str, places)).lstrip("0") or "0"
+```
+
+`or "0"` is for a product of zero. Without it, `lstrip` would remove every zero and leave an empty string.
+
+## Why it works
+
+The digit at index `i` stands for `10^(m−1−i)`, the one at `j` for `10^(n−1−j)`. Their product belongs to `10^(m+n−2−i−j)`, and in an array with `m + n` places that is index `i + j + 1`. Passing on the tens doesn't change the total.
+
+```text
+m and n digits
+Time O(m × n), space O(m + n).
+```
+
+## 🧠 Remember
+
+> **Multiply Strings → “Digit i times digit j lands on i + j + 1.”** Know the place first, sort out the carries later.
+
+🔁 **Try this:** split the numbers into halves instead. How can three multiplications do the work of four?
+
+Related: [Add Two Numbers](/posts/leetcode/add-two-numbers) · [Plus One](/posts/leetcode/plus-one) · [Pow(x, n)](/posts/leetcode/powx-n)

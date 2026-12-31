@@ -1,0 +1,110 @@
+---
+title: "[LeetCode] 297. Serialize and Deserialize Binary Tree"
+date: "2026-12-31"
+description: "Write the empty spots down too, and one preorder walk is enough to rebuild the tree. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Design", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Write down the empty spots too.”
+
+## The problem — 20 seconds
+
+Turn a binary tree into a string, and turn that string back into the same tree. The format is up to you.
+
+```text
+  1
+ / \
+2   3      →  "1,2,#,#,3,4,#,#,#"  →  the same tree
+   /
+  4
+```
+
+[Original on LeetCode](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/)
+
+Read the string aloud: *1. Its left is 2. Its left: nothing. Its right: nothing. Back to 1, its right is 3…* **You never have to guess**, because “nothing” is written down as well.
+
+## Your first instinct
+
+Write only the values:
+
+```python
+",".join(str(v) for v in preorder(root))  # "1,2,3,4"
+```
+
+`1,2,3,4` fits many different trees. We saw before that one traversal isn't enough, and that you need two, preorder and inorder. That works only if all values are different, and here they don't have to be.
+
+## The turning point
+
+What does a plain preorder lose? The moment where a branch **stops**. So mark it: write `#` for every missing child.
+
+Now the reader can follow the same steps as the writer. Take one token. If it is `#`, return nothing. Otherwise make a node, read its left subtree, then its right one. Each call uses up exactly its own part of the string.
+
+## Watch it work
+
+Press **Play**. First the tree becomes tokens, then the tokens build the tree again in the same order.
+
+<ProblemVisualizer slug="serialize-and-deserialize-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Iterator, List, Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Codec:
+    def serialize(self, root: Optional[TreeNode]) -> str:
+        out: List[str] = []
+
+        def write(node: Optional[TreeNode]) -> None:
+            if not node:
+                out.append("#")
+                return
+            out.append(str(node.val))
+            write(node.left)
+            write(node.right)
+
+        write(root)
+        return ",".join(out)
+
+    def deserialize(self, data: str) -> Optional[TreeNode]:
+        tokens: Iterator[str] = iter(data.split(","))
+
+        def read() -> Optional[TreeNode]:
+            token = next(tokens)
+            if token == "#":
+                return None
+            node = TreeNode(int(token))
+            node.left = read()
+            node.right = read()
+            return node
+
+        return read()
+```
+
+The commas are needed. Without them, `1` and `2` look just like `12`, and a minus sign would be a riddle.
+
+## Why it works
+
+`write` and `read` have the same shape: node, left, right. So when `read` handles a subtree, the next token is exactly the one `write` produced for it.
+
+```text
+n nodes + n + 1 empty spots
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Serialize and Deserialize Binary Tree → “Write down the empty spots too.”** The gaps carry the shape.
+
+🔁 **Try this:** do the same level by level with a queue. What does the reader have to keep track of?
+
+Related: [Construct Binary Tree from Preorder and Inorder Traversal](/posts/leetcode/construct-binary-tree-from-preorder-and-inorder-traversal) · [Binary Tree Preorder Traversal](/posts/leetcode/binary-tree-preorder-traversal) · [Encode and Decode Strings](/posts/leetcode/encode-and-decode-strings)

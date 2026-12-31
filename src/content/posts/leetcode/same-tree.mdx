@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 100. Same Tree"
+date: "2026-12-31"
+description: "Two trees are equal when their roots match and both pairs of subtrees match. Interactive side-by-side walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Same root, same left, same right.”
+
+## The problem — 20 seconds
+
+Do two binary trees have the same shape **and** the same values?
+
+```text
+  1       1            1       1
+ / \     / \    ✅     /         \    ❌
+2   3   2   3        2           2
+```
+
+[Original on LeetCode](https://leetcode.com/problems/same-tree/)
+
+Put a finger on each root. What has to be true? The values are equal, the left sides are the same tree, and the right sides are the same tree. **The last two are the same question again.**
+
+## Your first instinct
+
+List the values of both trees and compare the lists:
+
+```python
+return preorder(p) == preorder(q)
+```
+
+The second pair above breaks it. Both lists are `[1, 2]`, but one `2` hangs on the left and the other on the right. A plain list of values forgets the shape.
+
+## The turning point
+
+Don't turn the trees into something else. Walk both **at the same time** and compare position by position.
+
+At every pair of positions there are only three cases: both empty (fine), one empty (different), or both present, in which case compare the values and go on to the children.
+
+## Watch it work
+
+Press **Play**. The highlighted pair is always in the same position in both trees.
+
+<ProblemVisualizer slug="same-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
+        if not p and not q:
+            return True
+        if not p or not q or p.val != q.val:
+            return False
+        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
+```
+
+The order of the checks matters. By the time we read `p.val`, we know both nodes exist.
+
+## Why it works
+
+Every position is compared with its twin, including the empty ones, so neither a wrong value nor a wrong shape can slip through. `and` stops at the first difference.
+
+```text
+at most min(n, m) pairs of nodes
+Time O(min(n, m)), space O(h) for the recursion.
+```
+
+## 🧠 Remember
+
+> **Same Tree → “Same root, same left, same right.”** Walk both trees in step and stop at the first difference.
+
+🔁 **Try this:** change one word so that it checks whether a tree is a mirror of itself.
+
+Related: [Subtree of Another Tree](/posts/leetcode/subtree-of-another-tree) · [Invert Binary Tree](/posts/leetcode/invert-binary-tree) · [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree)

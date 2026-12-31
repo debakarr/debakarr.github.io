@@ -1,0 +1,110 @@
+---
+title: "[LeetCode] 269. Alien Dictionary"
+date: "2026-12-31"
+description: "Each pair of neighbouring words gives one clue about the alphabet. Order the clues. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Strings", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Compare neighbours, keep the first difference.”
+
+## The problem — 20 seconds
+
+`["wrt", "wrf", "er", "ett", "rftt"]` → `"wertf"`.
+
+These words are sorted by the alphabet of an unknown language. Work out an order of its letters. If the list contradicts itself, return `""`.
+
+[Original on LeetCode](https://leetcode.com/problems/alien-dictionary/) (needs a LeetCode subscription)
+
+You see `wrt` before `wrf`. **What have you learned?** The first two letters are equal, so they don't matter. At the first difference, `t` came before `f`. That is all this pair can tell you.
+
+```text
+wrt, wrf  → t before f
+wrf, er   → w before e
+er, ett   → r before t
+ett, rftt → e before r
+together: w → e → r → t → f
+```
+
+## Your first instinct
+
+Try every order of the letters and check the list:
+
+```python
+for order in permutations(letters):
+    if is_sorted(words, order):
+        return "".join(order)
+```
+
+With 10 letters that is 3.6 million orders. And we aren't using what the words tell us directly.
+
+## The turning point
+
+Each pair of neighbouring words gives **one clue**: “this letter comes before that one”. Clues are arrows, letters are nodes, and you need an order in which every arrow points forward.
+
+That is the course problem in disguise: a letter can be written down once every letter that must come before it is written. If you get stuck, the clues form a circle, and no alphabet fits.
+
+## Watch it work
+
+Press **Play**. First the clues are collected, then the letters come free one after the other.
+
+<ProblemVisualizer slug="alien-dictionary" />
+
+## What the code is really saying
+
+```python
+from collections import deque
+from typing import Dict, List, Set
+
+class Solution:
+    def alienOrder(self, words: List[str]) -> str:
+        after: Dict[str, Set[str]] = {ch: set() for word in words for ch in word}
+        waiting = {ch: 0 for ch in after}
+        for a, b in zip(words, words[1:]):
+            for x, y in zip(a, b):
+                if x != y:
+                    if y not in after[x]:
+                        after[x].add(y)
+                        waiting[y] += 1
+                    break  # only the first difference counts
+            else:
+                if len(a) > len(b):
+                    return ""  # "abc" before "ab" is never sorted
+
+        free = deque(ch for ch in waiting if waiting[ch] == 0)
+        order = []
+        while free:
+            ch = free.popleft()
+            order.append(ch)
+            for nxt in after[ch]:
+                waiting[nxt] -= 1
+                if waiting[nxt] == 0:
+                    free.append(nxt)
+        return "".join(order) if len(order) == len(after) else ""
+```
+
+Three traps:
+
+- Stop at the first difference. The letters after it say nothing.
+- `abc` before `ab` is impossible in any alphabet.
+- The same clue can turn up twice. Count it once, or the letter waits forever.
+
+## Why it works
+
+A list of words is sorted exactly when each word is in order with the next one, so neighbouring pairs hold all the information. An order that respects every arrow makes each pair correct.
+
+```text
+C characters in all words together
+Time O(C), space O(1) for a fixed set of letters.
+```
+
+## 🧠 Remember
+
+> **Alien Dictionary → “Compare neighbours, keep the first difference.”** One clue per pair of words, then sort the letters by their clues.
+
+🔁 **Try this:** how could you tell whether the order is the only possible one?
+
+Related: [Course Schedule](/posts/leetcode/course-schedule) · [Course Schedule II](/posts/leetcode/course-schedule-ii) · [Valid Anagram](/posts/leetcode/valid-anagram)

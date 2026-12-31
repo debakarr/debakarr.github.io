@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 11. Container With Most Water"
+date: "2026-12-31"
+description: "Start as wide as possible, then always move the shorter wall. Interactive two-pointer walkthrough + typed Python, O(n) time."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Move the shorter wall.”
+
+## The problem — 20 seconds
+
+`height = [1, 8, 6, 2, 5, 4, 8, 3, 7]` → `49`.
+
+Each number is a wall. Pick two walls and fill the space between them with water. Return the largest amount you can hold.
+
+[Original on LeetCode](https://leetcode.com/problems/container-with-most-water/)
+
+Water rises only to the **shorter** wall. So which wall is holding you back?
+
+```text
+walls 1 and 7, width 8 → 1 × 8 = 8    → the 1 is the problem, move it
+walls 8 and 7, width 7 → 7 × 7 = 49   → the 7 is the problem, move it
+walls 8 and 3, width 6 → 3 × 6 = 18   → and so on
+```
+
+## Your first instinct
+
+Try every pair of walls:
+
+```python
+for i in range(len(height)):
+    for j in range(i + 1, len(height)):
+        best = max(best, min(height[i], height[j]) * (j - i))
+```
+
+That is O(n²). With 100,000 walls it is about 5 billion pairs, and most of them are both narrower *and* lower than one we already tried.
+
+## The turning point
+
+Start with the widest pair. Every other pair is narrower, so it can only win by being **taller**.
+
+Keep the shorter wall and move the other one, and the water can't rise: the shorter wall still limits it, and the width just shrank. So every pair using that shorter wall is already beaten. Throw it away.
+
+## Watch it work
+
+Press **Play** and watch which side moves. It is always the shorter one.
+
+<ProblemVisualizer slug="container-with-most-water" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maxArea(self, height: List[int]) -> int:
+        left, right = 0, len(height) - 1
+        best = 0
+        while left < right:
+            low = min(height[left], height[right])
+            best = max(best, low * (right - left))
+            if height[left] < height[right]:
+                left += 1
+            else:
+                right -= 1
+        return best
+```
+
+The area uses `right - left`, the distance between the walls, not the number of walls.
+
+## Why it works
+
+Invariant: every pair we skipped is no better than one we measured. Each move throws away one wall, together with all the pairs it could still have formed, and those were all narrower with the same limit.
+
+```text
+n = 100,000 → every pair ~5 billion checks · this way ~100,000
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Container With Most Water → “Move the shorter wall.”** The shorter wall limits the water, so it is the only one worth replacing.
+
+🔁 **Try this:** which wall do you move when both are the same height? Does it matter?
+
+Related: [3Sum](/posts/leetcode/3sum) · [Trapping Rain Water](/posts/leetcode/trapping-rain-water) · [Two Sum II - Input Array Is Sorted](/posts/leetcode/two-sum-ii-input-array-is-sorted)

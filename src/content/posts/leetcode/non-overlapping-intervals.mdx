@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 435. Non-overlapping Intervals"
+date: "2026-12-31"
+description: "Always keep the interval that ends first, because it leaves the most room. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Intervals", "Greedy", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Keep whatever ends first.”
+
+## The problem — 20 seconds
+
+`intervals = [[1, 2], [2, 3], [3, 4], [1, 3]]` → `1`. Remove `[1, 3]` and the rest fits.
+
+What is the smallest number of intervals you have to remove so that none overlap? Touching at a point is fine.
+
+[Original on LeetCode](https://leetcode.com/problems/non-overlapping-intervals/)
+
+You are at a festival with one stage pass and want to see **as many shows as possible**. Which one do you go to first? Not the one that *starts* first, because it may run all day. The one that is **over** first.
+
+## Your first instinct
+
+Try all selections:
+
+```python
+for keep in range(len(intervals), 0, -1):
+    for chosen in combinations(intervals, keep):
+        if no_overlap(chosen):
+            return len(intervals) - keep
+```
+
+That is 2ⁿ selections. And sorting by start or by length and picking greedily gives wrong answers: a short show in the middle can ruin two others.
+
+## The turning point
+
+Compare two shows that you could go to next. The one that ends earlier leaves **more** of the day. Whatever you could still see after the later one, you can also see after the earlier one. So choosing the earliest end is never worse.
+
+Sort by end. Go through the list and keep each interval that starts at or after the end of the last one you kept. All others are the ones to remove.
+
+## Watch it work
+
+Press **Play**. The rows are sorted by their end.
+
+<ProblemVisualizer slug="non-overlapping-intervals" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+        removed = 0
+        free_from = float("-inf")
+        for start, end in sorted(intervals, key=lambda interval: interval[1]):
+            if start >= free_from:
+                free_from = end  # keep it
+            else:
+                removed += 1
+        return removed
+```
+
+`>=` allows touching: `[1, 2]` and `[2, 3]` both stay.
+
+## Why it works
+
+Take any best selection and look at its first interval. Swap it for the one with the earliest end overall. That still fits, and the number stays the same. Repeat for the next, and you arrive at exactly the greedy choice. So greedy keeps as many as the best.
+
+```text
+n intervals, sorted once
+Time O(n log n), space O(n) for the sorted copy.
+```
+
+## 🧠 Remember
+
+> **Non-overlapping Intervals → “Keep whatever ends first.”** Fewest removed is the same as most kept.
+
+🔁 **Try this:** which arrow positions burst all balloons, if each balloon is an interval? What is the link to this problem?
+
+Related: [Merge Intervals](/posts/leetcode/merge-intervals) · [Meeting Rooms](/posts/leetcode/meeting-rooms) · [Meeting Rooms II](/posts/leetcode/meeting-rooms-ii)

@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 17. Letter Combinations of a Phone Number"
+date: "2026-12-31"
+description: "One digit per level, one branch per letter on its key. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Backtracking", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One digit per level, one letter per branch.”
+
+## The problem — 20 seconds
+
+`digits = "23"` → `["ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"]`.
+
+On an old phone keyboard, 2 stands for `abc`, 3 for `def`, and so on. Return all letter combinations that the digits could mean. An empty input gives an empty list.
+
+[Original on LeetCode](https://leetcode.com/problems/letter-combinations-of-a-phone-number/)
+
+For two digits you'd write two nested loops. For three, three loops. **And for a number of digits you don't know yet?** You need a loop whose depth can change, and that is what recursion is.
+
+## Your first instinct
+
+Write the loops out:
+
+```python
+for a in keys[digits[0]]:
+    for b in keys[digits[1]]:
+        found.append(a + b)
+```
+
+This is right for exactly two digits. For each other length you would need different code.
+
+## The turning point
+
+Each level of the recursion takes care of **one digit**: go through its letters, add one, let the next level do the rest, and take it off again.
+
+When there is a letter for every digit, the word is finished.
+
+Every combination is a path from the top to the bottom of this tree, and since each level picks a different letter, no path appears twice.
+
+## Watch it work
+
+Press **Play**. The word grows and shrinks at the end.
+
+<ProblemVisualizer slug="letter-combinations-of-a-phone-number" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+KEYS = {
+    "2": "abc", "3": "def", "4": "ghi", "5": "jkl",
+    "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz",
+}
+
+class Solution:
+    def letterCombinations(self, digits: str) -> List[str]:
+        if not digits:
+            return []
+        found: List[str] = []
+
+        def spell(i: int, word: str) -> None:
+            if i == len(digits):
+                found.append(word)
+                return
+            for letter in KEYS[digits[i]]:
+                spell(i + 1, word + letter)
+
+        spell(0, "")
+        return found
+```
+
+Because `word + letter` creates a new string, there is nothing to undo. The empty input needs its own line. Otherwise the result would be `[""]`: one word with no letters.
+
+`itertools.product` does the same job in one line, if you are allowed to use it.
+
+## Why it works
+
+Each combination is one choice per digit, and each choice is tried exactly once at its level. So all are found, without duplicates.
+
+```text
+n digits with up to 4 letters each
+Time O(n × 4ⁿ), space O(n) besides the result.
+```
+
+## 🧠 Remember
+
+> **Letter Combinations of a Phone Number → “One digit per level, one letter per branch.”** If the number of nested loops isn't known, use recursion.
+
+🔁 **Try this:** write it without recursion, by extending a list of words digit by digit.
+
+Related: [Subsets](/posts/leetcode/subsets) · [Permutations](/posts/leetcode/permutations) · [Combination Sum](/posts/leetcode/combination-sum)

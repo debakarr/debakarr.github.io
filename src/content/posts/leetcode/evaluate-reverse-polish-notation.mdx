@@ -1,0 +1,97 @@
+---
+title: "[LeetCode] 150. Evaluate Reverse Polish Notation"
+date: "2026-12-31"
+description: "Numbers wait on the stack, an operator takes the last two and puts back the result. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Stack", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Numbers wait, operators take two.”
+
+## The problem — 20 seconds
+
+`["2", "1", "+", "3", "*"]` → `9`, meaning `(2 + 1) * 3`.
+
+In this notation the operator comes **after** its two numbers. Division drops the fraction and rounds toward zero.
+
+[Original on LeetCode](https://leetcode.com/problems/evaluate-reverse-polish-notation/)
+
+Read `4 13 5 / +` aloud, as if you were cooking: *Take 4. Take 13. Take 5. Now divide.* **Divide what?** The two things you picked up last. Put the result back on the table and go on.
+
+```text
+4        → table: 4
+13       → 4 13
+5        → 4 13 5
+/        → 4 2       13 / 5
++        → 6
+```
+
+## Your first instinct
+
+Search the list for the first operator, compute it, replace the three tokens, and start again:
+
+```python
+while len(tokens) > 1:
+    i = next(i for i, t in enumerate(tokens) if t in "+-*/")
+    tokens[i - 2 : i + 1] = [apply(tokens[i], tokens[i - 2], tokens[i - 1])]
+```
+
+This gives the right result. But each round searches from the start and moves the rest of the list: O(n²).
+
+## The turning point
+
+An operator always needs the two **most recent** results. “Most recent first” is just what a stack does. So read once from left to right:
+
+- number: push it
+- operator: pop two, compute, push the result
+
+## Watch it work
+
+Press **Play**. Watch which of the two numbers comes first.
+
+<ProblemVisualizer slug="evaluate-reverse-polish-notation" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def evalRPN(self, tokens: List[str]) -> int:
+        apply = {
+            "+": lambda a, b: a + b,
+            "-": lambda a, b: a - b,
+            "*": lambda a, b: a * b,
+            "/": lambda a, b: int(a / b),  # toward zero
+        }
+        stack: List[int] = []
+        for token in tokens:
+            if token in apply:
+                right, left = stack.pop(), stack.pop()
+                stack.append(apply[token](left, right))
+            else:
+                stack.append(int(token))
+        return stack[0]
+```
+
+Two traps. The first number you pop is the **right** one, which matters for `-` and `/`. And `//` rounds down, so `-7 // 2` is `-4`, while the task wants `-3`.
+
+## Why it works
+
+After each token, the stack holds the results of all finished parts that still wait for an operator, in reading order. In a valid expression, exactly one is left at the end: the answer.
+
+```text
+n tokens, one step each
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Evaluate Reverse Polish Notation → “Numbers wait, operators take two.”** The order of the tokens already does the work of brackets.
+
+🔁 **Try this:** go the other way and turn `(2 + 1) * 3` into this notation. What does the stack hold then?
+
+Related: [Valid Parentheses](/posts/leetcode/valid-parentheses) · [Min Stack](/posts/leetcode/min-stack) · [Daily Temperatures](/posts/leetcode/daily-temperatures)

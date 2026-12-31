@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 155. Min Stack"
+date: "2026-12-31"
+description: "Store the minimum so far next to every value, and pop both together. Interactive walkthrough + typed Python, all O(1)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Stack", "Design", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Each plate remembers the lowest below it.”
+
+## The problem — 20 seconds
+
+Build a stack with `push`, `pop`, `top` and also `getMin`, which returns the smallest value in it. Every call must take constant time.
+
+```text
+push 5, push 2, push 7   getMin → 2
+pop, pop                 getMin → 5
+```
+
+[Original on LeetCode](https://leetcode.com/problems/min-stack/)
+
+The 2 is popped. **How do you know that the minimum is now 5 again?** You would have to search. Unless you wrote it down at the time when 5 *was* the minimum.
+
+## Your first instinct
+
+Keep the minimum in one variable:
+
+```python
+def push(self, val):
+    self.stack.append(val)
+    self.minimum = min(self.minimum, val)
+```
+
+That works until the minimum itself is popped. Then you have to go through the whole stack for the next one: O(n).
+
+## The turning point
+
+A stack has a handy property: when a value is on top, everything **below it is exactly as it was** when it was pushed. So the minimum up to that point is also the same as it was then.
+
+So store it with the value: `(value, minimum so far)`. When you pop, the old minimum shows up again by itself.
+
+## Watch it work
+
+Press **Play**. The small number in each cell is the minimum from there down.
+
+<ProblemVisualizer slug="min-stack" />
+
+## What the code is really saying
+
+```python
+from typing import List, Tuple
+
+class MinStack:
+    def __init__(self) -> None:
+        self.stack: List[Tuple[int, int]] = []  # (value, minimum so far)
+
+    def push(self, val: int) -> None:
+        low = min(val, self.stack[-1][1]) if self.stack else val
+        self.stack.append((val, low))
+
+    def pop(self) -> None:
+        self.stack.pop()
+
+    def top(self) -> int:
+        return self.stack[-1][0]
+
+    def getMin(self) -> int:
+        return self.stack[-1][1]
+```
+
+There is no special case for duplicates. If 2 is pushed twice and popped once, the minimum is still 2, because the lower entry says so.
+
+## Why it works
+
+Each entry holds the minimum of itself and everything below it. That part of the stack can't change while the entry is there, so the note stays true for as long as you can read it.
+
+```text
+every call looks at the top entry only
+Time O(1) per call, space O(n).
+```
+
+## 🧠 Remember
+
+> **Min Stack → “Each plate remembers the lowest below it.”** Save the answer together with the state it belongs to.
+
+🔁 **Try this:** can you save space by storing the minimum only when it changes?
+
+Related: [Valid Parentheses](/posts/leetcode/valid-parentheses) · [Sliding Window Maximum](/posts/leetcode/sliding-window-maximum) · [Daily Temperatures](/posts/leetcode/daily-temperatures)

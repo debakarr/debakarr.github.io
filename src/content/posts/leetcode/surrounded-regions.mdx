@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 130. Surrounded Regions"
+date: "2026-12-31"
+description: "Find the cells that are safe, starting at the edge, and flip everything else. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Graph", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Start at the edge and save what you reach.”
+
+## The problem — 20 seconds
+
+Change every group of `O` that is completely surrounded by `X` into `X`. Groups that touch the edge of the board stay.
+
+```text
+X X X X        X X X X
+X O O X        X X X X
+X X O X   →    X X X X
+X O X X        X O X X     ← touches the edge, stays
+```
+
+[Original on LeetCode](https://leetcode.com/problems/surrounded-regions/)
+
+You are looking at a group in the middle. To be sure that it is surrounded, you'd have to walk through **all** of it, and only then do you know. But how do you spot a group that is *not* surrounded? It has a cell at the edge. **So where should you start?**
+
+## Your first instinct
+
+Go through each group, note its cells, and check whether one of them is on the edge:
+
+```python
+for group in groups_of("O"):
+    if not any(on_edge(cell) for cell in group):
+        flip(group)
+```
+
+That is right and also O(R × C). You just have to do more bookkeeping: collect the cells first, decide, then go through them again.
+
+## The turning point
+
+Turn the question round. The free groups are easy to find: start from each `O` **on the edge** and flood from there. Whatever you reach is safe. Mark it, for example with `S`.
+
+Then go over the board once more: every `O` that is left was reached by nobody, so it is surrounded. Flip it. Every `S` becomes an `O` again.
+
+## Watch it work
+
+Press **Play**. First the edge is saved, then the rest flips.
+
+<ProblemVisualizer slug="surrounded-regions" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def solve(self, board: List[List[str]]) -> None:
+        rows, cols = len(board), len(board[0])
+        stack = [
+            (r, c)
+            for r in range(rows)
+            for c in range(cols)
+            if r in (0, rows - 1) or c in (0, cols - 1)
+        ]
+        while stack:
+            r, c = stack.pop()
+            if 0 <= r < rows and 0 <= c < cols and board[r][c] == "O":
+                board[r][c] = "S"  # safe
+                stack += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+
+        for row in board:
+            for c, cell in enumerate(row):
+                row[c] = "O" if cell == "S" else "X"
+```
+
+The stack takes any cell without asking. Whether it is on the board and holds an `O` is checked in one single place, when it is taken out.
+
+## Why it works
+
+A group touches the edge exactly when the flood from the edge reaches it, and then it reaches all of it. So after the flood, `S` marks precisely the free cells, and each `O` left over is surrounded.
+
+```text
+R × C cells, each marked at most once
+Time O(R × C), space O(R × C).
+```
+
+## 🧠 Remember
+
+> **Surrounded Regions → “Start at the edge and save what you reach.”** If “trapped” is hard to check, look for “free”.
+
+🔁 **Try this:** count the land cells from which you can't walk off the board. What is different?
+
+Related: [Number of Islands](/posts/leetcode/number-of-islands) · [Pacific Atlantic Water Flow](/posts/leetcode/pacific-atlantic-water-flow) · [Max Area of Island](/posts/leetcode/max-area-of-island)

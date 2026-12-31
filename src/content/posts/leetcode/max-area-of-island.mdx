@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 695. Max Area of Island"
+date: "2026-12-31"
+description: "Flood each island once and count its cells on the way. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Graph", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Flood it, count it, keep the largest.”
+
+## The problem — 20 seconds
+
+`1` is land, `0` is water. An island is made of land cells that touch above, below, left or right. Return the area of the largest one, or 0 if there is none.
+
+```text
+1 1 0 0
+0 1 0 1      → 3 on the left, 4 on the right: 4
+0 0 0 1
+0 0 1 1
+```
+
+[Original on LeetCode](https://leetcode.com/problems/max-area-of-island/)
+
+You are standing on a land cell and want to know how big your island is. **Ask your neighbours.** Each says how much land lies behind it, and you add 1 for yourself. Only one thing must not happen: that a cell is counted twice.
+
+## Your first instinct
+
+Start a flood fill from every land cell, each with a fresh set of visited cells:
+
+```python
+return max(area_from(cell) for cell in land_cells)
+```
+
+Correct, but an island with 1,000 cells is measured 1,000 times, once from each of them.
+
+## The turning point
+
+Every cell belongs to **one** island. So once an island is measured, you never need to look at it again. Mark its cells for good: sink each land cell as soon as it is counted.
+
+Then every cell is visited once, and the water stops the flood fill by itself.
+
+## Watch it work
+
+Press **Play**. Counted land sinks, and the area grows.
+
+<ProblemVisualizer slug="max-area-of-island" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maxAreaOfIsland(self, grid: List[List[int]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+
+        def area(r: int, c: int) -> int:
+            if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] == 0:
+                return 0
+            grid[r][c] = 0  # sink it, so it is counted once
+            return 1 + area(r + 1, c) + area(r - 1, c) + area(r, c + 1) + area(r, c - 1)
+
+        return max(area(r, c) for r in range(rows) for c in range(cols))
+```
+
+Sink the cell **before** asking the neighbours. Otherwise they ask you, you ask them, and it never ends.
+
+This changes the input. If that isn't allowed, use a set of visited cells instead.
+
+## Why it works
+
+`area` returns the number of land cells that can be reached and haven't been counted. The first cell of an island gets the whole island, and all others return 0 after that. So the maximum is right.
+
+```text
+R × C cells, each sunk at most once
+Time O(R × C), space O(R × C) for the recursion at worst.
+```
+
+## 🧠 Remember
+
+> **Max Area of Island → “Flood it, count it, keep the largest.”** The same flood fill, with a number as the result.
+
+🔁 **Try this:** you may turn one water cell into land. How large can the largest island get?
+
+Related: [Number of Islands](/posts/leetcode/number-of-islands) · [Surrounded Regions](/posts/leetcode/surrounded-regions) · [Pacific Atlantic Water Flow](/posts/leetcode/pacific-atlantic-water-flow)

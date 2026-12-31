@@ -1,0 +1,107 @@
+---
+title: "[LeetCode] 143. Reorder List"
+date: "2026-12-31"
+description: "Find the middle, reverse the second half, then zip the halves together. Three small jobs, one interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Halve, reverse, zip.”
+
+## The problem — 20 seconds
+
+`1 → 2 → 3 → 4 → 5` becomes `1 → 5 → 2 → 4 → 3`.
+
+Rearrange the list as first, last, second, second to last, and so on. Move the nodes, not the values.
+
+[Original on LeetCode](https://leetcode.com/problems/reorder-list/)
+
+You need nodes from the **back**, and a linked list only walks forward. How do you make the back half walk the other way?
+
+```text
+halve    1 → 2 → 3      4 → 5
+reverse  1 → 2 → 3      5 → 4
+zip      1 → 5 → 2 → 4 → 3
+```
+
+## Your first instinct
+
+Put all nodes in an array, where the back is easy to reach:
+
+```python
+nodes = to_array(head)
+i, j = 0, len(nodes) - 1
+while i < j:
+    # link nodes[i] → nodes[j] → nodes[i + 1], then step inwards
+    ...
+```
+
+This is correct and O(n), but it keeps a second copy of every pointer. The list can do this by itself.
+
+## The turning point
+
+Look at the answer again: it alternates between the front half in order and the back half **in reverse order**. So make those two lists and zip them.
+
+You already know all the parts:
+
+1. Slow and fast pointers find the middle.
+2. Reversing a list is three pointers: save, flip, advance.
+3. Zipping is a merge that never has to compare.
+
+## Watch it work
+
+Press **Play** and watch the three phases follow each other.
+
+<ProblemVisualizer slug="reorder-list" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def reorderList(self, head: Optional[ListNode]) -> None:
+        if not head:
+            return
+        slow = fast = head
+        while fast.next and fast.next.next:
+            slow = slow.next
+            fast = fast.next.next
+
+        curr, slow.next = slow.next, None  # cut the list in two
+        prev = None
+        while curr:
+            curr.next, prev, curr = prev, curr, curr.next
+
+        first, second = head, prev
+        while second:
+            first.next, first = second, first.next
+            second.next, second = first, second.next
+```
+
+The cut (`slow.next = None`) is easy to forget. Without it, the front half still leads into the back half and you build a loop.
+
+## Why it works
+
+After step 1 the front half is as long as the back half, or one longer. So when the back runs out, at most one front node is left, and it is already in place at the end.
+
+```text
+n / 2 steps to halve, n / 2 to reverse, n / 2 to zip
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Reorder List → “Halve, reverse, zip.”** A hard rewiring is often three easy ones in a row.
+
+🔁 **Try this:** use the same first two steps to check whether a list is a palindrome.
+
+Related: [Reverse Linked List](/posts/leetcode/reverse-linked-list) · [Linked List Cycle](/posts/leetcode/linked-list-cycle) · [Merge Two Sorted Lists](/posts/leetcode/merge-two-sorted-lists)

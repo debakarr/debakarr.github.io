@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 312. Burst Balloons"
+date: "2026-12-31"
+description: "Choose the balloon that bursts last, and both sides become independent. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Which one bursts last?”
+
+## The problem — 20 seconds
+
+`nums = [3, 1, 5, 8]` → `167`.
+
+If you burst a balloon, you get `left × own × right`, and its two neighbours move together. Beyond the ends, 1 counts. In what order do you earn the most?
+
+```text
+3 1 5 8 → burst 1: 3×1×5 = 15
+3 5 8   → burst 5: 3×5×8 = 120
+3 8     → burst 3: 1×3×8 = 24
+8       → burst 8: 1×8×1 = 8      together 167
+```
+
+[Original on LeetCode](https://leetcode.com/problems/burst-balloons/)
+
+You want to divide the problem into a left and a right part. If you burst the 5 **first**, the 1 and the 8 become neighbours, and the two sides now depend on each other. **What if the 5 stays until the very end?** Then it stands like a wall between the two sides, and neither ever touches the other.
+
+## Your first instinct
+
+Try every order:
+
+```python
+def best(balloons):
+    return max(
+        left * balloons[i] * right + best(balloons[:i] + balloons[i + 1 :])
+        for i in range(len(balloons))
+    )
+```
+
+That is n! orders. Even if you remember results, there are 2ⁿ different groups of balloons that may be left.
+
+## The turning point
+
+Put a 1 at each end. Now look at the balloons strictly **between** two walls, `lo` and `hi`. One of them, `k`, bursts last. At that moment only the walls are next to it, so it earns `lo × k × hi`. And before that, both sides were cleared, each between its own two walls:
+
+`best(lo, hi) = best(lo, k) + lo × k × hi + best(k, hi)`
+
+Try each `k`. The questions are just pairs of walls, so there are only about n²/2 of them. Solve the narrow gaps first.
+
+## Watch it work
+
+Press **Play**. The gaps get wider, and each uses the answers of narrower ones.
+
+<ProblemVisualizer slug="burst-balloons" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maxCoins(self, nums: List[int]) -> int:
+        walls = [1] + nums + [1]
+        n = len(walls)
+        best = [[0] * n for _ in range(n)]
+        for gap in range(2, n):  # narrow gaps first
+            for lo in range(n - gap):
+                hi = lo + gap
+                best[lo][hi] = max(
+                    best[lo][k] + walls[lo] * walls[k] * walls[hi] + best[k][hi]
+                    for k in range(lo + 1, hi)
+                )
+        return best[0][n - 1]
+```
+
+`lo` and `hi` themselves are **not** burst. They are the walls. That is why `gap` starts at 2: only then is there something between them.
+
+## Why it works
+
+In every order, exactly one balloon in the gap is the last. We try each of them. As it stays to the end, what happens on its left can't influence the right, so both sides can be made as good as possible on their own.
+
+```text
+about n²/2 gaps, up to n choices each
+Time O(n³), space O(n²).
+```
+
+## 🧠 Remember
+
+> **Burst Balloons → “Which one bursts last?”** If the first decision tangles everything up, start with the last.
+
+🔁 **Try this:** what is the best order in which to multiply a chain of matrices? What is the “last” step there?
+
+Related: [Coin Change](/posts/leetcode/coin-change) · [House Robber](/posts/leetcode/house-robber) · [Regular Expression Matching](/posts/leetcode/regular-expression-matching)

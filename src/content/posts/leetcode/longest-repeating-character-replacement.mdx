@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 424. Longest Repeating Character Replacement"
+date: "2026-12-31"
+description: "A window is fixable while the letters that are not the majority number at most k. Interactive sliding window + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Sliding Window", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Window size minus the majority is the repair bill.”
+
+## The problem — 20 seconds
+
+`s = "AABABBA"`, `k = 1` → `4`.
+
+You may change at most `k` letters. How long can the longest stretch of one repeated letter get?
+
+[Original on LeetCode](https://leetcode.com/problems/longest-repeating-character-replacement/)
+
+Look at one window, say `AABA`. **What is the cheapest way to make it all the same?** Keep the most common letter and repaint the rest.
+
+```text
+AABA → keep A (3 of 4) → repaint 1 → fine for k = 1
+AABAB → keep A (3 of 5) → repaint 2 → too many
+```
+
+## Your first instinct
+
+Check every window:
+
+```python
+for i in range(len(s)):
+    for j in range(i, len(s)):
+        window = s[i : j + 1]
+        if len(window) - max(Counter(window).values()) <= k:
+            best = max(best, len(window))
+```
+
+O(n²) windows, and each one is counted from scratch. Neighbouring windows differ by a single letter, so nearly all of that counting is repeated.
+
+## The turning point
+
+The repair bill for a window is `size − count of its most common letter`. That is the only rule.
+
+So slide. Let the right edge take in one letter at a time. If the bill goes over `k`, let go of one letter on the left. The window never needs to shrink further, because we only care about finding a **longer** one.
+
+## Watch it work
+
+Press **Play** and compare “repairs” with `k`. When it goes over, the left edge moves one step.
+
+<ProblemVisualizer slug="longest-repeating-character-replacement" />
+
+## What the code is really saying
+
+```python
+from collections import defaultdict
+from typing import DefaultDict
+
+class Solution:
+    def characterReplacement(self, s: str, k: int) -> int:
+        count: DefaultDict[str, int] = defaultdict(int)
+        left = most = 0
+        for right, ch in enumerate(s):
+            count[ch] += 1
+            most = max(most, count[ch])
+            if right - left + 1 - most > k:
+                count[s[left]] -= 1
+                left += 1
+        return len(s) - left
+```
+
+`most` is the highest count any window has had so far. It can be out of date after we drop a letter, and that is fine: only a **higher** count can produce a longer window.
+
+The window never shrinks, so its final size is the answer: `len(s) - left`.
+
+## Why it works
+
+The window grows only when a window of that larger size really was affordable. Otherwise it slides along at the same size. So at the end its size is the largest one we ever proved.
+
+```text
+n = 100,000 → n steps, one count changed on each side
+Time O(n), space O(1) for 26 letters.
+```
+
+## 🧠 Remember
+
+> **Longest Repeating Character Replacement → “Window size minus the majority is the repair bill.”** Grow while you can afford the repairs, slide when you can't.
+
+🔁 **Try this:** why is it safe that `most` never goes down when the window moves?
+
+Related: [Longest Substring Without Repeating Characters](/posts/leetcode/longest-substring-without-repeating-characters) · [Minimum Window Substring](/posts/leetcode/minimum-window-substring) · [Permutation in String](/posts/leetcode/permutation-in-string)

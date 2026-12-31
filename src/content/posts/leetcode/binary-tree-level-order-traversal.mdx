@@ -1,0 +1,104 @@
+---
+title: "[LeetCode] 102. Binary Tree Level Order Traversal"
+date: "2026-12-31"
+description: "A queue holds one whole level at a time. Read its size first, then empty exactly that many. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Freeze the size, then serve the queue.”
+
+## The problem — 20 seconds
+
+```text
+    3
+   / \
+  9  20       → [[3], [9, 20], [15, 7]]
+    /  \
+   15   7
+```
+
+Return the values level by level, from left to right.
+
+[Original on LeetCode](https://leetcode.com/problems/binary-tree-level-order-traversal/)
+
+Imagine a queue at a counter. Everyone who is served sends their two children to the **back** of the line. If you serve them in order, who comes up next? First all children, then all grandchildren.
+
+## Your first instinct
+
+Go down recursively and carry the depth along:
+
+```python
+def visit(node, depth):
+    if depth == len(levels):
+        levels.append([])
+    levels[depth].append(node.val)
+    ...
+```
+
+That works, and it is a valid answer. But it dives to the bottom left first and only sorts things into levels afterwards. The problem asks for levels, so let's *walk* in levels.
+
+## The turning point
+
+A queue gives the right order for free. The only thing missing is where one level **ends**.
+
+Look at the queue at the moment a level begins: it contains that whole level and nothing else. So write down its size, serve exactly that many, and everything that joined in the meantime is the next level.
+
+## Watch it work
+
+Press **Play**. The queue always contains one level, plus the children that have already been added.
+
+<ProblemVisualizer slug="binary-tree-level-order-traversal" />
+
+## What the code is really saying
+
+```python
+from collections import deque
+from typing import List, Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+        if not root:
+            return []
+        levels: List[List[int]] = []
+        queue = deque([root])
+        while queue:
+            level = []
+            for _ in range(len(queue)):  # the size is read once, before we add children
+                node = queue.popleft()
+                level.append(node.val)
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+            levels.append(level)
+        return levels
+```
+
+Use a `deque`. `list.pop(0)` moves every remaining element, which makes the whole thing O(n²).
+
+## Why it works
+
+Invariant: when the `while` starts, the queue holds exactly one level, from left to right. Serving all of it adds exactly their children, in order, which is the next level.
+
+```text
+n nodes, each joins and leaves the queue once
+Time O(n), space O(w), where w is the widest level.
+```
+
+## 🧠 Remember
+
+> **Binary Tree Level Order Traversal → “Freeze the size, then serve the queue.”** A queue visits near things before far things.
+
+🔁 **Try this:** return the levels from the bottom up, or in zigzag order. How little has to change?
+
+Related: [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Binary Tree Right Side View](/posts/leetcode/binary-tree-right-side-view) · [Number of Islands](/posts/leetcode/number-of-islands)

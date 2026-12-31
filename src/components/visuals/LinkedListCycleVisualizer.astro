@@ -1,0 +1,78 @@
+---
+// Step-through visual for LeetCode 141: slow and fast runners on a linked list.
+import StepPlayer from './StepPlayer.astro';
+import { cyclePresets } from './leetcodeSteps';
+---
+
+<StepPlayer
+  name="linked-list-cycle"
+  kicker="Fast and slow pointers"
+  title="Can the fast runner be caught?"
+  presets={cyclePresets.map((p) => p.label)}
+  code={[
+    'slow = fast = head',
+    'while fast and fast.next:',
+    '    slow, fast = slow.next, fast.next.next',
+    '    if slow is fast: return True',
+    'return False',
+  ]}
+  quiz={{
+    question: 'Once both are in the loop, how does the gap change per round?',
+    options: ['It shrinks by 1', 'It is random', 'It stays the same'],
+    answer: 0,
+    right: 'Correct. It shrinks by exactly 1, so fast can never jump over slow.',
+    wrong: 'Not quite. Fast gains two steps while slow gains one, so the gap closes by 1.',
+  }}
+  hook="“If there is a loop, the fast one laps the slow one.”"
+>
+  <strong>S</strong> moves one node at a time, <strong>F</strong> moves two. On a straight track F just leaves. On a loop it comes back around.
+</StepPlayer>
+
+<script>
+  import { mountPlayers } from './stepPlayer';
+  import { cyclePresets, cycleSteps } from './leetcodeSteps';
+
+  const GAP = 62;
+  const Y = 62;
+  const x = (i: number) => 26 + i * GAP;
+
+  mountPlayers('linked-list-cycle', cyclePresets, cycleSteps, (step, { values, pos }) => {
+    const last = values.length - 1;
+    const slots = pos < 0 ? values.length + 1 : values.length;
+    const nodes = values
+      .map((value, i) => {
+        const met = step.answer === true && i === step.slow;
+        const arrow = i < last || pos < 0 ? `<path class="cycleviz-link" d="M${x(i) + 19} ${Y} H${x(i + 1) - 24}" marker-end="url(#cycleviz-arrow)"/>` : '';
+        return `<g>${arrow}<circle class="cycleviz-node ${met ? 'is-ok' : ''}" cx="${x(i)}" cy="${Y}" r="18"/><text x="${x(i)}" y="${Y + 5}">${value}</text></g>`;
+      })
+      .join('');
+    const tail =
+      pos < 0
+        ? `<text class="cycleviz-none" x="${x(last + 1)}" y="${Y + 5}">None</text>`
+        : `<path class="cycleviz-link is-back" d="M${x(last)} ${Y + 19} C${x(last)} ${Y + 62} ${x(pos)} ${Y + 62} ${x(pos)} ${Y + 25}" marker-end="url(#cycleviz-arrow)"/>`;
+    const runner = (name: string, at: number, dx: number) =>
+      `<g class="cycleviz-runner is-${name}" style="transform: translate(${x(at) + dx}px, 24px)"><circle r="11"/><text y="4.5">${name === 'slow' ? 'S' : 'F'}</text></g>`;
+    const at = (i: number) => (i > last ? 'None' : values[i]);
+    return `<p class="stepviz-label">slow = <strong>${at(step.slow)}</strong> · fast = <strong>${at(step.fast)}</strong></p>
+      <svg class="cycleviz-svg" viewBox="0 0 ${x(slots - 1) + 28} 116" style="max-width: ${(x(slots - 1) + 28) * 1.5}px" role="img" aria-label="Linked list with slow and fast pointers">
+        <defs><marker id="cycleviz-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="cycleviz-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+        ${nodes}${tail}${runner('slow', step.slow, -12)}${runner('fast', step.fast, 12)}
+      </svg>`;
+  });
+</script>
+
+<style is:global>
+  .cycleviz-svg { display: block; width: 100%; height: auto; }
+  .cycleviz-svg text { font-family: var(--font-mono); font-size: 14px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
+  .cycleviz-svg .cycleviz-none { font-size: 12px; fill: var(--ink-secondary); }
+  .cycleviz-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; transition: fill 0.3s, stroke 0.3s; }
+  .cycleviz-node.is-ok { stroke: var(--ok); fill: color-mix(in oklab, var(--ok) 25%, var(--surface)); }
+  .cycleviz-link { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .cycleviz-link.is-back { stroke-dasharray: 4 3; }
+  .cycleviz-head { fill: var(--muted); }
+  .cycleviz-runner { transition: transform 0.4s ease; }
+  .cycleviz-svg .cycleviz-runner text { font-size: 12px; }
+  .cycleviz-runner.is-slow circle { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+  .cycleviz-runner.is-fast circle { fill: var(--accent); }
+  .cycleviz-svg .cycleviz-runner.is-fast text { fill: var(--accent-ink); }
+</style>

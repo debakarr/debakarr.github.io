@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 45. Jump Game II"
+date: "2026-12-31"
+description: "All squares you can reach with the same number of jumps form one block. Count the blocks. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Count the blocks, not the jumps.”
+
+## The problem — 20 seconds
+
+`nums = [2, 3, 1, 1, 4]` → `2`: from square 0 to 1, then to 4.
+
+Each number is the longest jump you may take from that square. What is the smallest number of jumps to the last square? It can always be reached.
+
+[Original on LeetCode](https://leetcode.com/problems/jump-game-ii/)
+
+Sort the squares by the number of jumps they need:
+
+```text
+0 jumps: square 0
+1 jump:  squares 1, 2
+2 jumps: squares 3, 4   ← the goal
+```
+
+**What strikes you?** Each group is a connected block. And where does the next one end? At the farthest point that anyone in the current block can reach.
+
+## Your first instinct
+
+Always jump as far as possible:
+
+```python
+while i < len(nums) - 1:
+    i += nums[i]
+    jumps += 1
+```
+
+From the 2 you'd land on the 1 at square 2, and then need two more jumps. The shorter jump to the 3 was better. What counts isn't how far you get *now*, but how far you get *from there*.
+
+## The turning point
+
+Don't decide at all where to land. Walk through the current block and only note the **farthest point** that can be reached from any square in it. When you come to the end of the block, you need one more jump, and the next block goes up to that point.
+
+You never have to know which square was the right one. It was one of them.
+
+## Watch it work
+
+Press **Play**. Blue is the current block, and the counter goes up at its end.
+
+<ProblemVisualizer slug="jump-game-ii" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def jump(self, nums: List[int]) -> int:
+        jumps = 0
+        block_end = farthest = 0
+        for i in range(len(nums) - 1):
+            farthest = max(farthest, i + nums[i])
+            if i == block_end:
+                jumps += 1
+                block_end = farthest
+        return jumps
+```
+
+The loop stops **before** the last square. If the goal happens to be the end of a block, you'd otherwise count one jump too many.
+
+## Why it works
+
+Invariant: with `jumps` jumps, you can reach exactly the squares up to `block_end`. The next block goes as far as anyone in this one can jump, and that is `farthest`. So the count goes up only when it really has to.
+
+```text
+n squares, each looked at once
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Jump Game II → “Count the blocks, not the jumps.”** Breadth first search without a queue, because each ring is a range.
+
+🔁 **Try this:** which squares did the shortest route use? How do you find them afterwards?
+
+Related: [Jump Game](/posts/leetcode/jump-game) · [Min Cost Climbing Stairs](/posts/leetcode/min-cost-climbing-stairs) · [Word Ladder](/posts/leetcode/word-ladder)

@@ -1,0 +1,100 @@
+---
+title: "[LeetCode] 543. Diameter of Binary Tree"
+date: "2026-12-31"
+description: "The longest path bends at one node, so measure both sides there. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Left depth plus right depth, at every node.”
+
+## The problem — 20 seconds
+
+```text
+      1
+     / \
+    2   3        → 3, for the path 4 → 2 → 1 → 3
+   / \
+  4   5
+```
+
+The diameter is the length of the longest path between any two nodes, counted in **edges**. It doesn't have to go through the root.
+
+[Original on LeetCode](https://leetcode.com/problems/diameter-of-binary-tree/)
+
+Every path has a highest node, where it comes up on one side and goes down the other. **Suppose that is node 2. How long can the path get?** As far down as possible on the left, plus as far down as possible on the right.
+
+## Your first instinct
+
+Use the depth function you know, at every node:
+
+```python
+def diameter(node):
+    if not node:
+        return 0
+    here = depth(node.left) + depth(node.right)
+    return max(here, diameter(node.left), diameter(node.right))
+```
+
+Correct. But `depth` walks through the whole subtree, and then `diameter` does it again one level below. For a long chain, that is O(n²).
+
+## The turning point
+
+While it computes the depth, `depth` visits every node anyway, and at each one it already knows both sides. So it could simply note the sum **on the way**.
+
+One walk, two results: the function *returns* the depth, because that is what the parent needs. And it *records* left + right, because that is what we want to know.
+
+## Watch it work
+
+Press **Play**. The tag shows the depth a node reports. The second example bends below the root.
+
+<ProblemVisualizer slug="diameter-of-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:
+        best = 0
+
+        def depth(node: Optional[TreeNode]) -> int:
+            nonlocal best
+            if not node:
+                return 0
+            left, right = depth(node.left), depth(node.right)
+            best = max(best, left + right)
+            return 1 + max(left, right)
+
+        depth(root)
+        return best
+```
+
+`left + right` counts edges, because a depth of 1 on one side means exactly one step down to that side. There is no `+ 1` here.
+
+## Why it works
+
+Each path has exactly one highest node. When that node is visited, the longest path bending there is considered. So the maximum over all nodes is the longest path there is.
+
+```text
+n nodes, each visited once
+Time O(n), space O(h) for the recursion.
+```
+
+## 🧠 Remember
+
+> **Diameter of Binary Tree → “Left depth plus right depth, at every node.”** Return the depth, record the bend.
+
+🔁 **Try this:** return the path itself. What does each call have to hand up now?
+
+Related: [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Binary Tree Maximum Path Sum](/posts/leetcode/binary-tree-maximum-path-sum) · [Balanced Binary Tree](/posts/leetcode/balanced-binary-tree)

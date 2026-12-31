@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 518. Coin Change II"
+date: "2026-12-31"
+description: "Bring in one coin at a time and every combination is counted once. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Coins outside, amounts inside.”
+
+## The problem — 20 seconds
+
+`amount = 5`, `coins = [1, 2, 5]` → `4`: `5`, `2+2+1`, `2+1+1+1`, `1+1+1+1+1`.
+
+In how many ways can you pay the amount? You have as many of each coin as you like, and the **order doesn't matter**.
+
+[Original on LeetCode](https://leetcode.com/problems/coin-change-ii/)
+
+`1 + 2` and `2 + 1` are the same coins in your hand. How do you avoid counting them twice? **Sort the coins** as you lay them down: first all the 1s, then all the 2s, then all the 5s. Now each combination has just one form.
+
+## Your first instinct
+
+For each amount, ask which coin came last, and add up:
+
+```python
+for total in range(1, amount + 1):
+    for coin in coins:
+        ways[total] += ways[total - coin]
+```
+
+For an amount of 3 this gives three ways: `1+1+1`, `1+2`, `2+1`. The last two are counted separately. This solves a different problem, the one where order counts.
+
+## The turning point
+
+Swap the loops. Bring in the coins **one after the other**:
+
+1. With 1s only, there is one way for each amount.
+2. Now the 2s come in. For each amount: the ways without a 2, plus the ways where a 2 is on top, `ways[total − 2]`.
+3. Then the 5s, in the same way.
+
+After a coin is finished, it never comes up again. So a 1 can't be laid *after* a 2, and `2 + 1` doesn't exist.
+
+## Watch it work
+
+Press **Play**. With each coin, the whole row is updated from left to right.
+
+<ProblemVisualizer slug="coin-change-ii" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def change(self, amount: int, coins: List[int]) -> int:
+        ways = [1] + [0] * amount  # one way to pay nothing
+        for coin in coins:
+            for total in range(coin, amount + 1):
+                ways[total] += ways[total - coin]
+        return ways[amount]
+```
+
+The inner loop goes **upwards**. That way `ways[total - coin]` may already contain this coin, and it can be used several times. Going downwards, each coin would be used at most once.
+
+## Why it works
+
+After each coin, `ways[t]` is the number of combinations for `t` using only the coins so far. Each of them either has none of the current coin, which was the old value, or at least one: take it away, and a combination for `t − coin` is left.
+
+```text
+C coins × A amounts
+Time O(C × A), space O(A).
+```
+
+## 🧠 Remember
+
+> **Coin Change II → “Coins outside, amounts inside.”** The order of two loops decides whether you count combinations or sequences.
+
+🔁 **Try this:** what does the code count if each coin may be used only once?
+
+Related: [Coin Change](/posts/leetcode/coin-change) · [Combination Sum IV](/posts/leetcode/combination-sum-iv) · [Combination Sum](/posts/leetcode/combination-sum)

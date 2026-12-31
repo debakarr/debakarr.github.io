@@ -1,0 +1,102 @@
+---
+title: "[LeetCode] 39. Combination Sum"
+date: "2026-12-31"
+description: "Take a number again or move past it for good. That single rule avoids every duplicate. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Backtracking", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Take it again, or leave it for good.”
+
+## The problem — 20 seconds
+
+`candidates = [2, 3, 6, 7]`, `target = 7` → `[[2, 2, 3], [7]]`.
+
+Find every combination that adds up to `target`. A number may be used as often as you like. `[2, 2, 3]` and `[3, 2, 2]` count as the same one.
+
+[Original on LeetCode](https://leetcode.com/problems/combination-sum/)
+
+You are paying exactly 7 with an endless supply of 2, 3, 6 and 7 coins. Pick up the 2s first. **Do you want another 2, or are you done with 2s forever?**
+
+```text
+2 → 2 → 2 → 1 left, too little for anything ❌
+2 → 2 → 3 → 0 left ✅
+2 → 3 → 2 left, but we are done with 2s ❌
+```
+
+## Your first instinct
+
+At each step, try every number:
+
+```python
+def pay(left, path):
+    if left == 0:
+        found.append(path)
+    for coin in candidates:
+        if coin <= left:
+            pay(left - coin, path + [coin])
+```
+
+It finds `2,2,3`, `2,3,2` and `3,2,2`. All correct, all the same combination. You could remove the duplicates afterwards, but you have already done the work three times.
+
+## The turning point
+
+The duplicates come from going back to a number you had already passed. So make a rule: **choose in order**. You may repeat the current number or move on to a later one, but never go back.
+
+Then every combination can be built in exactly one way, in sorted order.
+
+If the candidates are sorted there is a bonus: once a number is too big, all later ones are too, and you can stop the loop.
+
+## Watch it work
+
+Press **Play**. The path grows, hits zero or gets stuck, and drops its last number to try the next one.
+
+<ProblemVisualizer slug="combination-sum" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:
+        candidates.sort()
+        found: List[List[int]] = []
+        path: List[int] = []
+
+        def pick(start: int, left: int) -> None:
+            if left == 0:
+                found.append(path[:])
+                return
+            for i in range(start, len(candidates)):
+                if candidates[i] > left:
+                    break  # the rest are even bigger
+                path.append(candidates[i])
+                pick(i, left - candidates[i])  # i, not i + 1: it may be used again
+                path.pop()
+
+        pick(0, target)
+        return found
+```
+
+Save `path[:]`, a copy. The same `path` list is reused all the time, and without the copy every answer would end up empty.
+
+## Why it works
+
+Every combination has exactly one sorted order, and the search builds only sorted ones. So each is found, and found once.
+
+```text
+at most target / smallest number levels deep
+Time exponential in that depth, space O(target / smallest) for the path.
+```
+
+## 🧠 Remember
+
+> **Combination Sum → “Take it again, or leave it for good.”** Never looking back is what prevents duplicates.
+
+🔁 **Try this:** each number may be used only once, and the input has repeats. Which duplicates appear now?
+
+Related: [Subsets](/posts/leetcode/subsets) · [Combination Sum II](/posts/leetcode/combination-sum-ii) · [Combination Sum IV](/posts/leetcode/combination-sum-iv)

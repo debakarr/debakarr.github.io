@@ -1,0 +1,85 @@
+---
+title: "[LeetCode] 338. Counting Bits"
+date: "2026-12-31"
+description: "Cut off the last bit and you get a number you have already counted. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Bit Manipulation", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Drop the last bit and look it up.”
+
+## The problem — 20 seconds
+
+`n = 5` → `[0, 1, 1, 2, 1, 2]`.
+
+For every number from 0 to `n`, count the 1s in its binary form.
+
+[Original on LeetCode](https://leetcode.com/problems/counting-bits/)
+
+Write down 13 and cover the last digit with your thumb:
+
+```text
+13 = 1 1 0 | 1
+     └ 6 ┘
+```
+
+What is still visible is 6, and you counted its 1s long ago. **So what do you have to add?** Only the digit under your thumb.
+
+## Your first instinct
+
+Count each number separately:
+
+```python
+return [bin(i).count("1") for i in range(n + 1)]
+```
+
+O(n log n), and quite fast. But every number is looked at from scratch, although the smaller ones already contain nearly the whole answer.
+
+## The turning point
+
+Shifting right by one, `i >> 1`, removes the last bit. The result is **smaller** than `i`, so its count is already in the table. The bit that fell off is `i & 1`.
+
+`ones[i] = ones[i >> 1] + (i & 1)`
+
+An even number has as many 1s as its half. An odd number has one more.
+
+## Watch it work
+
+Press **Play**. The blue cell is where the answer is looked up.
+
+<ProblemVisualizer slug="counting-bits" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def countBits(self, n: int) -> List[int]:
+        ones = [0] * (n + 1)
+        for i in range(1, n + 1):
+            ones[i] = ones[i >> 1] + (i & 1)
+        return ones
+```
+
+The brackets round `i & 1` are needed. `+` binds tighter than `&` in Python, so without them you would get something quite different.
+
+## Why it works
+
+The binary form of `i` is that of `i >> 1` with one more bit at the end. So the counts differ by exactly that bit. And `i >> 1` is less than `i` for every `i ≥ 1`, so the value we look up is always ready.
+
+```text
+n numbers, one lookup each
+Time O(n), space O(1) besides the result.
+```
+
+## 🧠 Remember
+
+> **Counting Bits → “Drop the last bit and look it up.”** Half the number has the same 1s, except perhaps the last.
+
+🔁 **Try this:** build the same table with `n & (n - 1)` in place of the shift.
+
+Related: [Number of 1 Bits](/posts/leetcode/number-of-1-bits) · [Climbing Stairs](/posts/leetcode/climbing-stairs) · [Reverse Bits](/posts/leetcode/reverse-bits)

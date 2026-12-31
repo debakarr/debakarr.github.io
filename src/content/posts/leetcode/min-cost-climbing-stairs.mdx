@@ -1,0 +1,84 @@
+---
+title: "[LeetCode] 746. Min Cost Climbing Stairs"
+date: "2026-12-31"
+description: "To stand on a step you came from one of two others, so take the cheaper one. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Cheaper of the two below, plus this one.”
+
+## The problem — 20 seconds
+
+`cost = [10, 15, 20]` → `15`. Start on step 1, pay 15, and jump over the top.
+
+Each step costs something when you stand on it. After that you climb one or two steps. You may start on step 0 or step 1. How cheaply do you get **past** the last step?
+
+[Original on LeetCode](https://leetcode.com/problems/min-cost-climbing-stairs/)
+
+You are at the top, looking back. **Where was your foot last?** On the last step or on the second to last. If you knew the cheapest way to have stood on each, you would just compare them.
+
+```text
+cost       10  15  20
+paid here  10  15  30     20 + min(10, 15)
+top = min(15, 30) = 15
+```
+
+## Your first instinct
+
+Always take the cheaper of the next two steps:
+
+```python
+i += 1 if cost[i + 1] < cost[i + 2] else 2
+```
+
+It sounds sensible but only looks one move ahead. A cheap step can lead to a place where both next ones are expensive.
+
+## The turning point
+
+Don't decide on the way up. Work out for **each** step what it costs at least to have stood on it: its own price plus the cheaper of the two before it.
+
+Nothing is guessed: when you get to a step, both values are final. And since you only ever look back two steps, two variables are enough.
+
+## Watch it work
+
+Press **Play**. The lower row shows the least you have paid when standing there.
+
+<ProblemVisualizer slug="min-cost-climbing-stairs" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def minCostClimbingStairs(self, cost: List[int]) -> int:
+        two_back = one_back = 0
+        for price in cost:
+            two_back, one_back = one_back, price + min(two_back, one_back)
+        return min(two_back, one_back)
+```
+
+The top lies **behind** the last step, so you can reach it from either of the last two. That is why there is a `min` at the end and not simply the last value.
+
+Starting with two zeros means that steps 0 and 1 are both free to start on.
+
+## Why it works
+
+Invariant: `one_back` and `two_back` are the least cost of having stood on the last two steps. Every way to a step goes through one of them, so the cheaper one plus the step's own price is the best possible.
+
+```text
+n steps, one comparison each
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Min Cost Climbing Stairs → “Cheaper of the two below, plus this one.”** Climbing stairs again, with a minimum instead of a sum.
+
+🔁 **Try this:** print the steps you used. What do you have to remember?
+
+Related: [Climbing Stairs](/posts/leetcode/climbing-stairs) · [House Robber](/posts/leetcode/house-robber) · [Jump Game II](/posts/leetcode/jump-game-ii)

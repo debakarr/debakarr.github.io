@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 235. Lowest Common Ancestor of a Binary Search Tree"
+date: "2026-12-31"
+description: "Walk down from the root until the two values want to go different ways. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Search Tree", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Walk down until they split.”
+
+## The problem — 20 seconds
+
+Find the lowest node that has both `p` and `q` below it. A node counts as its own descendant.
+
+```text
+        6
+      /   \
+     2     8        p = 2, q = 8 → 6
+    / \   / \       p = 2, q = 4 → 2
+   0   4 7   9
+```
+
+[Original on LeetCode](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/)
+
+Two people walk down from the root, each to their own node. They start together. **The answer is the last place where they are still together.**
+
+## Your first instinct
+
+Write down both paths and compare them:
+
+```python
+path_p = path_to(root, p)
+path_q = path_to(root, q)
+# the last node that both paths share
+```
+
+This works in any tree. But it stores two paths, and it never uses the fact that this is a *search* tree.
+
+## The turning point
+
+In a search tree you don't have to look for a node. Its value tells you which way to go.
+
+- Both values smaller than this node: they both go left, and so do you.
+- Both bigger: go right.
+- Otherwise they split here, or one of them **is** this node. This is the last shared place.
+
+## Watch it work
+
+Press **Play**. In the second example one node is the ancestor of the other, and the same rule catches it.
+
+<ProblemVisualizer slug="lowest-common-ancestor-of-a-binary-search-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def lowestCommonAncestor(self, root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode:
+        node = root
+        while True:
+            if p.val < node.val and q.val < node.val:
+                node = node.left
+            elif p.val > node.val and q.val > node.val:
+                node = node.right
+            else:
+                return node
+```
+
+There is no check for “`p` is this node”, because none is needed. If it is, then neither “both smaller” nor “both bigger” can be true.
+
+## Why it works
+
+As long as both values lie on the same side, everything on that side's path is a common ancestor, and going down gives a lower one. At the split, neither child has both nodes below it, so this is the lowest.
+
+```text
+one step per level
+Time O(h), space O(1).
+```
+
+## 🧠 Remember
+
+> **Lowest Common Ancestor of a Binary Search Tree → “Walk down until they split.”** In a search tree, values are directions.
+
+🔁 **Try this:** the tree is no longer a search tree. What does each subtree have to report back to you now?
+
+Related: [Kth Smallest Element in a BST](/posts/leetcode/kth-smallest-element-in-a-bst) · [Validate Binary Search Tree](/posts/leetcode/validate-binary-search-tree) · [Binary Search](/posts/leetcode/binary-search)

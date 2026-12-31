@@ -1,0 +1,78 @@
+---
+title: "[LeetCode] 647. Palindromic Substrings"
+date: "2026-12-31"
+description: "Every step outward from a middle that still matches is one more palindrome. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Count each step outward.”
+
+## The problem — 20 seconds
+
+`s = "aaa"` → `6`: three times `a`, twice `aa`, once `aaa`.
+
+Count the substrings that are palindromes. The same text at another position counts again.
+
+[Original on LeetCode](https://leetcode.com/problems/palindromic-substrings/)
+
+From the middle of `aaa` you can see `a`, and one step further out, `aaa`. **Each step that still matches is another palindrome.** So you don't have to find them and then count them. Growing *is* counting.
+
+## Your first instinct
+
+Test all of them:
+
+```python
+return sum(s[i:j] == s[i:j][::-1] for i in range(len(s)) for j in range(i + 1, len(s) + 1))
+```
+
+One line and O(n³). Each check begins again from nothing, although knowing about the inner part would already settle most of the work.
+
+## The turning point
+
+A piece is a palindrome when its outer letters match **and** its inside is a palindrome. If you grow outward from a middle, you know the inside is fine, because you just came from there. One comparison is enough for each new palindrome.
+
+And the first mismatch ends that middle: nothing larger around it can work.
+
+## Watch it work
+
+Press **Play**. The counter goes up by one with every step outward.
+
+<ProblemVisualizer slug="palindromic-substrings" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def countSubstrings(self, s: str) -> int:
+        count = 0
+        for middle in range(len(s)):
+            for left, right in ((middle, middle), (middle, middle + 1)):
+                while left >= 0 and right < len(s) and s[left] == s[right]:
+                    count += 1
+                    left -= 1
+                    right += 1
+        return count
+```
+
+It is the same loop as for the longest palindrome. Only what you do at each step has changed.
+
+## Why it works
+
+Every palindrome has one middle, and is reached from that middle exactly once. So nothing is missed and nothing is counted twice.
+
+```text
+2n − 1 middles, at most n / 2 steps from each
+Time O(n²), space O(1).
+```
+
+## 🧠 Remember
+
+> **Palindromic Substrings → “Count each step outward.”** Growing from a middle finds every palindrome exactly once.
+
+🔁 **Try this:** can you do it with a table where each cell asks its inner neighbour?
+
+Related: [Longest Palindromic Substring](/posts/leetcode/longest-palindromic-substring) · [Valid Palindrome](/posts/leetcode/valid-palindrome) · [Palindrome Partitioning](/posts/leetcode/palindrome-partitioning)

@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 139. Word Break"
+date: "2026-12-31"
+description: "Mark every position you can reach with whole words, and see whether the end is one. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Which positions can I reach?”
+
+## The problem — 20 seconds
+
+`s = "applepenapple"`, `wordDict = ["apple", "pen"]` → `True`.
+
+Can `s` be cut into words from the list? Words may be used more than once.
+
+[Original on LeetCode](https://leetcode.com/problems/word-break/)
+
+Think of stepping stones. You stand at position 0, and each word is a jump of its own length, but only if its letters are written there. **Can you land exactly on the end?**
+
+```text
+0 —apple→ 5 —pen→ 8 —apple→ 13 = end ✅
+```
+
+## Your first instinct
+
+Take the first word that fits and carry on:
+
+```python
+while s:
+    word = next((w for w in words if s.startswith(w)), None)
+    if word is None:
+        return False
+    s = s[len(word):]
+```
+
+With `s = "cars"` and `["car", "ca", "rs"]` it takes `car`, is stuck with `s`, and says no. But `ca` + `rs` works. If you try all options with plain recursion instead, you solve the same rest of the text over and over.
+
+## The turning point
+
+Two different paths that arrive at position 5 face exactly the same rest. So it doesn't matter **how** you got there, only **that** you did.
+
+That leaves one yes/no per position. Position `end` is reachable if there is some reachable `start` with a word written between them.
+
+## Watch it work
+
+Press **Play**. Green stones can be reached. Try `cars`.
+
+<ProblemVisualizer slug="word-break" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def wordBreak(self, s: str, wordDict: List[str]) -> bool:
+        reach = [True] + [False] * len(s)
+        for end in range(1, len(s) + 1):
+            reach[end] = any(
+                len(word) <= end and reach[end - len(word)] and s.startswith(word, end - len(word))
+                for word in wordDict
+            )
+        return reach[len(s)]
+```
+
+`s.startswith(word, start)` compares in place, with no slicing. And `len(word) <= end` matters: without it, a negative index would quietly look at the other end of the list.
+
+## Why it works
+
+If `s[:end]` can be cut into words, there is a last word, and the text before it can be cut too. We check every possible last word at every position, from left to right, so nothing is missed.
+
+```text
+n positions × W words of up to L letters
+Time O(n × W × L), space O(n).
+```
+
+## 🧠 Remember
+
+> **Word Break → “Which positions can I reach?”** It only matters that you can get to a position, not how.
+
+🔁 **Try this:** return all sentences, not just yes or no. Why does it suddenly matter how you got there?
+
+Related: [Decode Ways](/posts/leetcode/decode-ways) · [Coin Change](/posts/leetcode/coin-change) · [Palindrome Partitioning](/posts/leetcode/palindrome-partitioning)

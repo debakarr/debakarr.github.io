@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 115. Distinct Subsequences"
+date: "2026-12-31"
+description: "At each match you may use the letter or leave it, so add both counts. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Matrix", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Match: use it or leave it, add both.”
+
+## The problem — 20 seconds
+
+`s = "rabbbit"`, `t = "rabbit"` → `3`. There are three ways to leave out one of the three `b`s.
+
+In how many ways can you delete letters from `s` so that `t` is left?
+
+[Original on LeetCode](https://leetcode.com/problems/distinct-subsequences/)
+
+Compare the last letters. `rabbbit` and `rabbit` both end in `t`. **What can you do with this `t`?** Use it for the `t` in the goal. Or leave it and hope for an earlier one. Both are allowed, so count both.
+
+And if the letters differ? Then the last letter of `s` is no use here, and leaving it out is the only option.
+
+## Your first instinct
+
+As recursion:
+
+```python
+def count(i, j):  # first i letters of s, first j of t
+    if j == 0:
+        return 1
+    if i == 0:
+        return 0
+    ways = count(i - 1, j)
+    if s[i - 1] == t[j - 1]:
+        ways += count(i - 1, j - 1)
+    return ways
+```
+
+That is already the solution. Only it calculates the same `(i, j)` again and again. With a string of equal letters it becomes exponential.
+
+## The turning point
+
+There are only `m × n` different questions. Write the answers into a table, row by row:
+
+- **Always**: the value from **above**. This letter of `s` is left out.
+- **If the letters match**: plus the value **diagonally** up-left. This letter is used.
+
+The first column is 1 everywhere: there is exactly one way to be left with nothing, which is to delete everything.
+
+## Watch it work
+
+Press **Play**. A match adds two numbers, everything else just copies from above.
+
+<ProblemVisualizer slug="distinct-subsequences" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def numDistinct(self, s: str, t: str) -> int:
+        rows, cols = len(s), len(t)
+        ways = [[1] + [0] * cols for _ in range(rows + 1)]
+        for i in range(1, rows + 1):
+            for j in range(1, cols + 1):
+                ways[i][j] = ways[i - 1][j]
+                if s[i - 1] == t[j - 1]:
+                    ways[i][j] += ways[i - 1][j - 1]
+        return ways[rows][cols]
+```
+
+At a match, don't forget the value from above. Even if the letter fits, you're free to leave it.
+
+## Why it works
+
+Every way of picking letters either uses the last letter of `s` or doesn't. The two groups have nothing in common, and together they are everything. So the sum is exactly right.
+
+```text
+m × n cells, at most one addition each
+Time O(m × n), space O(m × n).
+```
+
+## 🧠 Remember
+
+> **Distinct Subsequences → “Match: use it or leave it, add both.”** Counting tables add where “best” tables take the maximum.
+
+🔁 **Try this:** get by with a single row. In which direction do you have to fill it?
+
+Related: [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence) · [Edit Distance](/posts/leetcode/edit-distance) · [Unique Paths](/posts/leetcode/unique-paths)

@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 198. House Robber"
+date: "2026-12-31"
+description: "At each house, choose between robbing it plus the best from two back, or keeping the best so far. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Rob this one, or keep what you had.”
+
+## The problem — 20 seconds
+
+`nums = [2, 7, 9, 3, 1]` → `12`, from `2 + 9 + 1`.
+
+Each number is the money in one house. If you rob two houses next to each other, the alarm goes off. What is the most you can take?
+
+[Original on LeetCode](https://leetcode.com/problems/house-robber/)
+
+You are standing at the last house with 1 inside. **There are only two stories.** You rob it, so you skipped the one before. Or you leave it, and your total is whatever was best without it.
+
+```text
+house 2 → best 2
+house 7 → max(7, 2) = 7
+house 9 → max(9 + 2, 7) = 11
+house 3 → max(3 + 7, 11) = 11
+house 1 → max(1 + 11, 11) = 12
+```
+
+## Your first instinct
+
+Take every second house and compare the two options:
+
+```python
+return max(sum(nums[0::2]), sum(nums[1::2]))
+```
+
+Quick, and wrong. For `[5, 1, 1, 5]` it says 6, but skipping two houses in a row gives 10.
+
+## The turning point
+
+Don't look for a pattern in the houses. Look at the **last decision**, which has only two outcomes:
+
+- rob it: its money + the best up to two houses back
+- leave it: the best up to the previous house
+
+Take the larger. Each answer needs only the two before it, just as with climbing stairs, with `max` in place of `+`.
+
+## Watch it work
+
+Press **Play**. The row below shows the best total up to each house.
+
+<ProblemVisualizer slug="house-robber" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def rob(self, nums: List[int]) -> int:
+        two_back = best = 0
+        for money in nums:
+            two_back, best = best, max(best, two_back + money)
+        return best
+```
+
+Both variables are updated on **one line**, so the right side still sees the old values.
+
+## Why it works
+
+Invariant: `best` is the most you can take from the houses seen so far, and `two_back` is the same without the most recent one. Every valid plan either includes the current house or doesn't, so the larger of the two options is the best.
+
+```text
+n houses, one comparison each
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **House Robber → “Rob this one, or keep what you had.”** Only the last two totals matter.
+
+🔁 **Try this:** print which houses were robbed. What would you have to remember for each house?
+
+Related: [Climbing Stairs](/posts/leetcode/climbing-stairs) · [House Robber II](/posts/leetcode/house-robber-ii) · [Maximum Subarray](/posts/leetcode/maximum-subarray)

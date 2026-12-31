@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 57. Insert Interval"
+date: "2026-12-31"
+description: "Three groups: ends before, overlaps, starts after. Only the middle one needs work. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Intervals", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Before, touching, after.”
+
+## The problem — 20 seconds
+
+`intervals = [[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]]`, `newInterval = [4, 8]` → `[[1, 2], [3, 10], [12, 16]]`.
+
+The list is sorted and nothing in it overlaps. Insert the new interval, and merge where needed.
+
+[Original on LeetCode](https://leetcode.com/problems/insert-interval/)
+
+Hold the new interval over your calendar and go from left to right. For each entry there are only three cases. **Which ones?**
+
+```text
+[1, 2]   ends before 4     → leave it
+[3, 5]   touches [4, 8]    → becomes [3, 8]
+[6, 7]   touches [3, 8]    → stays [3, 8]
+[8, 10]  touches [3, 8]    → becomes [3, 10]
+[12, 16] starts after 10   → leave it
+```
+
+## Your first instinct
+
+Add it to the list and run the merge from before:
+
+```python
+return merge(intervals + [newInterval])
+```
+
+That is correct and hard to get wrong. But it sorts a list that already is sorted: O(n log n), when a single pass is enough.
+
+## The turning point
+
+Since the list is sorted, the three groups come **one after the other**: first all that end before the new one, then all that overlap, then all that start after it.
+
+Only the middle group needs work. The new interval swallows each of them: take the smaller start and the larger end. After the group, put the result down.
+
+## Watch it work
+
+Press **Play**. The new interval grows while it swallows its neighbours.
+
+<ProblemVisualizer slug="insert-interval" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:
+        start, end = newInterval
+        before = [i for i in intervals if i[1] < start]
+        after = [i for i in intervals if i[0] > end]
+        touching = intervals[len(before) : len(intervals) - len(after)]
+        if touching:
+            start = min(start, touching[0][0])
+            end = max(end, touching[-1][1])
+        return before + [[start, end]] + after
+```
+
+The comparisons are strict. `[1, 4]` and `[4, 8]` share the point 4, so they get merged.
+
+Only the first and last of the overlapping ones matter: the list is sorted, so they hold the smallest start and the largest end.
+
+## Why it works
+
+Intervals that end before the new one, or start after it, can't be changed by it. Everything in between overlaps the *original* new interval, so growing it never pulls in anything else: the neighbours didn't overlap each other to begin with.
+
+```text
+n intervals, looked at a constant number of times
+Time O(n), space O(n) for the result.
+```
+
+## 🧠 Remember
+
+> **Insert Interval → “Before, touching, after.”** Swallow every overlap into the new interval, then put it down once.
+
+🔁 **Try this:** many intervals have to be inserted, one by one. Is this still the best way?
+
+Related: [Merge Intervals](/posts/leetcode/merge-intervals) · [Non-overlapping Intervals](/posts/leetcode/non-overlapping-intervals) · [Meeting Rooms](/posts/leetcode/meeting-rooms)

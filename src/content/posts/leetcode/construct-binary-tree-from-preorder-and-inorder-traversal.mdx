@@ -1,0 +1,109 @@
+---
+title: "[LeetCode] 105. Construct Binary Tree from Preorder and Inorder Traversal"
+date: "2026-12-31"
+description: "Preorder names the root, inorder says what lies left and right of it. Interactive walkthrough + typed Python, O(n) time."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Preorder picks the root, inorder splits the rest.”
+
+## The problem — 20 seconds
+
+`preorder = [3, 9, 20, 15, 7]`, `inorder = [9, 3, 15, 20, 7]` → rebuild the tree. All values are different.
+
+```text
+    3
+   / \
+  9  20
+    /  \
+   15   7
+```
+
+[Original on LeetCode](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/)
+
+Preorder is *node, left, right*, so its first value is the root: `3`. **Now find 3 in inorder**, which is *left, node, right*. Everything before it is the left subtree, everything after it the right one.
+
+```text
+root 3 → inorder splits into [9] and [15, 20, 7]
+root 9 → nothing on either side
+root 20 → splits into [15] and [7]
+```
+
+## Your first instinct
+
+Do exactly that with slices:
+
+```python
+root = TreeNode(preorder[0])
+mid = inorder.index(root.val)
+root.left = build(preorder[1 : mid + 1], inorder[:mid])
+root.right = build(preorder[mid + 1 :], inorder[mid + 1 :])
+```
+
+It is a good and readable answer. On a tree that is one long chain, though, `index` and the slices cost O(n) at every level: O(n²) in total.
+
+## The turning point
+
+Two small savings fix it.
+
+- `index` is a lookup by value, so build a dictionary `value → position` once.
+- The slices of `preorder` aren't needed at all. If you build the **left side before the right**, the roots come up in exactly preorder order. One pointer that moves forward is enough.
+
+Then a subtree is just a range in `inorder`.
+
+## Watch it work
+
+Press **Play**. The blue value is the next root, and it cuts its inorder range in two.
+
+<ProblemVisualizer slug="construct-binary-tree-from-preorder-and-inorder-traversal" />
+
+## What the code is really saying
+
+```python
+from typing import List, Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def buildTree(self, preorder: List[int], inorder: List[int]) -> Optional[TreeNode]:
+        where = {value: i for i, value in enumerate(inorder)}
+        roots = iter(preorder)
+
+        def build(lo: int, hi: int) -> Optional[TreeNode]:
+            if lo > hi:
+                return None
+            node = TreeNode(next(roots))
+            mid = where[node.val]
+            node.left = build(lo, mid - 1)  # left first: it matches preorder
+            node.right = build(mid + 1, hi)
+            return node
+
+        return build(0, len(inorder) - 1)
+```
+
+The order of the two recursive calls is part of the algorithm. Swap them and the right subtree takes the roots that belong to the left.
+
+## Why it works
+
+Invariant: when `build(lo, hi)` is called, the next preorder value is the root of exactly that range. It holds for the whole tree, and building left before right keeps it true.
+
+```text
+n nodes, one dictionary lookup each
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Construct Binary Tree from Preorder and Inorder Traversal → “Preorder picks the root, inorder splits the rest.”** Each list knows what the other one doesn't.
+
+🔁 **Try this:** you get inorder and postorder instead. Where is the root now, and which side do you build first?
+
+Related: [Binary Tree Preorder Traversal](/posts/leetcode/binary-tree-preorder-traversal) · [Binary Tree Inorder Traversal](/posts/leetcode/binary-tree-inorder-traversal) · [Convert Sorted Array to Binary Search Tree](/posts/leetcode/convert-sorted-array-to-binary-search-tree)

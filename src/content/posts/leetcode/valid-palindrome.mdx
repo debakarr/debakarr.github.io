@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 125. Valid Palindrome"
+date: "2026-12-31"
+description: "Walk in from both ends, skip what is not a letter or digit, compare the rest. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Skip the noise, compare the ends.”
+
+## The problem — 20 seconds
+
+`"A man, a plan, a canal: Panama"` → `True`. `"race a car"` → `False`.
+
+Ignore upper and lower case, and ignore everything that isn't a letter or a digit. Does the text read the same in both directions?
+
+[Original on LeetCode](https://leetcode.com/problems/valid-palindrome/)
+
+Put one finger on each end. **What do you do when a finger lands on a comma?** Slide it along. Only compare when both fingers are on real characters.
+
+```text
+R a c , c a r
+↑           ↑   r = r ✅ move both
+  ↑       ↑     a = a ✅ move both
+    ↑   ↑       c = c ✅ done
+```
+
+## Your first instinct
+
+Clean the text, then compare it with its reverse:
+
+```python
+clean = [ch.lower() for ch in s if ch.isalnum()]
+return clean == clean[::-1]
+```
+
+It is fine, and in real code I would write exactly this. It does build two extra copies of the text, though. The question behind the question is whether you can do without them.
+
+## The turning point
+
+A palindrome only makes a promise about **pairs**: first with last, second with second to last. You never need the whole reversed string, only the two characters you are looking at.
+
+So bring two pointers in from the ends and let each one skip its own noise.
+
+## Watch it work
+
+Press **Play**. Grey characters were skipped, green pairs matched.
+
+<ProblemVisualizer slug="valid-palindrome" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def isPalindrome(self, s: str) -> bool:
+        left, right = 0, len(s) - 1
+        while left < right:
+            if not s[left].isalnum():
+                left += 1
+            elif not s[right].isalnum():
+                right -= 1
+            elif s[left].lower() != s[right].lower():
+                return False
+            else:
+                left += 1
+                right -= 1
+        return True
+```
+
+Each round does one thing: skip on the left, skip on the right, or compare. That way there is no inner loop that could run past the end on a string like `",,,"`.
+
+## Why it works
+
+Invariant: everything outside `[left..right]` is either noise or already matched. When the pointers meet, nothing is left that could disagree. A single character in the middle always matches itself.
+
+```text
+n characters, each looked at once
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Valid Palindrome → “Skip the noise, compare the ends.”** Two pointers let you clean and compare in the same pass.
+
+🔁 **Try this:** you may delete one character. When the ends disagree, what are your two options?
+
+Related: [Reverse String](/posts/leetcode/reverse-string) · [Longest Palindromic Substring](/posts/leetcode/longest-palindromic-substring) · [Palindromic Substrings](/posts/leetcode/palindromic-substrings)

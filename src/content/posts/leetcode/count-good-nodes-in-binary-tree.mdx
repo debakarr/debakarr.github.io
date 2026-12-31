@@ -1,0 +1,99 @@
+---
+title: "[LeetCode] 1448. Count Good Nodes in Binary Tree"
+date: "2026-12-31"
+description: "Take the largest value on the way down with you, and compare each node with it. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "DFS", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Carry the highest value down.”
+
+## The problem — 20 seconds
+
+A node is **good** if no node on the way from the root to it has a larger value. Count the good nodes.
+
+```text
+      3
+     / \
+    1   4        good: 3, 4, 5 and the lower 3  → 4
+   /   / \
+  3   1   5
+```
+
+[Original on LeetCode](https://leetcode.com/problems/count-good-nodes-in-binary-tree/)
+
+You are climbing down a mountain path and keep looking back up. **Can you still see over everyone above you?** For that you don't have to compare yourself with each of them. Only with the tallest.
+
+## Your first instinct
+
+Remember the whole path:
+
+```python
+def walk(node, path):
+    path = path + [node.val]
+    good = node.val == max(path)
+```
+
+That is correct. But each node copies the path and searches it, so a long chain costs O(n²).
+
+## The turning point
+
+Of all the ancestors, only the **largest** matters. So pass down one number, the highest value so far. At each node:
+
+- Is my value at least that high? Then I am good.
+- Pass on the larger of the two to both children.
+
+Each branch gets its own number, so the left side can't disturb the right.
+
+## Watch it work
+
+Press **Play**. The tag shows the highest value that a node gets from above.
+
+<ProblemVisualizer slug="count-good-nodes-in-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def goodNodes(self, root: Optional[TreeNode]) -> int:
+        def count(node: Optional[TreeNode], highest: int) -> int:
+            if not node:
+                return 0
+            good = node.val >= highest
+            highest = max(highest, node.val)
+            return good + count(node.left, highest) + count(node.right, highest)
+
+        return count(root, root.val) if root else 0
+```
+
+`>=`, not `>`. A node with the same value as the highest one is still good, since nothing above it is *larger*.
+
+`good` is a `bool`, and Python counts `True` as 1.
+
+## Why it works
+
+`highest` is always the largest value on the path from the root to the parent. That is precisely what decides whether a node is good, and nothing else on the path matters.
+
+```text
+n nodes, one comparison each
+Time O(n), space O(h).
+```
+
+## 🧠 Remember
+
+> **Count Good Nodes in Binary Tree → “Carry the highest value down.”** What a node needs to know about its ancestors fits into one number.
+
+🔁 **Try this:** count the nodes that are larger than all nodes *below* them. In which direction does the information flow now?
+
+Related: [Validate Binary Search Tree](/posts/leetcode/validate-binary-search-tree) · [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Binary Tree Right Side View](/posts/leetcode/binary-tree-right-side-view)

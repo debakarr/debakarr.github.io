@@ -1,0 +1,85 @@
+---
+title: "[LeetCode] 48. Rotate Image"
+date: "2026-12-31"
+description: "A quarter turn is two easy flips: across the diagonal, then left to right. Interactive walkthrough + typed Python, in place."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Arrays", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Two flips make a turn.”
+
+## The problem — 20 seconds
+
+Turn a square matrix 90 degrees clockwise, **in place**, without a second matrix.
+
+```text
+1 2 3        7 4 1
+4 5 6   →    8 5 2
+7 8 9        9 6 3
+```
+
+[Original on LeetCode](https://leetcode.com/problems/rotate-image/)
+
+Follow the first row, `1 2 3`. **Where does it go?** It becomes the last *column*. So rows turn into columns, and their order is reversed. Those are two separate things, and you can do them one after the other.
+
+## Your first instinct
+
+Write into a new matrix:
+
+```python
+result[col][n - 1 - row] = matrix[row][col]
+```
+
+One line and correct. But it needs a second matrix, and the task doesn't allow that. If you write straight into the old one, you overwrite values you still need.
+
+## The turning point
+
+You could move four cells at a time in a ring, `7 → 1 → 3 → 9`. That works, but the index arithmetic is easy to get wrong.
+
+Two mirror flips are simpler, and each of them is just a series of **swaps**:
+
+1. **Transpose**: swap across the diagonal. Rows become columns.
+2. **Reverse each row**: the first column becomes the last.
+
+## Watch it work
+
+Press **Play**. First the swaps across the diagonal, then each row is mirrored.
+
+<ProblemVisualizer slug="rotate-image" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -> None:
+        n = len(matrix)
+        for r in range(n):
+            for c in range(r + 1, n):  # only above the diagonal
+                matrix[r][c], matrix[c][r] = matrix[c][r], matrix[r][c]
+        for row in matrix:
+            row.reverse()
+```
+
+The inner loop starts at `r + 1`. If it ran over the whole row, each pair would be swapped twice and nothing would change.
+
+## Why it works
+
+The transpose sends `(r, c)` to `(c, r)`. Reversing the row sends that to `(c, n − 1 − r)`. And that is exactly where a clockwise quarter turn puts the cell.
+
+```text
+n × n cells, each moved at most twice
+Time O(n²), space O(1).
+```
+
+## 🧠 Remember
+
+> **Rotate Image → “Two flips make a turn.”** A hard move can be two easy ones.
+
+🔁 **Try this:** turn it the other way round, or by 180 degrees. Which flips do you need?
+
+Related: [Spiral Matrix](/posts/leetcode/spiral-matrix) · [Set Matrix Zeroes](/posts/leetcode/set-matrix-zeroes) · [Valid Sudoku](/posts/leetcode/valid-sudoku)

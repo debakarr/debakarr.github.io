@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 973. K Closest Points to Origin"
+date: "2026-12-31"
+description: "Compare squared distances and keep only the k best. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Heap", "Math", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Keep k, throw out the farthest.”
+
+## The problem — 20 seconds
+
+`points = [[3, 3], [5, -1], [-2, 4]]`, `k = 2` → `[[3, 3], [-2, 4]]`.
+
+Return the `k` points that are closest to `(0, 0)`, in any order.
+
+[Original on LeetCode](https://leetcode.com/problems/k-closest-points-to-origin/)
+
+How far away is `(3, 3)`? By Pythagoras, `√(9 + 9)`. And `(-2, 4)`? `√(4 + 16)`. **Do you have to work out the roots to know which one is closer?** No. 18 is less than 20, and the roots are in the same order.
+
+## Your first instinct
+
+Sort by distance and take the first `k`:
+
+```python
+return sorted(points, key=lambda p: p[0] ** 2 + p[1] ** 2)[:k]
+```
+
+One line, O(n log n), and in most cases quite good enough. But it puts **all** the points in order, also the 9,990 that nobody asked for.
+
+## The turning point
+
+Keep a small list of the `k` best so far. When a new point arrives, it only has to beat the **worst** of them, the farthest. If it does, the farthest goes.
+
+So you always want to see the largest distance in the group: a max-heap of size `k`. In Python that means negative distances.
+
+## Watch it work
+
+Press **Play**. The first one in the heap is the farthest, and the next to go.
+
+<ProblemVisualizer slug="k-closest-points-to-origin" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List
+
+class Solution:
+    def kClosest(self, points: List[List[int]], k: int) -> List[List[int]]:
+        best: list = []  # negative distance first: the farthest is on top
+        for x, y in points:
+            item = (-(x * x + y * y), x, y)
+            if len(best) < k:
+                heapq.heappush(best, item)
+            else:
+                heapq.heappushpop(best, item)
+        return [[x, y] for _, x, y in best]
+```
+
+`heappushpop` adds the new one and throws out the farthest in a single step, even if that is the new one itself.
+
+`heapq.nsmallest(k, points, key=…)` does the same job, if you are allowed to use it.
+
+## Why it works
+
+Invariant: the heap holds the `k` closest points seen so far. A point that was thrown out had `k` others at least as close, and that stays so however many come after it.
+
+```text
+n points, a heap of size k
+Time O(n log k), space O(k).
+```
+
+## 🧠 Remember
+
+> **K Closest Points to Origin → “Keep k, throw out the farthest.”** You don't need the root to compare distances.
+
+🔁 **Try this:** the points arrive in a stream that never ends. Which of the solutions still works?
+
+Related: [Kth Largest Element in an Array](/posts/leetcode/kth-largest-element-in-an-array) · [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream) · [Last Stone Weight](/posts/leetcode/last-stone-weight)

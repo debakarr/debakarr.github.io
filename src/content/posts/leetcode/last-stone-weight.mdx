@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 1046. Last Stone Weight"
+date: "2026-12-31"
+description: "Always take the two heaviest stones and put the difference back. Interactive max-heap walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Heap", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Two heaviest out, difference back in.”
+
+## The problem — 20 seconds
+
+`stones = [2, 7, 4, 1, 8, 1]` → `1`.
+
+In each round, the two **heaviest** stones are smashed together. If they weigh the same, both are gone. Otherwise the heavier one is left with the difference. What does the last stone weigh? Return 0 if none is left.
+
+[Original on LeetCode](https://leetcode.com/problems/last-stone-weight/)
+
+```text
+8 and 7 → 1 left → 4 2 1 1 1
+4 and 2 → 2 left → 2 1 1 1
+2 and 1 → 1 left → 1 1 1
+1 and 1 → gone   → 1
+```
+
+**What do you need in each round?** The two largest, and a place to put something back. Not a fully sorted list.
+
+## Your first instinct
+
+Sort before every round:
+
+```python
+while len(stones) > 1:
+    stones.sort()
+    stones.append(stones.pop() - stones.pop())
+```
+
+It works and it is short. But you sort the whole list each time although just one number has changed: O(n² log n).
+
+## The turning point
+
+“Give me the largest, and take this one back” is precisely what a **heap** can do, each in O(log n). It doesn't keep everything in order, only makes sure that the largest is at the top.
+
+Python's heap has the *smallest* at the top. So store all weights as negative numbers.
+
+## Watch it work
+
+Press **Play**. The heaviest stones are on the left.
+
+<ProblemVisualizer slug="last-stone-weight" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List
+
+class Solution:
+    def lastStoneWeight(self, stones: List[int]) -> int:
+        heap = [-s for s in stones]  # negative: the heaviest comes first
+        heapq.heapify(heap)
+        while len(heap) > 1:
+            first = heapq.heappop(heap)
+            second = heapq.heappop(heap)
+            if first != second:
+                heapq.heappush(heap, first - second)
+        return -heap[0] if heap else 0
+```
+
+`first - second` is right with negative numbers too: `-8 - (-7) = -1`, the negative weight of the stone that is left.
+
+## Why it works
+
+Each round removes at least one stone, so it ends after at most `n − 1` rounds. And as the heap always gives the largest, we play exactly by the rules.
+
+```text
+n stones, at most n − 1 rounds of three heap operations
+Time O(n log n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Last Stone Weight → “Two heaviest out, difference back in.”** If you need the largest again and again, use a heap.
+
+🔁 **Try this:** you may choose which stones to smash. How small can the last one get?
+
+Related: [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream) · [Task Scheduler](/posts/leetcode/task-scheduler) · [Partition Equal Subset Sum](/posts/leetcode/partition-equal-subset-sum)

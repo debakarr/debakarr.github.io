@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 271. Encode and Decode Strings"
+date: "2026-12-31"
+description: "Write the length before each string and any character becomes safe. Interactive encode and decode walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Design", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Say how long it is, then say it.”
+
+## The problem — 20 seconds
+
+`["hi", "a#b", ""]` → one string → `["hi", "a#b", ""]` again.
+
+Write `encode`, which turns a list of strings into a single string, and `decode`, which gets the exact list back. The strings can contain **any** character, and some can be empty.
+
+[Original on LeetCode](https://leetcode.com/problems/encode-and-decode-strings/) (needs a LeetCode subscription)
+
+Someone reads you a list over the phone with no pauses. **What would they have to tell you** so you know where each item ends?
+
+```text
+["hi", "a#b"] → 2#hi3#a#b
+read 2 → take 2 characters → "hi"
+read 3 → take 3 characters → "a#b"   (the # inside is just text)
+```
+
+## Your first instinct
+
+Join with a separator that nobody will ever type:
+
+```python
+def encode(strs):
+    return ",".join(strs)
+```
+
+Somebody will type it. With a comma, `["a,b"]` comes back as `["a", "b"]`. A stranger separator only makes the bug rarer. And `[]` and `[""]` both become an empty string.
+
+## The turning point
+
+The trouble is that a separator lives in the same world as the text. So don't search for the end. **Announce it.**
+
+Write the length first, then one marker, then the text. The reader knows exactly how many characters to take and never looks inside them.
+
+The marker only ends the number. It is needed because `12` followed by `3abc` would otherwise look like `123`.
+
+## Watch it work
+
+Press **Play**. Watch the decoder read a number, then jump over the text without checking it. The `#` in `a#b` causes no trouble.
+
+<ProblemVisualizer slug="encode-and-decode-strings" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Codec:
+    def encode(self, strs: List[str]) -> str:
+        return "".join(f"{len(s)}#{s}" for s in strs)
+
+    def decode(self, s: str) -> List[str]:
+        out: List[str] = []
+        i = 0
+        while i < len(s):
+            mark = s.index("#", i)  # end of the number
+            start = mark + 1
+            end = start + int(s[i:mark])
+            out.append(s[start:end])
+            i = end
+        return out
+```
+
+`s.index("#", i)` starts looking at `i`, which is always the first digit of a length. That is why it can never find a `#` that belongs to the text.
+
+## Why it works
+
+Invariant: at the top of the loop, `i` sits at the start of a length. We take exactly that many characters, so `i` lands on the next length. The text is never inspected.
+
+```text
+N characters in total, each read once
+Time O(N), space O(N).
+```
+
+## 🧠 Remember
+
+> **Encode and Decode Strings → “Say how long it is, then say it.”** A length up front beats any separator, because nothing inside the text can fool it.
+
+🔁 **Try this:** what if you must escape a separator instead? What do you do when the text contains the escape character?
+
+Related: [Valid Anagram](/posts/leetcode/valid-anagram) · [Serialize and Deserialize Binary Tree](/posts/leetcode/serialize-and-deserialize-binary-tree)

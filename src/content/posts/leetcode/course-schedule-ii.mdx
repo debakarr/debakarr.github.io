@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 210. Course Schedule II"
+date: "2026-12-31"
+description: "Write down each course at the moment it becomes free, and you have the order. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Note the order in which they come free.”
+
+## The problem — 20 seconds
+
+`numCourses = 4`, `prerequisites = [[1, 0], [2, 0], [3, 1], [3, 2]]` → `[0, 1, 2, 3]` or `[0, 2, 1, 3]`.
+
+A pair `[a, b]` means `b` has to come before `a`. Return an order in which you can take all courses, or an empty list if there is none.
+
+[Original on LeetCode](https://leetcode.com/problems/course-schedule-ii/)
+
+You have already checked whether all courses *can* be finished: always take one that waits for nothing. **What did you have in your hand each time?** The next course of a valid order. You only have to write it down.
+
+## Your first instinct
+
+Go through the courses again and again, and add those whose prerequisites are done:
+
+```python
+while len(order) < numCourses:
+    for course in range(numCourses):
+        if course not in order and all_done(course):
+            order.append(course)
+```
+
+This works if you also notice when a round adds nothing. But if the courses are in an unlucky order, each round finds only one: O(V × E).
+
+## The turning point
+
+Count the open prerequisites of each course. When a course is taken, lower the count of those waiting for it. Whoever drops to zero goes into the queue at once, so nobody has to search for them.
+
+The list of courses taken is the queue itself. Python lets you walk through a list **while it is growing**, so one list is enough for both.
+
+## Watch it work
+
+Press **Play**. The number beside each course is how many prerequisites are still open.
+
+<ProblemVisualizer slug="course-schedule-ii" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> List[int]:
+        unlocks: List[List[int]] = [[] for _ in range(numCourses)]
+        waiting = [0] * numCourses
+        for course, needed in prerequisites:
+            unlocks[needed].append(course)
+            waiting[course] += 1
+
+        order = [c for c in range(numCourses) if waiting[c] == 0]
+        for done in order:  # the list grows while we walk through it
+            for course in unlocks[done]:
+                waiting[course] -= 1
+                if waiting[course] == 0:
+                    order.append(course)
+        return order if len(order) == numCourses else []
+```
+
+If there is a circle, `order` is not empty but incomplete. Return `[]` then, not the part you have.
+
+## Why it works
+
+A course gets into the list only when all its prerequisites are in front of it. So the order is valid. If some are missing at the end, each of them waits for another missing one, and that means a circle.
+
+```text
+V courses, E pairs, each handled once
+Time O(V + E), space O(V + E).
+```
+
+## 🧠 Remember
+
+> **Course Schedule II → “Note the order in which they come free.”** The order is a by-product of checking whether it is possible.
+
+🔁 **Try this:** solve it with depth first search. When is a course added to the list?
+
+Related: [Course Schedule](/posts/leetcode/course-schedule) · [Alien Dictionary](/posts/leetcode/alien-dictionary) · [Reconstruct Itinerary](/posts/leetcode/reconstruct-itinerary)

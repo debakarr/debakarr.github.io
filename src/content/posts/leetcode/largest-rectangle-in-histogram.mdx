@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 84. Largest Rectangle in Histogram"
+date: "2026-12-31"
+description: "Each bar waits on a stack until a lower one shows where its rectangle ends. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Stack", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A lower bar closes the taller ones.”
+
+## The problem — 20 seconds
+
+`heights = [2, 1, 5, 6, 2, 3]` → `10`, from the bars 5 and 6: height 5, width 2.
+
+Find the largest rectangle that fits inside the histogram. Every bar is one unit wide.
+
+[Original on LeetCode](https://leetcode.com/problems/largest-rectangle-in-histogram/)
+
+Take the bar of height 5. How wide can a rectangle of **exactly its height** become? It spreads left and right until a lower bar stops it. **Which bars stop it?** The 1 on its left and the 2 on its right.
+
+```text
+height 5: stopped at 1 and 2 → width 2 → 10
+height 6: stopped at 5 and 2 → width 1 → 6
+height 2: stopped at 1 and the end → width 4 → 8
+```
+
+## Your first instinct
+
+Spread out from each bar:
+
+```python
+for i, h in enumerate(heights):
+    left = right = i
+    while left > 0 and heights[left - 1] >= h: left -= 1
+    while right < len(heights) - 1 and heights[right + 1] >= h: right += 1
+    best = max(best, h * (right - left + 1))
+```
+
+It is the right idea: the best rectangle is as high as one of its bars. But with many equal bars it is O(n²).
+
+## The turning point
+
+For each bar we need the nearest lower one on the left and on the right. A stack gives you both at once.
+
+Put the bars on it while they get **taller**. When a lower one comes, it is the stop on the right for all taller bars on top. Pop them. And the stop on the left? That is the bar **below** it on the stack, because everything in between was taller and is gone already.
+
+## Watch it work
+
+Press **Play**. When a bar is popped, its largest rectangle is known.
+
+<ProblemVisualizer slug="largest-rectangle-in-histogram" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def largestRectangleArea(self, heights: List[int]) -> int:
+        best = 0
+        stack = [-1]  # a wall on the left, then positions of rising bars
+        for i, h in enumerate(heights + [0]):  # the 0 closes everything
+            while stack[-1] != -1 and heights[stack[-1]] >= h:
+                height = heights[stack.pop()]
+                width = i - stack[-1] - 1
+                best = max(best, height * width)
+            stack.append(i)
+        return best
+```
+
+Both helpers prevent special cases. The `-1` makes the width right for bars that reach the left edge. The extra `0` at the end makes sure that no bar stays on the stack.
+
+## Why it works
+
+When a bar is popped, position `i` is the first lower (or equal) bar to its right, and the new top is the last lower one to its left. So the rectangle can't be any wider. With equal bars, the first ones come out too narrow, but the last of them gets the full width, and that is the one that counts.
+
+```text
+each bar is pushed once and popped once
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Largest Rectangle in Histogram → “A lower bar closes the taller ones.”** For each bar, find where it is stopped on both sides.
+
+🔁 **Try this:** find the largest rectangle of 1s in a matrix. How does each row become a histogram?
+
+Related: [Daily Temperatures](/posts/leetcode/daily-temperatures) · [Trapping Rain Water](/posts/leetcode/trapping-rain-water) · [Container With Most Water](/posts/leetcode/container-with-most-water)

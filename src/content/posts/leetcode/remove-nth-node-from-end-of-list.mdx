@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 19. Remove Nth Node From End of List"
+date: "2026-12-31"
+description: "Keep two pointers n apart. When the front one falls off, the back one is where you need it. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Give one pointer a head start.”
+
+## The problem — 20 seconds
+
+`1 → 2 → 3 → 4 → 5`, `n = 2` → `1 → 2 → 3 → 5`.
+
+Remove the nth node counted **from the end**, and return the head.
+
+[Original on LeetCode](https://leetcode.com/problems/remove-nth-node-from-end-of-list/)
+
+Two people walk a corridor in the dark, holding a rope of length `n`. The one in front bumps into the wall. **Where is the one behind?** Exactly `n` steps from the end.
+
+```text
+• 1 2 3 4 5     • is a dummy in front of the head
+b     f         gap of n + 1 = 3
+    b     f
+      b     f   f is past the end → b stands just before the 4
+```
+
+## Your first instinct
+
+Measure first, then walk again:
+
+```python
+length = count(head)
+walk to node number length - n
+remove the next one
+```
+
+Two passes, O(n) in total. That is perfectly fine, and good to say first. The interesting question is whether one pass is enough.
+
+## The turning point
+
+You don't need to know the length. You need to know when you are `n` nodes from the end, and a second pointer that is `n` ahead will tell you by falling off.
+
+To **remove** a node you have to stand on the one *before* it. So make the gap `n + 1`, and start from a dummy in front of the head. The dummy also covers the awkward case where the head itself is removed.
+
+## Watch it work
+
+Press **Play**. Then try removing the head: the back pointer never leaves the dummy, and it still works.
+
+<ProblemVisualizer slug="remove-nth-node-from-end-of-list" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:
+        dummy = ListNode(0, head)
+        front = back = dummy
+        for _ in range(n + 1):
+            front = front.next
+        while front:
+            front = front.next
+            back = back.next
+        back.next = back.next.next  # skip the node
+        return dummy.next
+```
+
+Return `dummy.next`, not `head`. If the head was removed, `head` still points at the removed node.
+
+## Why it works
+
+Invariant: `front` is always exactly `n + 1` nodes ahead of `back`. When `front` is past the end, `back` is `n + 1` from the end of the line, which is right before the node to remove.
+
+```text
+one pass, two pointers
+Time O(L) for a list of length L, space O(1).
+```
+
+## 🧠 Remember
+
+> **Remove Nth Node From End of List → “Give one pointer a head start.”** A fixed gap turns “from the end” into “from here”.
+
+🔁 **Try this:** use the same gap to return the value of the nth node from the end without removing it.
+
+Related: [Linked List Cycle](/posts/leetcode/linked-list-cycle) · [Delete Node in a Linked List](/posts/leetcode/delete-node-in-a-linked-list) · [Reorder List](/posts/leetcode/reorder-list)

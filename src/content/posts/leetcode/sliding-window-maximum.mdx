@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 239. Sliding Window Maximum"
+date: "2026-12-31"
+description: "Throw out every number that a newer and bigger one has made useless. Interactive deque walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Sliding Window", "Stack", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A bigger newcomer sends the smaller ones home.”
+
+## The problem — 20 seconds
+
+`nums = [1, 3, -1, -3, 5, 3, 6, 7]`, `k = 3` → `[3, 3, 5, 5, 6, 7]`.
+
+A window of size `k` slides over the numbers, one step at a time. Return the maximum of each window.
+
+[Original on LeetCode](https://leetcode.com/problems/sliding-window-maximum/)
+
+A 3 is in the window and a 5 comes in to its right. **Will the 3 ever be the maximum again?** No. The 5 is bigger, and it stays in the window *longer*. So you can forget about the 3 right away.
+
+## Your first instinct
+
+Search each window:
+
+```python
+return [max(nums[i : i + k]) for i in range(len(nums) - k + 1)]
+```
+
+O(n × k). With `k = 50,000` it looks at the same numbers again and again, although only one has changed.
+
+## The turning point
+
+Keep only the **candidates**: numbers that could still become the maximum. When a new one comes in, it removes all candidates from the end that are smaller. So the list is always sorted from large to small, and the maximum is right at the front.
+
+The front leaves only when it slides out of the window. We remove from both ends, so we need a deque.
+
+## Watch it work
+
+Press **Play**. The lower row holds the candidates, the maximum first.
+
+<ProblemVisualizer slug="sliding-window-maximum" />
+
+## What the code is really saying
+
+```python
+from collections import deque
+from typing import Deque, List
+
+class Solution:
+    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:
+        candidates: Deque[int] = deque()  # positions, values falling
+        result: List[int] = []
+        for i, num in enumerate(nums):
+            while candidates and nums[candidates[-1]] <= num:
+                candidates.pop()
+            candidates.append(i)
+            if candidates[0] <= i - k:
+                candidates.popleft()  # slid out of the window
+            if i >= k - 1:
+                result.append(nums[candidates[0]])
+        return result
+```
+
+Store **positions**, not values. With values alone, you couldn't tell when the front one has left the window.
+
+## Why it works
+
+Invariant: the deque holds exactly those numbers of the window that have no newer number that is at least as big. The maximum is always one of them, and it stands at the front.
+
+The `while` inside the `for` looks like O(n × k), but each position enters once and leaves at most once.
+
+```text
+n numbers, at most 2n moves
+Time O(n), space O(k).
+```
+
+## 🧠 Remember
+
+> **Sliding Window Maximum → “A bigger newcomer sends the smaller ones home.”** Older and smaller means never the maximum again.
+
+🔁 **Try this:** how would you get the minimum *and* the maximum of each window in one pass?
+
+Related: [Daily Temperatures](/posts/leetcode/daily-temperatures) · [Best Time to Buy and Sell Stock](/posts/leetcode/best-time-to-buy-and-sell-stock) · [Min Stack](/posts/leetcode/min-stack)

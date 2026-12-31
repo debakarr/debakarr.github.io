@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 74. Search a 2D Matrix"
+date: "2026-12-31"
+description: "Read the rows end to end and you have one sorted list, ready for binary search. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One long sorted list, cut into rows.”
+
+## The problem — 20 seconds
+
+```text
+ 1  3  5  7
+10 11 16 20      target = 3 → True
+23 30 34 60      target = 13 → False
+```
+
+Every row is sorted, and each row starts with a larger number than the previous row ended with. Is `target` in the matrix?
+
+[Original on LeetCode](https://leetcode.com/problems/search-a-2d-matrix/)
+
+Read the matrix like a page of text: 1, 3, 5, 7, then on to the next line, 10, 11… **What do you notice?** The numbers never get smaller. It is one sorted list that someone has cut into strips.
+
+## Your first instinct
+
+Look at every cell:
+
+```python
+return any(target in row for row in matrix)
+```
+
+O(m × n). It is correct, but ignores that everything is sorted. Better: find the right row with one binary search, then the column with a second. That works too, only you now have two loops to get right.
+
+## The turning point
+
+You don't have to glue the rows together. Just *pretend*. The list has `m × n` positions, and position `i` lives at
+
+`row = i // n`, `column = i % n`
+
+So run a plain binary search over the positions 0 to `m × n − 1`, and translate the middle one into a cell each time.
+
+## Watch it work
+
+Press **Play**. Grey cells are ruled out, half of what is left at each step.
+
+<ProblemVisualizer slug="search-a-2d-matrix" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:
+        cols = len(matrix[0])
+        left, right = 0, len(matrix) * cols - 1
+        while left <= right:
+            mid = (left + right) // 2
+            row, col = divmod(mid, cols)
+            if matrix[row][col] == target:
+                return True
+            if matrix[row][col] < target:
+                left = mid + 1
+            else:
+                right = mid - 1
+        return False
+```
+
+Divide by the number of **columns**, not rows. With a square matrix the mistake would go unnoticed.
+
+## Why it works
+
+The positions are in sorted order, so binary search is allowed: if the middle value is too small, so is everything before it. The target, if it exists, always stays between `left` and `right`.
+
+```text
+m × n cells, halved each time
+Time O(log(m × n)), space O(1).
+```
+
+## 🧠 Remember
+
+> **Search a 2D Matrix → “One long sorted list, cut into rows.”** `divmod(index, columns)` turns a list position into a cell.
+
+🔁 **Try this:** only rows and columns are sorted, not the whole. Why does the top right corner help?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Koko Eating Bananas](/posts/leetcode/koko-eating-bananas) · [Find Minimum in Rotated Sorted Array](/posts/leetcode/find-minimum-in-rotated-sorted-array)

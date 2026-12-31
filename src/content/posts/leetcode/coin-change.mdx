@@ -1,0 +1,85 @@
+---
+title: "[LeetCode] 322. Coin Change"
+date: "2026-12-31"
+description: "Ask which coin was last, and build the answer for every smaller amount first. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Which coin was the last one?”
+
+## The problem — 20 seconds
+
+`coins = [1, 3, 4]`, `amount = 6` → `2`, from `3 + 3`.
+
+Pay exactly `amount` with as few coins as possible. You have as many of each coin as you like. Return `-1` if it can't be done.
+
+[Original on LeetCode](https://leetcode.com/problems/coin-change/)
+
+Somebody has already paid 6 in the best way. You look at the **last coin** on the table. It is a 1, a 3 or a 4. Take it away, and what is left is the best way to pay 5, 3 or 2.
+
+```text
+best(6) = 1 + min(best(5), best(3), best(2)) = 1 + min(2, 1, 2) = 2
+```
+
+## Your first instinct
+
+Always take the largest coin that fits:
+
+```python
+for coin in sorted(coins, reverse=True):
+    count += amount // coin
+    amount %= coin
+```
+
+For euros or dollars this works. Here it takes 4 + 1 + 1, three coins, and misses 3 + 3. A large first step can leave you in a bad place.
+
+## The turning point
+
+You can't know in advance which coin is right, so try each one as the *last* coin. For that you need the answers for smaller amounts, so work them out first: `best[0]`, `best[1]`, `best[2]`, and so on up to `amount`.
+
+Each amount is solved once, and later amounts simply look it up.
+
+## Watch it work
+
+Press **Play**. The highlighted cells are the amounts you can come from.
+
+<ProblemVisualizer slug="coin-change" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def coinChange(self, coins: List[int], amount: int) -> int:
+        never = amount + 1  # more coins than any real answer
+        best = [0] + [never] * amount
+        for total in range(1, amount + 1):
+            for coin in coins:
+                if coin <= total:
+                    best[total] = min(best[total], best[total - coin] + 1)
+        return best[amount] if best[amount] < never else -1
+```
+
+`amount + 1` works as infinity: even with 1-coins only, you never need more than `amount` coins.
+
+## Why it works
+
+A best way to pay `total` ends with some coin. Without that coin, the rest must be a best way to pay the smaller amount, otherwise you could improve it. We try every possible last coin, so the best one is among them.
+
+```text
+A amounts × C coins
+Time O(A × C), space O(A).
+```
+
+## 🧠 Remember
+
+> **Coin Change → “Which coin was the last one?”** Best for this amount = 1 + the best among amounts one coin smaller.
+
+🔁 **Try this:** return the coins themselves, not only how many. What do you have to note down for each amount?
+
+Related: [Climbing Stairs](/posts/leetcode/climbing-stairs) · [Coin Change II](/posts/leetcode/coin-change-ii) · [Combination Sum IV](/posts/leetcode/combination-sum-iv)

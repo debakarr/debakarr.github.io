@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 1899. Merge Triplets to Form Target Triplet"
+date: "2026-12-31"
+description: "Throw out triplets that overshoot, and see whether the rest hits every target number. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Drop what overshoots, then look for each number.”
+
+## The problem — 20 seconds
+
+`triplets = [[2, 5, 3], [1, 8, 4], [1, 7, 5]]`, `target = [2, 7, 5]` → `True`.
+
+You may merge two triplets: in each position, the **larger** number stays. Can you produce exactly `target`?
+
+```text
+[2, 5, 3] + [1, 7, 5] → [2, 7, 5] ✅
+```
+
+[Original on LeetCode](https://leetcode.com/problems/merge-triplets-to-form-target-triplet/)
+
+Look at `[1, 8, 4]`. The target has a 7 in the middle. **What happens if you use this triplet even once?** The 8 is in there, and a maximum never gets smaller. You can't get back to 7. So this triplet is poison, and you must never touch it.
+
+## Your first instinct
+
+Try every selection of triplets:
+
+```python
+for k in range(1, len(triplets) + 1):
+    for chosen in combinations(triplets, k):
+        if [max(col) for col in zip(*chosen)] == target:
+            return True
+```
+
+Correct, but 2ⁿ selections.
+
+## The turning point
+
+Divide the triplets into two kinds:
+
+- **Too large somewhere**: never usable.
+- **All others**: harmless. Merging them can never go beyond the target.
+
+So why choose? Merge *all* the harmless ones. If the target can be reached at all, then like this. All you have to check is whether each of the three target numbers appears at its place in some harmless triplet.
+
+## Watch it work
+
+Press **Play**. Grey triplets overshoot, green numbers hit the target.
+
+<ProblemVisualizer slug="merge-triplets-to-form-target-triplet" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def mergeTriplets(self, triplets: List[List[int]], target: List[int]) -> bool:
+        hit = set()
+        for triplet in triplets:
+            if all(a <= b for a, b in zip(triplet, target)):
+                hit |= {i for i in range(3) if triplet[i] == target[i]}
+        return len(hit) == 3
+```
+
+The order of the two checks matters. In `[1, 8, 5]` the 5 is right, but it doesn't count, because the 8 makes the whole triplet unusable.
+
+## Why it works
+
+Harmless triplets stay at or below the target in every position, and so does any merge of them. The merge of all of them reaches the target number in a position exactly when at least one of them has it there.
+
+```text
+n triplets, three comparisons each
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Merge Triplets to Form Target Triplet → “Drop what overshoots, then look for each number.”** Taking a maximum can never be undone, so avoid whatever is too big.
+
+🔁 **Try this:** how few triplets do you need at most, and why?
+
+Related: [Gas Station](/posts/leetcode/gas-station) · [Jump Game](/posts/leetcode/jump-game) · [Partition Labels](/posts/leetcode/partition-labels)

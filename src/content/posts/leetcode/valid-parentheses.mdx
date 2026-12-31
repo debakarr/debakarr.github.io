@@ -1,0 +1,103 @@
+---
+title: "[LeetCode] 20. Valid Parentheses"
+date: "2026-12-31"
+description: "The last bracket opened is the first that must close: that is a stack. Interactive walkthrough + typed Python, O(n) time."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Stack", "Strings", "Programming"]
+draft: false
+---
+
+import ValidParenthesesVisualizer from '../../../components/visuals/ValidParenthesesVisualizer.astro';
+
+> 🧠 **Remember:** “Last opened, first closed.”
+
+## The problem — 20 seconds
+
+`"{[()]}"` → `True`. `"([)]"` → `False`.
+
+Given a string of `()[]{}`, decide whether every bracket is closed by the same type, in the right order.
+
+[Original on LeetCode](https://leetcode.com/problems/valid-parentheses/)
+
+Think of boxes inside boxes. You opened the big box, then the small one inside it. **Which one do you have to close first?**
+
+```text
+{ → open, waiting: {
+[ → open, waiting: { [
+( → open, waiting: { [ (
+) → closes the last one, (   → waiting: { [
+] → closes the last one, [   → waiting: {
+} → closes the last one, {   → nothing waiting ✅
+```
+
+That is the whole algorithm. Everything below just makes it obvious *why*.
+
+## Your first instinct
+
+Count them. Same number of openers and closers for each type, so it must be fine:
+
+```python
+return (
+    s.count("(") == s.count(")")
+    and s.count("[") == s.count("]")
+    and s.count("{") == s.count("}")
+)
+```
+
+It says `True` for `"([)]"`, and even for `")("`. Counting knows *how many*, but it has forgotten *in what order*.
+
+The next idea is to keep deleting `()`, `[]` and `{}` until nothing changes. That one is correct, but each pass re-scans the string: O(n²) for something deeply nested.
+
+## The turning point
+
+When a closer arrives, only one opener matters: the **most recent one still open**. Everything opened before it has to wait.
+
+So we need a memory that hands back the newest item first. That is exactly what a stack does, and notice we *discovered* the need before naming the tool.
+
+## Watch it work
+
+Press **Play** and follow the top of the stack. Then try `([)]`, where the counts match but the top doesn't. The last two examples are the edge cases: openers left over, and a closer with nothing to close.
+
+<ValidParenthesesVisualizer />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def isValid(self, s: str) -> bool:
+        opener = {")": "(", "]": "[", "}": "{"}
+        stack: List[str] = []
+        for ch in s:
+            if ch in opener:  # a closing bracket
+                if stack and stack[-1] == opener[ch]:
+                    stack.pop()
+                else:
+                    return False
+            else:
+                stack.append(ch)
+        return not stack
+```
+
+Two traps, and each has its own example above:
+
+- `if stack and ...`: a lone `")"` would crash on `stack[-1]` without the check.
+- `return not stack`, not `return True`: `"(("` never hits a mismatch, but it isn't valid either.
+
+## Why it works
+
+Invariant: the stack always holds the openers that are still waiting, oldest at the bottom. A closer is legal only if it matches the newest, which is the top. If the string ends and nobody is waiting, everything was closed.
+
+```text
+n = 10,000 → each opener is pushed once and popped at most once
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Valid Parentheses → “Last opened, first closed.”** When the newest item must be handled first, reach for a stack.
+
+🔁 **Try this:** if the string only had `(` and `)`, could you drop the stack and use a single counter? What would the counter have to check on the way?
+
+Related: [Generate Parentheses](/posts/leetcode/generate-parentheses) · [Reverse String](/posts/leetcode/reverse-string)

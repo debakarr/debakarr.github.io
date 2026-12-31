@@ -1,0 +1,122 @@
+---
+// Visual for one LeetCode problem. The problem's data lives in ./problems/<slug>.ts
+// and is loaded in the browser only on the page that uses it.
+import StepPlayer from './StepPlayer.astro';
+import { buildSteps, type Problem } from './kit';
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const problems = import.meta.glob<{ default: Problem }>('./problems/*.ts', { eager: true });
+const p = problems[`./problems/${slug}.ts`]?.default;
+if (!p) throw new Error(`ProblemVisualizer: no ./problems/${slug}.ts`);
+---
+
+<StepPlayer
+  name={`problem:${slug}`}
+  kicker={p.kicker}
+  title={p.title}
+  presets={p.presets.map((x) => x.label)}
+  code={p.code}
+  quiz={p.quiz}
+  hook={`“${p.hook}”`}
+  first={buildSteps(p, p.presets[0]).steps[0].html}
+>
+  <Fragment set:html={p.intro} />
+</StepPlayer>
+
+<script>
+  import { mount } from './stepPlayer';
+  import { buildSteps, type Problem } from './kit';
+
+  const problems = import.meta.glob<{ default: Problem }>('./problems/*.ts');
+  const init = () =>
+    document.querySelectorAll<HTMLElement>('[data-stepviz^="problem:"]').forEach(async (root) => {
+      const slug = root.dataset.stepviz!.slice('problem:'.length);
+      const { default: p } = await problems[`./problems/${slug}.ts`]();
+      mount(root, p.presets, (preset) => buildSteps(p, preset).steps, (step) => step.html);
+    });
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style is:global>
+  .kit-block + .kit-block, .kit-block + .kit-vars, .kit-vars + .kit-block { margin-top: 0.9rem; }
+  .kit-block .stepviz-label { margin: 0 0 0.4rem; }
+  .stepviz-cell.is-alt { border-color: #3b82f6; background: color-mix(in oklab, #3b82f6 18%, var(--surface)); }
+  .kit-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .kit-col { text-align: center; }
+  .kit-col .stepviz-cell, .kit-link .stepviz-cell { min-width: 2.2rem; padding: 0.35rem 0.45rem 0.25rem; border-radius: 0.55rem; }
+  .kit-col .stepviz-cell b, .kit-link .stepviz-cell b { font-size: 0.95rem; white-space: pre; }
+  .kit-tag { display: block; min-height: 1.35em; font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-strong); text-align: center; }
+  .kit-empty { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-secondary); }
+  .kit-chain { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.35rem; }
+  .kit-chain > .kit-empty { padding-top: 0.45rem; }
+  .kit-link { display: flex; align-items: center; gap: 0.35rem; }
+  .kit-link i { font-style: normal; color: var(--muted); }
+  .kit-node .kit-tag { text-align: left; }
+
+  .kit-grid { display: grid; gap: 0.2rem; align-items: center; justify-content: start; }
+  .kit-head { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-secondary); text-align: center; padding: 0 0.2rem; }
+  .kit-square {
+    display: grid;
+    place-items: center;
+    min-height: 1.95rem;
+    border: 1.5px solid var(--line);
+    border-radius: 0.35rem;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    overflow: hidden;
+    transition: background-color 0.25s, border-color 0.25s, opacity 0.25s;
+  }
+  .kit-bars { display: flex; align-items: flex-end; gap: 0.2rem; max-width: 34rem; }
+  .kit-barcol { flex: 1 1 0; min-width: 0; text-align: center; font-family: var(--font-mono); }
+  .kit-barcol strong { font-size: 0.78rem; }
+  .kit-bar { border: 1.5px solid var(--line-strong); border-radius: 0.25rem 0.25rem 0 0; background: var(--surface); transition: background-color 0.25s, border-color 0.25s, opacity 0.25s; }
+  .kit-water { background: color-mix(in oklab, #3b82f6 45%, var(--surface)); }
+
+  .kit-vars { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-secondary); }
+  .kit-vars strong { color: var(--accent-strong); overflow-wrap: anywhere; }
+  .kit-table { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .kit-entry { display: flex; border: 1.5px solid var(--line-strong); border-radius: 0.45rem; overflow: hidden; font-family: var(--font-mono); font-size: 0.78rem; background: var(--surface); }
+  .kit-entry span { padding: 0.25rem 0.5rem; color: var(--ink-secondary); border-right: 1px solid var(--line-strong); }
+  .kit-entry b { padding: 0.25rem 0.5rem; overflow-wrap: anywhere; }
+  .kit-entry.is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
+
+  .kit-lanes { border: 1px solid var(--line); border-radius: 0.6rem; background: var(--surface); padding: 0.3rem 0.4rem; }
+  .kit-lane { position: relative; height: 1.75rem; }
+  .kit-span { position: absolute; top: 0.15rem; height: 1.45rem; display: grid; place-items: center; border: 1.5px solid var(--line-strong); border-radius: 0.35rem; background: var(--surface-raised); font-family: var(--font-mono); font-size: 0.7rem; white-space: nowrap; transition: left 0.35s, width 0.35s, background-color 0.25s, opacity 0.25s; }
+  .kit-span.is-after > span { position: absolute; left: calc(100% + 0.3rem); }
+  .kit-span.is-before > span { position: absolute; right: calc(100% + 0.3rem); }
+
+  .kit-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .kit-svg line { stroke: var(--muted); stroke-width: 1.5; }
+  .kit-svg marker path { fill: var(--muted); fill: context-stroke; }
+  .kit-svg text { font-family: var(--font-mono); font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
+  .kit-svg .kit-gtag { font-size: 11px; fill: var(--accent-strong); }
+  .kit-svg .kit-weight { font-size: 11px; fill: var(--ink-secondary); }
+  .kit-gnode circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; transition: fill 0.25s, stroke 0.25s; }
+  .kit-gnode.is-on circle { stroke: var(--accent); fill: color-mix(in oklab, var(--accent) 30%, var(--surface)); }
+  .kit-gnode.is-alt circle { stroke: #3b82f6; fill: color-mix(in oklab, #3b82f6 25%, var(--surface)); }
+  .kit-gnode.is-ok circle { stroke: var(--ok); fill: color-mix(in oklab, var(--ok) 25%, var(--surface)); }
+  .kit-gnode.is-bad circle { stroke: var(--bad); fill: color-mix(in oklab, var(--bad) 25%, var(--surface)); }
+  .kit-gnode.is-out, .kit-edge.is-out { opacity: 0.35; }
+  .kit-edge.is-on line { stroke: var(--accent); stroke-width: 3; }
+  .kit-edge.is-ok line { stroke: var(--ok); stroke-width: 3; }
+  .kit-edge.is-bad line { stroke: var(--bad); stroke-width: 3; }
+
+  .kit-pair { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 1rem; max-width: 30rem; }
+  .kit-pair .kit-block { margin-top: 0; }
+
+  .kit-calls { display: grid; gap: 0.15rem; font-family: var(--font-mono); font-size: 0.8rem; }
+  .kit-calls code { color: var(--ink-secondary); }
+  .kit-calls code.is-on { color: var(--accent-strong); }
+
+  :is(.kit-square, .kit-bar, .kit-span).is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 24%, var(--surface)); }
+  :is(.kit-square, .kit-bar, .kit-span).is-alt { border-color: #3b82f6; background: color-mix(in oklab, #3b82f6 22%, var(--surface)); }
+  :is(.kit-square, .kit-bar, .kit-span).is-ok { border-color: var(--ok); background: color-mix(in oklab, var(--ok) 22%, var(--surface)); }
+  :is(.kit-square, .kit-bar, .kit-span).is-bad { border-color: var(--bad); background: color-mix(in oklab, var(--bad) 20%, var(--surface)); }
+  :is(.kit-square, .kit-bar, .kit-span).is-out { opacity: 0.35; }
+</style>

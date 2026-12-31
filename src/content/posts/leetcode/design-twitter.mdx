@@ -1,0 +1,99 @@
+---
+title: "[LeetCode] 355. Design Twitter"
+date: "2026-12-31"
+description: "Everybody keeps their own list, and the feed merges the newest ends with a heap. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "Heap", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Merge the newest ends of a few sorted lists.”
+
+## The problem — 20 seconds
+
+Build a small network with four methods:
+
+- `postTweet(user, tweet)`
+- `follow(follower, followee)` and `unfollow(follower, followee)`
+- `getNewsFeed(user)`: the 10 most recent tweets from the user and everyone they follow, newest first
+
+[Original on LeetCode](https://leetcode.com/problems/design-twitter/)
+
+You follow three people. Each of them has a pile of posts, the newest on top. **Where is the newest of all?** On top of one of the piles. Take it, and look at the tops again. You don't have to dig through any pile.
+
+## Your first instinct
+
+Collect everything and sort it:
+
+```python
+posts = [p for u in following for p in tweets[u]]
+return sorted(posts, reverse=True)[:10]
+```
+
+It is right. But if the people you follow have written 100,000 tweets, you sort all of them to show ten.
+
+## The turning point
+
+Each list is **already sorted by time**, since new posts are added at the end. So this is “merge k sorted lists”, only stopping after ten.
+
+Put the newest tweet of each person into a heap. Take out the most recent one, and put that person's next older tweet in. Repeat ten times.
+
+## Watch it work
+
+Press **Play**. A higher number means more recent. The visual shows a feed of three.
+
+<ProblemVisualizer slug="design-twitter" />
+
+## What the code is really saying
+
+```python
+import heapq
+from collections import defaultdict
+from itertools import islice
+from typing import DefaultDict, List, Set, Tuple
+
+class Twitter:
+    def __init__(self) -> None:
+        self.clock = 0
+        self.tweets: DefaultDict[int, List[Tuple[int, int]]] = defaultdict(list)
+        self.following: DefaultDict[int, Set[int]] = defaultdict(set)
+
+    def postTweet(self, userId: int, tweetId: int) -> None:
+        self.clock += 1
+        self.tweets[userId].append((self.clock, tweetId))
+
+    def getNewsFeed(self, userId: int) -> List[int]:
+        people = self.following[userId] | {userId}
+        newest_first = (reversed(self.tweets[person]) for person in people)
+        merged = heapq.merge(*newest_first, reverse=True)
+        return [tweet for _, tweet in islice(merged, 10)]
+
+    def follow(self, followerId: int, followeeId: int) -> None:
+        self.following[followerId].add(followeeId)
+
+    def unfollow(self, followerId: int, followeeId: int) -> None:
+        self.following[followerId].discard(followeeId)
+```
+
+`heapq.merge` is lazy: it only reads as much from each list as is needed for the ten results. That is the heap from above, ready made.
+
+`discard`, not `remove`: unfollowing somebody you don't follow isn't an error.
+
+## Why it works
+
+The newest tweet that hasn't been shown yet is always the newest of some person, so it is in the heap. Taking the largest each time gives the right order.
+
+```text
+f people followed, 10 results
+Time O(f) to set up + O(10 log f), space O(all tweets and follows).
+```
+
+## 🧠 Remember
+
+> **Design Twitter → “Merge the newest ends of a few sorted lists.”** Store it simply, do the work when somebody reads.
+
+🔁 **Try this:** what if one person has 50 million followers? Who should do the work then?
+
+Related: [Merge k Sorted Lists](/posts/leetcode/merge-k-sorted-lists) · [LRU Cache](/posts/leetcode/lru-cache) · [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream)

@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 703. Kth Largest Element in a Stream"
+date: "2026-12-31"
+description: "Keep only the k largest, and the smallest of those is the answer. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Heap", "Design", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The smallest of the k best.”
+
+## The problem — 20 seconds
+
+Numbers arrive one after another. After each one, return the `k`-th largest of all so far.
+
+```text
+k = 3, start with [4, 5, 8, 2]
+add 3  → 4     (8, 5, 4 | 3, 2)
+add 5  → 5     (8, 5, 5 | 4, 3, 2)
+add 10 → 5
+```
+
+[Original on LeetCode](https://leetcode.com/problems/kth-largest-element-in-a-stream/)
+
+At a contest, the best 3 go on to the final. A new jump comes in. **Whom does it have to beat?** Not the winner. Only the one in third place. And whoever drops out of the top three never gets back in.
+
+## Your first instinct
+
+Sort every time:
+
+```python
+self.nums.append(val)
+return sorted(self.nums)[-self.k]
+```
+
+It keeps all the numbers for ever and sorts them for every call, although only one is new.
+
+## The turning point
+
+You need only the `k` best, and of those only the **weakest** matters: it is the answer, and it is the next to go.
+
+A min-heap gives you the smallest at the top. So for the k *largest* you use a *min*-heap. That sounds the wrong way round, but the heap is meant to show whom to throw out.
+
+## Watch it work
+
+Press **Play**. The heap holds the top k. The left one is the answer.
+
+<ProblemVisualizer slug="kth-largest-element-in-a-stream" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List
+
+class KthLargest:
+    def __init__(self, k: int, nums: List[int]):
+        self.k = k
+        self.best = nums[:]
+        heapq.heapify(self.best)
+        while len(self.best) > k:
+            heapq.heappop(self.best)
+
+    def add(self, val: int) -> int:
+        heapq.heappush(self.best, val)
+        if len(self.best) > self.k:
+            heapq.heappop(self.best)
+        return self.best[0]
+```
+
+First push, then pop. It may be the new number itself that goes straight out again, and that is right.
+
+## Why it works
+
+Invariant: the heap holds the `k` largest numbers so far. A number that has been thrown out had `k` larger or equal ones in front of it, and that will never change, because numbers are only added.
+
+```text
+one push and at most one pop per call
+Time O(log k) per call, space O(k).
+```
+
+## 🧠 Remember
+
+> **Kth Largest Element in a Stream → “The smallest of the k best.”** For the k largest, use a min-heap of size k.
+
+🔁 **Try this:** how would you also support the k-th *smallest* at the same time?
+
+Related: [Kth Largest Element in an Array](/posts/leetcode/kth-largest-element-in-an-array) · [Find Median from Data Stream](/posts/leetcode/find-median-from-data-stream) · [Last Stone Weight](/posts/leetcode/last-stone-weight)

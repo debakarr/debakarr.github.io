@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 191. Number of 1 Bits"
+date: "2026-12-31"
+description: "n & (n − 1) removes the lowest 1, so count how often you can do it. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Bit Manipulation", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Knock out one 1 at a time.”
+
+## The problem — 20 seconds
+
+`n = 11`, in binary `1011` → `3`.
+
+Count the 1s in the binary form of a number.
+
+[Original on LeetCode](https://leetcode.com/problems/number-of-1-bits/)
+
+Subtract 1 from `1000`. **What happens to the digits?** You get `0111`. The lowest 1 turns off, and every 0 below it turns on. All that is above stays as it was.
+
+```text
+n         1 0 1 0 0
+n - 1     1 0 0 1 1
+n & n-1   1 0 0 0 0   ← the lowest 1 is gone
+```
+
+## Your first instinct
+
+Look at each bit:
+
+```python
+while n:
+    count += n & 1
+    n >>= 1
+```
+
+This is fine: at most 32 steps. But for `10000000`, seven of the eight steps look at a zero.
+
+## The turning point
+
+`n` and `n − 1` agree on everything above the lowest 1, and disagree on everything from there down. So `n & (n − 1)` keeps the upper part and wipes the rest. That removes exactly **one 1**, however many zeros lie below it.
+
+Repeat until nothing is left. The number of rounds is the number of 1s.
+
+## Watch it work
+
+Press **Play**. Watch the three rows: each round, one 1 disappears.
+
+<ProblemVisualizer slug="number-of-1-bits" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def hammingWeight(self, n: int) -> int:
+        count = 0
+        while n:
+            n &= n - 1  # drop the lowest 1
+            count += 1
+        return count
+```
+
+In everyday Python, `bin(n).count("1")` does the job too. The trick is worth knowing because it turns up in many other bit problems.
+
+## Why it works
+
+Every round removes one 1 and touches no other. So after as many rounds as there are 1s, `n` is zero and the loop ends.
+
+```text
+one round per 1 in n, at most 32
+Time O(number of 1s), space O(1).
+```
+
+## 🧠 Remember
+
+> **Number of 1 Bits → “Knock out one 1 at a time.”** `n & (n - 1)` clears the lowest set bit.
+
+🔁 **Try this:** how can you use the same trick to check for a power of two in one line?
+
+Related: [Counting Bits](/posts/leetcode/counting-bits) · [Reverse Bits](/posts/leetcode/reverse-bits) · [Missing Number](/posts/leetcode/missing-number)

@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 25. Reverse Nodes in k-Group"
+date: "2026-12-31"
+description: "Check that k nodes are left, turn that group round, and hook it back in. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Count first, then turn, then hook up.”
+
+## The problem — 20 seconds
+
+`1 → 2 → 3 → 4 → 5`, `k = 2` → `2 → 1 → 4 → 3 → 5`.
+
+Reverse the list in groups of `k`. If fewer than `k` nodes are left at the end, they stay as they are. Move nodes, not values.
+
+[Original on LeetCode](https://leetcode.com/problems/reverse-nodes-in-k-group/)
+
+You already know how to reverse a list. So take the train apart at every `k` wagons, and turn each part round. **What's difficult about it?** Coupling them back together. After turning, the *first* wagon of a group is its last, and has to be connected to the next group.
+
+## Your first instinct
+
+Collect the values, reverse them in blocks, and write them back:
+
+```python
+values = to_list(head)
+for i in range(0, len(values) - k + 1, k):
+    values[i : i + k] = values[i : i + k][::-1]
+```
+
+Quick to write, but it needs O(n) space and changes values, not nodes. The task forbids that.
+
+## The turning point
+
+Keep a pointer to the node **before** the group. For each group there are three steps:
+
+1. **Count**: are there still `k` nodes? If not, finish.
+2. **Turn**: reverse the arrows inside the group. Start with `previous` set to the node *after* the group, and the end is coupled at once.
+3. **Hook up**: the node before the group now points to the new first one. The old first node is the last of its group, and so it is the node “before” the next.
+
+## Watch it work
+
+Press **Play**. Watch who is “before” after every group.
+
+<ProblemVisualizer slug="reverse-nodes-in-k-group" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:
+        dummy = before = ListNode(0, head)
+        while True:
+            last = before
+            for _ in range(k):
+                last = last.next
+                if not last:
+                    return dummy.next  # fewer than k left
+            first, after = before.next, last.next
+
+            previous, node = after, first
+            while node is not after:
+                node.next, previous, node = previous, node, node.next
+
+            before.next = last
+            before = first
+```
+
+In the line with three assignments, `node.next` has to come **first** on the left. If `node` were changed before it, you would write to the wrong node.
+
+## Why it works
+
+Invariant: everything up to and including `before` is finished, and `before` points to the untouched rest. Each round finishes `k` more nodes and restores this state.
+
+```text
+each node is counted once and turned once
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Reverse Nodes in k-Group → “Count first, then turn, then hook up.”** A familiar piece of code plus careful bookkeeping at the edges.
+
+🔁 **Try this:** the last, incomplete group should be reversed too. What can you leave out?
+
+Related: [Reverse Linked List](/posts/leetcode/reverse-linked-list) · [Reorder List](/posts/leetcode/reorder-list) · [Merge k Sorted Lists](/posts/leetcode/merge-k-sorted-lists)

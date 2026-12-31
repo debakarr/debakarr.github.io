@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 23. Merge k Sorted Lists"
+date: "2026-12-31"
+description: "Only the k heads can be next, and a heap hands you the smallest one. Interactive walkthrough + typed Python, O(N log k)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Heap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A heap holds one head per list.”
+
+## The problem — 20 seconds
+
+`[1 → 4 → 5, 1 → 3 → 4, 2 → 6]` → `1 → 1 → 2 → 3 → 4 → 4 → 5 → 6`.
+
+Merge `k` sorted linked lists into one sorted list.
+
+[Original on LeetCode](https://leetcode.com/problems/merge-k-sorted-lists/)
+
+With two lists, the next node was one of two heads. **With k lists it is one of k heads.** The only new question is how to find the smallest of them quickly, over and over.
+
+```text
+heads 1 1 2 → take 1, its list now shows 4
+heads 4 1 2 → take 1, its list now shows 3
+heads 4 3 2 → take 2, its list now shows 6
+```
+
+## Your first instinct
+
+Look at all k heads every time:
+
+```python
+while any(lists):
+    smallest = min((node for node in lists if node), key=lambda node: node.val)
+    ...
+```
+
+That is `k` looks for each of the `N` nodes: O(N × k). But between two rounds only **one** head changes. We are re-reading the other `k − 1` for nothing.
+
+## The turning point
+
+We need a box that holds k items, gives back the smallest, and takes one new item, all without looking at everything. That is a **heap**: both operations cost O(log k).
+
+Put one node per list in the heap. Take the smallest out, attach it, and put its successor in.
+
+## Watch it work
+
+Press **Play**. The heap never holds more than one node from each list.
+
+<ProblemVisualizer slug="merge-k-sorted-lists" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List, Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:
+        heap = [(node.val, i, node) for i, node in enumerate(lists) if node]
+        heapq.heapify(heap)
+        dummy = tail = ListNode()
+        while heap:
+            _, i, node = heapq.heappop(heap)
+            tail.next = node
+            tail = node
+            if node.next:
+                heapq.heappush(heap, (node.next.val, i, node.next))
+        return dummy.next
+```
+
+The `i` in the tuple looks useless, but it matters. When two values are equal, Python compares the next item, and two `ListNode` objects can't be compared. The list number settles the tie first.
+
+## Why it works
+
+Every node not yet merged is behind one of the heads in the heap, so it is no smaller than that head. The heap's minimum is therefore the smallest of everything that is left.
+
+```text
+N nodes in total, each goes in and out of a heap of size k
+Time O(N log k), space O(k).
+```
+
+## 🧠 Remember
+
+> **Merge k Sorted Lists → “A heap holds one head per list.”** When you need the smallest of a changing set, use a heap.
+
+🔁 **Try this:** merge the lists in pairs instead, like a knockout tournament. Is the running time any different?
+
+Related: [Merge Two Sorted Lists](/posts/leetcode/merge-two-sorted-lists) · [Find Median from Data Stream](/posts/leetcode/find-median-from-data-stream) · [Top K Frequent Elements](/posts/leetcode/top-k-frequent-elements)

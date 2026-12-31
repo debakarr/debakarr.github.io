@@ -1,0 +1,85 @@
+---
+title: "[LeetCode] 242. Valid Anagram"
+date: "2026-12-31"
+description: "Two words are anagrams when their letter counts cancel to zero. Interactive counting walkthrough + typed Python, O(n) time."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Count up, count down, end at zero.”
+
+## The problem — 20 seconds
+
+`s = "anagram"`, `t = "nagaram"` → `True`. `s = "rat"`, `t = "car"` → `False`.
+
+Do both strings use exactly the same letters, the same number of times?
+
+[Original on LeetCode](https://leetcode.com/problems/valid-anagram/)
+
+Imagine letter tiles. You lay out the tiles for `s`, then try to spell `t` with them. **When does it go wrong?** When you need a tile you no longer have.
+
+```text
+tiles from "rat": r1 a1 t1
+spell "car": c → no such tile ❌
+```
+
+## Your first instinct
+
+Sort both and compare:
+
+```python
+return sorted(s) == sorted(t)
+```
+
+Honest, short and correct. It costs O(n log n), because sorting puts the letters in order, and nobody asked for order. We only care how many of each there are.
+
+## The turning point
+
+Keep one tally per letter. Add one for every letter in `s`, take one away for every letter in `t`.
+
+If the words match, every tally returns to zero. If a tally drops below zero, `t` used a letter that `s` didn't have, and we can stop right there.
+
+## Watch it work
+
+Press **Play**. The tallies go up for `s`, then come back down for `t`. The last example fails before it reaches the end.
+
+<ProblemVisualizer slug="valid-anagram" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+
+class Solution:
+    def isAnagram(self, s: str, t: str) -> bool:
+        if len(s) != len(t):
+            return False
+        count = Counter(s)
+        for ch in t:
+            if count[ch] == 0:  # nothing left to use
+                return False
+            count[ch] -= 1
+        return True
+```
+
+The length check does real work. Without it, `"ab"` and `"a"` would pass, because nothing goes below zero while a `b` is left over.
+
+## Why it works
+
+The lengths are equal, so if no tally ever goes below zero, none can be left above zero either. All of them end at exactly zero, which means the counts match.
+
+```text
+n = 50,000 → sorting ~800,000 comparisons · this way 100,000 steps
+Time O(n), space O(1) for a fixed alphabet.
+```
+
+## 🧠 Remember
+
+> **Valid Anagram → “Count up, count down, end at zero.”** Order doesn't matter, so compare counts instead of positions.
+
+🔁 **Try this:** the text can now be any language, not just `a` to `z`. Does the dictionary version still work?
+
+Related: [Group Anagrams](/posts/leetcode/group-anagrams) · [Contains Duplicate](/posts/leetcode/contains-duplicate) · [Permutation in String](/posts/leetcode/permutation-in-string)

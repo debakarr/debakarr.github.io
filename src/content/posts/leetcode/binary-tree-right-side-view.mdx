@@ -1,0 +1,94 @@
+---
+title: "[LeetCode] 199. Binary Tree Right Side View"
+date: "2026-12-31"
+description: "Go through the tree level by level and keep the last node of each. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The last one of every level.”
+
+## The problem — 20 seconds
+
+You stand to the right of a tree and look at it. Which nodes do you see, from top to bottom?
+
+```text
+    1
+   / \
+  2   3        → [1, 3, 5]
+   \
+    5
+```
+
+[Original on LeetCode](https://leetcode.com/problems/binary-tree-right-side-view/)
+
+Think of a school photo with several rows, taken from the side. **From each row you see only the person at the end.** All the others are hidden behind them.
+
+And careful: the 5 is on the left side of the tree. You still see it, because its row has nobody else.
+
+## Your first instinct
+
+Keep going right:
+
+```python
+while node:
+    view.append(node.val)
+    node = node.right
+```
+
+That gives `[1, 3]` and misses the 5. As soon as a left branch is deeper than the right one, it stops too early.
+
+## The turning point
+
+So it isn't about the right *branch* but about the last node of each **level**. You know how to go level by level: with a queue. At the start of a round it contains exactly one level, from left to right.
+
+So the last one in the queue is the one you see.
+
+## Watch it work
+
+Press **Play**. The green node is the last of its level.
+
+<ProblemVisualizer slug="binary-tree-right-side-view" />
+
+## What the code is really saying
+
+```python
+from typing import List, Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def rightSideView(self, root: Optional[TreeNode]) -> List[int]:
+        view: List[int] = []
+        level = [root] if root else []
+        while level:
+            view.append(level[-1].val)
+            level = [child for node in level for child in (node.left, node.right) if child]
+        return view
+```
+
+Because a new list is built for every level, you don't need a `deque` or a counter here.
+
+## Why it works
+
+Invariant: at the start of each round, `level` holds all nodes at one depth, from left to right. That is true for the root, and collecting left children before right ones keeps it true.
+
+```text
+n nodes, each in exactly one level
+Time O(n), space O(w), where w is the widest level.
+```
+
+## 🧠 Remember
+
+> **Binary Tree Right Side View → “The last one of every level.”** Level order with a different thing to write down.
+
+🔁 **Try this:** solve it by depth first search. Which child do you visit first?
+
+Related: [Binary Tree Level Order Traversal](/posts/leetcode/binary-tree-level-order-traversal) · [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Count Good Nodes in Binary Tree](/posts/leetcode/count-good-nodes-in-binary-tree)

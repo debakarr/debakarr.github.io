@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 51. N-Queens"
+date: "2026-12-31"
+description: "One queen per row, and three sets that know which columns and diagonals are taken. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Backtracking", "Matrix", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One per row, three sets to check.”
+
+## The problem — 20 seconds
+
+Place `n` queens on an `n × n` board so that no two attack each other: never the same row, column or diagonal. Return all solutions.
+
+```text
+. Q . .      . . Q .
+. . . Q      Q . . .
+Q . . .      . . . Q
+. . Q .      . Q . .
+```
+
+[Original on LeetCode](https://leetcode.com/problems/n-queens/)
+
+Each row needs exactly one queen. So the question isn't “which squares?” but, row by row: **in which column?** And you can check that right away against the queens that already stand.
+
+## Your first instinct
+
+Try all ways to put one queen into each row and column:
+
+```python
+for columns in permutations(range(n)):
+    if no_shared_diagonal(columns):
+        found.append(columns)
+```
+
+For `n = 9` there are 362,880 boards. In a huge number of them, already the first two queens attack each other, and yet each one is built to the end.
+
+## The turning point
+
+Place them one after the other, and turn back as soon as there is no free square in a row.
+
+The check should be fast. On a diagonal going down to the right, `row − col` stays the same. On one going down to the left, `row + col` does. So three sets are enough: the taken columns, the taken differences and the taken sums. A square is free if it is in none of the three.
+
+## Watch it work
+
+Press **Play**. Grey squares are under attack. Watch the queen go back when a row is full.
+
+<ProblemVisualizer slug="n-queens" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def solveNQueens(self, n: int) -> List[List[str]]:
+        found: List[List[str]] = []
+        queens: List[int] = []  # the column of the queen in each row
+        cols, falling, rising = set(), set(), set()
+
+        def place(row: int) -> None:
+            if row == n:
+                found.append(["." * c + "Q" + "." * (n - c - 1) for c in queens])
+                return
+            for col in range(n):
+                if col in cols or row - col in falling or row + col in rising:
+                    continue
+                queens.append(col)
+                cols.add(col), falling.add(row - col), rising.add(row + col)
+                place(row + 1)
+                queens.pop()
+                cols.remove(col), falling.remove(row - col), rising.remove(row + col)
+
+        place(0)
+        return found
+```
+
+Whatever is added before the recursive call has to be removed after it, in all three sets *and* in the list.
+
+## Why it works
+
+Rows can't clash, because there is one queen per row. The sets rule out the rest. As every free column is tried in every row, no solution is missed.
+
+```text
+n choices in the first row, fewer and fewer after that
+Time O(n!), space O(n) besides the result.
+```
+
+## 🧠 Remember
+
+> **N-Queens → “One per row, three sets to check.”** On a diagonal, row − column or row + column stays the same.
+
+🔁 **Try this:** count the solutions only. Which parts of the code can go?
+
+Related: [Valid Sudoku](/posts/leetcode/valid-sudoku) · [Permutations](/posts/leetcode/permutations) · [Word Search](/posts/leetcode/word-search)

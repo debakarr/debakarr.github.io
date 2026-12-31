@@ -30,6 +30,40 @@ The highest-yield family. Core moves: complement lookup, running accumulators, s
 - [Single Number](/posts/leetcode/single-number) — XOR cancels pairs
 - [Sort Array By Parity](/posts/leetcode/sort-array-by-parity) — two-pointer partition
 - [Top K Frequent Elements](/posts/leetcode/top-k-frequent-elements) — bucket by count
+- [Group Anagrams](/posts/leetcode/group-anagrams) — same letters, same label
+- [Longest Consecutive Sequence](/posts/leetcode/longest-consecutive-sequence) — only count from the start of a run
+- [Valid Sudoku](/posts/leetcode/valid-sudoku) — has this row, column or box seen it?
+
+## Two pointers
+
+Two fingers, and every step rules something out. Core move: ask which end can no longer help.
+
+- [Valid Palindrome](/posts/leetcode/valid-palindrome) — skip the noise, compare the ends
+- [Two Sum II - Input Array Is Sorted](/posts/leetcode/two-sum-ii-input-array-is-sorted) — too big: drop the big one. Too small: drop the small one
+- [Container With Most Water](/posts/leetcode/container-with-most-water) — move the shorter wall
+- [Trapping Rain Water](/posts/leetcode/trapping-rain-water) — the lower side can be settled
+
+## Sliding window
+
+A stretch that grows on the right and shrinks on the left. Core move: update the window, never rebuild it.
+
+- [Best Time to Buy and Sell Stock](/posts/leetcode/best-time-to-buy-and-sell-stock) — cheapest so far, sell today?
+- [Longest Repeating Character Replacement](/posts/leetcode/longest-repeating-character-replacement) — window size minus the majority is the repair bill
+- [Permutation in String](/posts/leetcode/permutation-in-string) — same length, same counts
+- [Minimum Window Substring](/posts/leetcode/minimum-window-substring) — grow until it's valid, shrink until it isn't
+- [Sliding Window Maximum](/posts/leetcode/sliding-window-maximum) — a bigger newcomer sends the smaller ones home
+
+## Binary search
+
+Sorted input means one look can rule out half. Core move: keep a range that must still hold the answer.
+
+- [Binary Search](/posts/leetcode/binary-search) — look once, drop half
+- [Search a 2D Matrix](/posts/leetcode/search-a-2d-matrix) — one long sorted list, cut into rows
+- [Koko Eating Bananas](/posts/leetcode/koko-eating-bananas) — search the answer, not the array
+- [Find Minimum in Rotated Sorted Array](/posts/leetcode/find-minimum-in-rotated-sorted-array) — compare with the right end
+- [Search in Rotated Sorted Array](/posts/leetcode/search-in-rotated-sorted-array) — one half is always sorted. Ask that one
+- [Time Based Key-Value Store](/posts/leetcode/time-based-key-value-store) — the last entry that is not too late
+- [Median of Two Sorted Arrays](/posts/leetcode/median-of-two-sorted-arrays) — find the cut, not the median
 
 ## Strings & numbers
 
@@ -39,6 +73,45 @@ Parsing shapes: fold left → right, peek at the neighbor.
 - [Longest Substring Without Repeating Characters](/posts/leetcode/longest-substring-without-repeating-characters) — sliding window + last-seen map
 - [Roman to Integer](/posts/leetcode/roman-to-integer) — smaller-before-larger subtracts
 - [Excel Sheet Column Number](/posts/leetcode/excel-sheet-column-number) — base-26 with no zero
+- [Valid Anagram](/posts/leetcode/valid-anagram) — count up, count down, end at zero
+- [Encode and Decode Strings](/posts/leetcode/encode-and-decode-strings) — say how long it is, then say it
+- [Multiply Strings](/posts/leetcode/multiply-strings) — digit i times digit j lands on i + j + 1
+- [Reverse Integer](/posts/leetcode/reverse-integer) — take from the right, append on the right
+- [Plus One](/posts/leetcode/plus-one) — nines turn to zero, the first other digit takes the one
+- [Pow(x, n)](/posts/leetcode/powx-n) — square the base, halve the exponent
+- [Happy Number](/posts/leetcode/happy-number) — reaches 1 or goes round in circles
+- [Detect Squares](/posts/leetcode/detect-squares) — the opposite corner decides the square
+
+## Bits
+
+Numbers as rows of switches. Core moves: `n & (n - 1)` drops the lowest 1, XOR cancels pairs.
+
+- [Number of 1 Bits](/posts/leetcode/number-of-1-bits) — knock out one 1 at a time
+- [Counting Bits](/posts/leetcode/counting-bits) — drop the last bit and look it up
+- [Reverse Bits](/posts/leetcode/reverse-bits) — off one end, onto the other
+- [Sum of Two Integers](/posts/leetcode/sum-of-two-integers) — add without carrying, then add the carries
+
+## Stacks
+
+The newest item must be handled first. Core move: push what is waiting, pop when it is settled.
+
+- [Valid Parentheses](/posts/leetcode/valid-parentheses) — last opened, first closed
+- [Min Stack](/posts/leetcode/min-stack) — each plate remembers the lowest below it
+- [Evaluate Reverse Polish Notation](/posts/leetcode/evaluate-reverse-polish-notation) — numbers wait, operators take two
+- [Daily Temperatures](/posts/leetcode/daily-temperatures) — cold days wait for a warmer one
+- [Car Fleet](/posts/leetcode/car-fleet) — start from the front and compare arrival times
+- [Largest Rectangle in Histogram](/posts/leetcode/largest-rectangle-in-histogram) — a lower bar closes the taller ones
+
+## Intervals
+
+Sort first, then only neighbours matter. Core move: compare a start with the end before it.
+
+- [Merge Intervals](/posts/leetcode/merge-intervals) — sort by start, stretch or start anew
+- [Insert Interval](/posts/leetcode/insert-interval) — before, touching, after
+- [Non-overlapping Intervals](/posts/leetcode/non-overlapping-intervals) — keep whatever ends first
+- [Meeting Rooms](/posts/leetcode/meeting-rooms) — sort, then compare neighbours
+- [Meeting Rooms II](/posts/leetcode/meeting-rooms-ii) — is the earliest room free yet?
+- [Minimum Interval to Include Each Query](/posts/leetcode/minimum-interval-to-include-each-query) — sort the questions too
 
 ## Trees
 
@@ -50,6 +123,63 @@ Traversal + recursion depth. Core moves: inorder structure, level tracking, divi
 - [Binary Tree Postorder Traversal](/posts/leetcode/binary-tree-postorder-traversal) — children before node
 - [Convert Sorted Array to Binary Search Tree](/posts/leetcode/convert-sorted-array-to-binary-search-tree) — mid-root recursion
 - [Kth Smallest Element in a BST](/posts/leetcode/kth-smallest-element-in-a-bst) — inorder is sorted
+- [Invert Binary Tree](/posts/leetcode/invert-binary-tree) — swap here, then trust the children
+- [Same Tree](/posts/leetcode/same-tree) — same root, same left, same right
+- [Subtree of Another Tree](/posts/leetcode/subtree-of-another-tree) — is it here, or in one of my children?
+- [Diameter of Binary Tree](/posts/leetcode/diameter-of-binary-tree) — left depth plus right depth, at every node
+- [Balanced Binary Tree](/posts/leetcode/balanced-binary-tree) — report a height or an alarm
+- [Lowest Common Ancestor of a Binary Search Tree](/posts/leetcode/lowest-common-ancestor-of-a-binary-search-tree) — walk down until they split
+- [Binary Tree Level Order Traversal](/posts/leetcode/binary-tree-level-order-traversal) — freeze the size, then serve the queue
+- [Binary Tree Right Side View](/posts/leetcode/binary-tree-right-side-view) — the last one of every level
+- [Count Good Nodes in Binary Tree](/posts/leetcode/count-good-nodes-in-binary-tree) — carry the highest value down
+- [Validate Binary Search Tree](/posts/leetcode/validate-binary-search-tree) — pass the limits down
+- [Construct Binary Tree from Preorder and Inorder Traversal](/posts/leetcode/construct-binary-tree-from-preorder-and-inorder-traversal) — preorder picks the root, inorder splits the rest
+- [Binary Tree Maximum Path Sum](/posts/leetcode/binary-tree-maximum-path-sum) — bend here, but pass up only one arm
+- [Serialize and Deserialize Binary Tree](/posts/leetcode/serialize-and-deserialize-binary-tree) — write down the empty spots too
+
+## Tries
+
+Words that start alike share a path. Core move: stop as soon as no word goes on.
+
+- [Implement Trie (Prefix Tree)](/posts/leetcode/implement-trie-prefix-tree) — shared beginnings, shared path
+- [Design Add and Search Words Data Structure](/posts/leetcode/design-add-and-search-words-data-structure) — at a dot, try every branch
+- [Word Search II](/posts/leetcode/word-search-ii) — walk the board and the trie together
+
+## Heaps
+
+When you need the smallest or largest again and again. Core move: keep k items, look at the top.
+
+- [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream) — the smallest of the k best
+- [Last Stone Weight](/posts/leetcode/last-stone-weight) — two heaviest out, difference back in
+- [K Closest Points to Origin](/posts/leetcode/k-closest-points-to-origin) — keep k, throw out the farthest
+- [Kth Largest Element in an Array](/posts/leetcode/kth-largest-element-in-an-array) — split, then search only one side
+- [Task Scheduler](/posts/leetcode/task-scheduler) — the most frequent task builds the frame
+- [Design Twitter](/posts/leetcode/design-twitter) — merge the newest ends of a few sorted lists
+- [Find Median from Data Stream](/posts/leetcode/find-median-from-data-stream) — two heaps meet in the middle
+
+## Graphs & grids
+
+A grid is a graph in disguise. Core move: flood everything connected, marking cells as you queue them.
+
+- [Number of Islands](/posts/leetcode/number-of-islands) — one flood per island
+- [Max Area of Island](/posts/leetcode/max-area-of-island) — flood it, count it, keep the largest
+- [Clone Graph](/posts/leetcode/clone-graph) — one copy per node, kept in a map
+- [Walls and Gates](/posts/leetcode/walls-and-gates) — start at the gates, not in the rooms
+- [Rotting Oranges](/posts/leetcode/rotting-oranges) — all sources at once, one round per minute
+- [Pacific Atlantic Water Flow](/posts/leetcode/pacific-atlantic-water-flow) — start at the sea and climb
+- [Surrounded Regions](/posts/leetcode/surrounded-regions) — start at the edge and save what you reach
+- [Course Schedule](/posts/leetcode/course-schedule) — take what waits for nothing
+- [Course Schedule II](/posts/leetcode/course-schedule-ii) — note the order in which they come free
+- [Graph Valid Tree](/posts/leetcode/graph-valid-tree) — n − 1 edges, and no loops
+- [Number of Connected Components in an Undirected Graph](/posts/leetcode/number-of-connected-components-in-an-undirected-graph) — every useful edge removes one group
+- [Redundant Connection](/posts/leetcode/redundant-connection) — the edge that connects nothing new
+- [Word Ladder](/posts/leetcode/word-ladder) — one letter is one step
+- [Alien Dictionary](/posts/leetcode/alien-dictionary) — compare neighbours, keep the first difference
+- [Reconstruct Itinerary](/posts/leetcode/reconstruct-itinerary) — stuck? Then this is the end of the route
+- [Min Cost to Connect All Points](/posts/leetcode/min-cost-to-connect-all-points) — always add the nearest point
+- [Network Delay Time](/posts/leetcode/network-delay-time) — the earliest arrival is final
+- [Swim in Rising Water](/posts/leetcode/swim-in-rising-water) — take the lowest cell you can reach
+- [Cheapest Flights Within K Stops](/posts/leetcode/cheapest-flights-within-k-stops) — one round per flight, prices from the last round
 
 ## Backtracking
 
@@ -58,6 +188,62 @@ Choose, explore, unchoose. Core move: one shared path, add on entry, remove on e
 - [Permutations](/posts/leetcode/permutations) — swap-and-recurse over positions
 - [Subsets](/posts/leetcode/subsets) — take-or-skip each element
 - [Generate Parentheses](/posts/leetcode/generate-parentheses) — open-if-room, close-if-safe
+- [Combination Sum](/posts/leetcode/combination-sum) — take it again, or leave it for good
+- [Combination Sum II](/posts/leetcode/combination-sum-ii) — move on after each pick, skip its twins
+- [Subsets II](/posts/leetcode/subsets-ii) — same number, same level: skip it
+- [Word Search](/posts/leetcode/word-search) — mark it, try around, unmark it
+- [Palindrome Partitioning](/posts/leetcode/palindrome-partitioning) — cut off a palindrome, repeat with the rest
+- [Letter Combinations of a Phone Number](/posts/leetcode/letter-combinations-of-a-phone-number) — one digit per level, one letter per branch
+- [N-Queens](/posts/leetcode/n-queens) — one per row, three sets to check
+
+## Dynamic programming
+
+Solve small, keep the answer, build bigger. Core move: ask what the last step was.
+
+- [Climbing Stairs](/posts/leetcode/climbing-stairs) — sum the two steps below
+- [Min Cost Climbing Stairs](/posts/leetcode/min-cost-climbing-stairs) — cheaper of the two below, plus this one
+- [House Robber](/posts/leetcode/house-robber) — rob this one, or keep what you had
+- [House Robber II](/posts/leetcode/house-robber-ii) — leave out the first, then leave out the last
+- [Longest Palindromic Substring](/posts/leetcode/longest-palindromic-substring) — start in the middle and grow
+- [Palindromic Substrings](/posts/leetcode/palindromic-substrings) — count each step outward
+- [Decode Ways](/posts/leetcode/decode-ways) — the last letter took one digit or two
+- [Coin Change](/posts/leetcode/coin-change) — which coin was the last one?
+- [Coin Change II](/posts/leetcode/coin-change-ii) — coins outside, amounts inside
+- [Combination Sum IV](/posts/leetcode/combination-sum-iv) — which number came last? Add them all up
+- [Maximum Product Subarray](/posts/leetcode/maximum-product-subarray) — keep the best and the worst
+- [Word Break](/posts/leetcode/word-break) — which positions can I reach?
+- [Longest Increasing Subsequence](/posts/leetcode/longest-increasing-subsequence) — keep every ending as small as possible
+- [Partition Equal Subset Sum](/posts/leetcode/partition-equal-subset-sum) — which sums can I reach?
+- [Target Sum](/posts/leetcode/target-sum) — count the ways to each total
+- [Best Time to Buy and Sell Stock with Cooldown](/posts/leetcode/best-time-to-buy-and-sell-stock-with-cooldown) — three situations, three numbers
+- [Unique Paths](/posts/leetcode/unique-paths) — ways here = ways above + ways left
+- [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence) — match: go diagonal. No match: best of the two sides
+- [Edit Distance](/posts/leetcode/edit-distance) — same letter: free. Otherwise 1 + the best of three
+- [Distinct Subsequences](/posts/leetcode/distinct-subsequences) — match: use it or leave it, add both
+- [Interleaving String](/posts/leetcode/interleaving-string) — down takes from one word, right from the other
+- [Longest Increasing Path in a Matrix](/posts/leetcode/longest-increasing-path-in-a-matrix) — ask the larger neighbours, remember the answer
+- [Burst Balloons](/posts/leetcode/burst-balloons) — which one bursts last?
+- [Regular Expression Matching](/posts/leetcode/regular-expression-matching) — star: skip the pair, or eat one and stay
+
+## Greedy
+
+One safe choice after another, with no going back. Core move: find the choice that can never be worse.
+
+- [Jump Game](/posts/leetcode/jump-game) — how far can I get so far?
+- [Jump Game II](/posts/leetcode/jump-game-ii) — count the blocks, not the jumps
+- [Gas Station](/posts/leetcode/gas-station) — ran dry? Start after this station
+- [Hand of Straights](/posts/leetcode/hand-of-straights) — the smallest card must start a group
+- [Merge Triplets to Form Target Triplet](/posts/leetcode/merge-triplets-to-form-target-triplet) — drop what overshoots, then look for each number
+- [Partition Labels](/posts/leetcode/partition-labels) — a piece ends where its last letter ends
+- [Valid Parenthesis String](/posts/leetcode/valid-parenthesis-string) — carry a range, not a guess
+
+## Matrices
+
+Index work. Core move: find the easy step that keeps the rest intact.
+
+- [Rotate Image](/posts/leetcode/rotate-image) — two flips make a turn
+- [Spiral Matrix](/posts/leetcode/spiral-matrix) — read along a wall, then move it in
+- [Set Matrix Zeroes](/posts/leetcode/set-matrix-zeroes) — take notes in the margin
 
 ## Linked lists
 
@@ -65,6 +251,16 @@ Pointer surgery. Core moves: prev/curr rewiring, fast-slow spacing.
 
 - [Reverse Linked List](/posts/leetcode/reverse-linked-list) — flip links walking forward
 - [Delete Node in a Linked List](/posts/leetcode/delete-node-in-a-linked-list) — copy next over self
+- [Linked List Cycle](/posts/leetcode/linked-list-cycle) — fast runner laps the slow one
+- [Merge Two Sorted Lists](/posts/leetcode/merge-two-sorted-lists) — take the smaller head
+- [Reorder List](/posts/leetcode/reorder-list) — halve, reverse, zip
+- [Remove Nth Node From End of List](/posts/leetcode/remove-nth-node-from-end-of-list) — give one pointer a head start
+- [Copy List with Random Pointer](/posts/leetcode/copy-list-with-random-pointer) — first the nodes, then the arrows
+- [Add Two Numbers](/posts/leetcode/add-two-numbers) — add like on paper, carry to the next
+- [Find the Duplicate Number](/posts/leetcode/find-the-duplicate-number) — follow the numbers like arrows
+- [LRU Cache](/posts/leetcode/lru-cache) — touched goes to the front, the last one goes out
+- [Merge k Sorted Lists](/posts/leetcode/merge-k-sorted-lists) — a heap holds one head per list
+- [Reverse Nodes in k-Group](/posts/leetcode/reverse-nodes-in-k-group) — count first, then turn, then hook up
 
 ## 🧠 Remember
 

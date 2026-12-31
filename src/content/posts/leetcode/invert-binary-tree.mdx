@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 226. Invert Binary Tree"
+date: "2026-12-31"
+description: "Swap the two children of every node and the tree mirrors itself. Interactive walkthrough + typed Python, O(n) time."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "Recursion", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Swap here, then trust the children.”
+
+## The problem — 20 seconds
+
+Mirror a binary tree: everything on the left ends up on the right.
+
+```text
+     4                4
+   /   \            /   \
+  2     7    →     7     2
+ / \   / \        / \   / \
+1   3 6   9      9   6 3   1
+```
+
+[Original on LeetCode](https://leetcode.com/problems/invert-binary-tree/)
+
+Stand on one node. **What is the only thing you have to do right here?** Swap your two children. The rest is the same job, one level down.
+
+## Your first instinct
+
+Read the values level by level, reverse each level, and rebuild the tree:
+
+```python
+levels = level_order(root)
+mirrored = [level[::-1] for level in levels]
+return rebuild(mirrored)
+```
+
+It can work, but you have to keep the gaps where nodes are missing, and you build a whole second tree. The shape is already in the pointers. We just need to swap them.
+
+## The turning point
+
+A mirrored tree is a root whose left side is the mirrored right side, and whose right side is the mirrored left side.
+
+That sentence describes the big tree using two smaller trees. So write it down as it stands, and let the empty tree end it.
+
+## Watch it work
+
+Press **Play**. Each step swaps the two children of the highlighted node, and whole subtrees travel with them.
+
+<ProblemVisualizer slug="invert-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
+        if not root:
+            return None
+        root.left, root.right = root.right, root.left
+        self.invertTree(root.left)
+        self.invertTree(root.right)
+        return root
+```
+
+Swap on **one line**. Written as two separate assignments, the second would read the value you just overwrote.
+
+## Why it works
+
+Every node is visited once and its children are swapped once. After the call on a node returns, everything below it is mirrored, so by the time we are back at the root the whole tree is.
+
+```text
+n nodes → n swaps
+Time O(n), space O(h) for the recursion, where h is the height.
+```
+
+## 🧠 Remember
+
+> **Invert Binary Tree → “Swap here, then trust the children.”** Do one small job at each node and let recursion repeat it.
+
+🔁 **Try this:** do it without recursion. Does it matter whether you use a queue or a stack?
+
+Related: [[Leetcode] 104. Maximum Depth of Binary Tree](/posts/leetcode/maximum-depth-of-binary-tree) · [Same Tree](/posts/leetcode/same-tree) · [Binary Tree Level Order Traversal](/posts/leetcode/binary-tree-level-order-traversal)

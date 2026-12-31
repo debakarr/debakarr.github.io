@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 5. Longest Palindromic Substring"
+date: "2026-12-31"
+description: "Every palindrome grows out of its middle, so start at each middle and expand. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Start in the middle and grow.”
+
+## The problem — 20 seconds
+
+`s = "babad"` → `"bab"` (`"aba"` is fine too). `s = "cbbd"` → `"bb"`.
+
+Return the longest piece of `s` that reads the same in both directions.
+
+[Original on LeetCode](https://leetcode.com/problems/longest-palindromic-substring/)
+
+Take `racecar` and peel off the outer letters: `aceca`, `cec`, `e`. Every layer is a palindrome too. **Now run that backwards.** Start at the middle and add a matching letter on each side for as long as you can.
+
+```text
+middle e → cec ✅ → aceca ✅ → racecar ✅ → end of the text
+```
+
+## Your first instinct
+
+Test every substring:
+
+```python
+for i in range(len(s)):
+    for j in range(i + 1, len(s) + 1):
+        if s[i:j] == s[i:j][::-1] and j - i > len(best):
+            best = s[i:j]
+```
+
+O(n²) substrings and O(n) for each test: O(n³). And if `ab…` already fails in the middle, every longer piece around it is tested all the same.
+
+## The turning point
+
+From the outside you can't tell whether a piece is a palindrome until you've read it all. From the **middle** you find out step by step, and you can stop at the first mismatch.
+
+How many middles are there? One on each letter, for odd lengths. And one **between** each pair of letters, for even lengths such as `bb`. That makes `2n − 1`.
+
+## Watch it work
+
+Press **Play**. Even-length middles start with two neighbouring letters. Try `cbbd`.
+
+<ProblemVisualizer slug="longest-palindromic-substring" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def longestPalindrome(self, s: str) -> str:
+        best = ""
+        for middle in range(len(s)):
+            for left, right in ((middle, middle), (middle, middle + 1)):
+                while left >= 0 and right < len(s) and s[left] == s[right]:
+                    left -= 1
+                    right += 1
+                # the loop went one step too far on both sides
+                if right - left - 1 > len(best):
+                    best = s[left + 1 : right]
+        return best
+```
+
+After the loop, `left` and `right` stand on the first pair that did **not** match. So the palindrome is `s[left + 1 : right]`.
+
+## Why it works
+
+Each palindrome has exactly one middle, and from that middle we reach it by growing, because all its inner layers are palindromes. So the longest one is among those we find.
+
+```text
+2n − 1 middles, at most n / 2 steps from each
+Time O(n²), space O(1).
+```
+
+## 🧠 Remember
+
+> **Longest Palindromic Substring → “Start in the middle and grow.”** There are only 2n − 1 middles, far fewer than substrings.
+
+🔁 **Try this:** return how many palindromic substrings there are. Which line changes?
+
+Related: [Palindromic Substrings](/posts/leetcode/palindromic-substrings) · [Valid Palindrome](/posts/leetcode/valid-palindrome) · [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence)

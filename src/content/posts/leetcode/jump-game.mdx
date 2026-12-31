@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 55. Jump Game"
+date: "2026-12-31"
+description: "Track the farthest square you can reach and see if the end falls inside it. Interactive walkthrough + typed Python, O(n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “How far can I get so far?”
+
+## The problem — 20 seconds
+
+`nums = [2, 3, 1, 1, 4]` → `True`. `nums = [3, 2, 1, 0, 4]` → `False`.
+
+Each number is the longest jump you may take from that square. Starting on the first one, can you get to the last?
+
+[Original on LeetCode](https://leetcode.com/problems/jump-game/)
+
+You walk along and keep one number in your head: **the farthest square I could reach by now.** Every square you pass might push it further. When are you in trouble? When you arrive at that limit and it hasn't moved.
+
+```text
+[3, 2, 1, 0, 4]
+square 0 → reach 3
+square 1 → 1 + 2 = 3
+square 2 → 2 + 1 = 3
+square 3 → 3 + 0 = 3
+square 4 is beyond 3 ❌
+```
+
+## Your first instinct
+
+Try every jump from every square:
+
+```python
+def can(i):
+    if i >= len(nums) - 1:
+        return True
+    return any(can(i + step) for step in range(1, nums[i] + 1))
+```
+
+Correct, but the number of routes grows exponentially, and most of them pass through the same squares.
+
+## The turning point
+
+If you can reach square 7, you can also reach every square before it, by jumping a little shorter. So the reachable squares form **one solid block** from the start. A block is described by a single number: its right edge.
+
+So walk through the block. Each square `i` can move the edge to `i + nums[i]`. If you ever step outside the block, the end can't be reached.
+
+## Watch it work
+
+Press **Play**. Green squares are reachable. Then try the one with the zero trap.
+
+<ProblemVisualizer slug="jump-game" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def canJump(self, nums: List[int]) -> bool:
+        reach = 0
+        for i, jump in enumerate(nums):
+            if i > reach:
+                return False
+            reach = max(reach, i + jump)
+        return True
+```
+
+A zero isn't a problem as such. It only traps you if nothing before it can jump past it.
+
+## Why it works
+
+Invariant: before looking at square `i`, `reach` is the farthest square that can be reached from any square before `i`. If `i` is beyond it, no earlier square gets you there, nor anywhere further.
+
+```text
+n squares, one comparison each
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Jump Game → “How far can I get so far?”** You need the reach, not the route.
+
+🔁 **Try this:** now find the fewest jumps. When do you have to count a new one?
+
+Related: [Jump Game II](/posts/leetcode/jump-game-ii) · [Climbing Stairs](/posts/leetcode/climbing-stairs) · [Gas Station](/posts/leetcode/gas-station)

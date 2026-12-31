@@ -1,0 +1,100 @@
+---
+title: "[LeetCode] 76. Minimum Window Substring"
+date: "2026-12-31"
+description: "Grow the window until it has everything, then squeeze it from the left. Interactive sliding window + typed Python, O(n) time."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Sliding Window", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Grow until it's valid, shrink until it isn't.”
+
+## The problem — 20 seconds
+
+`s = "ADOBECODEBANC"`, `t = "ABC"` → `"BANC"`.
+
+Find the shortest piece of `s` that contains every letter of `t`, including repeats. Return `""` if there is none.
+
+[Original on LeetCode](https://leetcode.com/problems/minimum-window-substring/)
+
+You have a piece that contains everything. **How do you make it shorter?** Cut from the left until something you need falls off.
+
+```text
+ADOBEC has A, B, C → cut A → broken, so ADOBEC is the best one ending here
+...
+CODEBANC has all → cut C O D E → BANC → cut B → broken
+```
+
+## Your first instinct
+
+Test every piece:
+
+```python
+for i in range(len(s)):
+    for j in range(i, len(s)):
+        if contains_all(s[i : j + 1], t):
+            best = shorter(best, s[i : j + 1])
+```
+
+O(n²) pieces, each checked letter by letter. But once a piece has everything, every longer piece with the same start has it too, so most of those checks can't help.
+
+## The turning point
+
+Two moves with two different jobs:
+
+- the **right** edge grows the window until it has everything
+- the **left** edge shrinks it for as long as it still has everything
+
+Neither edge ever goes back. To know instantly whether the window has everything, keep one number: how many letters are still **missing**.
+
+## Watch it work
+
+Press **Play**. Green means the window has everything, and that is when the left edge starts cutting.
+
+<ProblemVisualizer slug="minimum-window-substring" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+
+class Solution:
+    def minWindow(self, s: str, t: str) -> str:
+        need = Counter(t)  # > 0: still needed, < 0: spare
+        missing = len(t)
+        left = start = 0
+        size = len(s) + 1
+        for right, ch in enumerate(s):
+            if need[ch] > 0:
+                missing -= 1
+            need[ch] -= 1
+            while missing == 0:
+                if right - left + 1 < size:
+                    start, size = left, right - left + 1
+                need[s[left]] += 1
+                if need[s[left]] > 0:
+                    missing += 1  # we just cut something we needed
+                left += 1
+        return s[start : start + size] if size <= len(s) else ""
+```
+
+`need` may go below zero. That means the window has spares of that letter, and cutting a spare is free. This one idea handles repeated letters and useless letters alike.
+
+## Why it works
+
+For every right edge, the inner loop finds the tightest left edge. The shortest piece has some right edge, so we can't miss it. Each letter enters once and leaves at most once.
+
+```text
+n = 100,000 → at most 200,000 pointer moves
+Time O(n + m), space O(1) for a fixed alphabet.
+```
+
+## 🧠 Remember
+
+> **Minimum Window Substring → “Grow until it's valid, shrink until it isn't.”** Right edge finds a solution, left edge improves it.
+
+🔁 **Try this:** what changes if the letters of `t` must appear in order?
+
+Related: [Longest Substring Without Repeating Characters](/posts/leetcode/longest-substring-without-repeating-characters) · [Permutation in String](/posts/leetcode/permutation-in-string) · [Longest Repeating Character Replacement](/posts/leetcode/longest-repeating-character-replacement)

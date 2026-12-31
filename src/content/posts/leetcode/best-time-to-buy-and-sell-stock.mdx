@@ -1,0 +1,89 @@
+---
+title: "[LeetCode] 121. Best Time to Buy and Sell Stock"
+date: "2026-12-31"
+description: "Remember the cheapest day so far and ask what selling today would earn. Interactive price chart + typed Python, one pass."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Cheapest so far, sell today?”
+
+## The problem — 20 seconds
+
+`prices = [7, 1, 5, 3, 6, 4]` → `5`: buy at 1, sell at 6.
+
+You may buy once and sell once, on a **later** day. Return the biggest profit, or `0` if there is none.
+
+[Original on LeetCode](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)
+
+Suppose you sell today. **When do you wish you had bought?** On the cheapest day before today. That is the only fact about the past you need.
+
+```text
+price 7 → cheapest 7 → profit 0
+price 1 → cheapest 1 → profit 0
+price 5 → cheapest 1 → profit 4
+price 3 → cheapest 1 → profit 2
+price 6 → cheapest 1 → profit 5 ← best
+price 4 → cheapest 1 → profit 3
+```
+
+## Your first instinct
+
+Try every buy day with every later sell day:
+
+```python
+for buy in range(len(prices)):
+    for sell in range(buy + 1, len(prices)):
+        best = max(best, prices[sell] - prices[buy])
+```
+
+O(n²). Tempting shortcut: `max(prices) - min(prices)`. But here that is 7 − 1, and the 7 comes *first*. You can't sell before you buy.
+
+## The turning point
+
+Turn the question around. Instead of “I buy today, when should I sell?”, which needs the future, ask “I sell today, when should I have bought?”, which only needs the past.
+
+And of the whole past, only the **lowest price** matters.
+
+## Watch it work
+
+Press **Play**. The blue bar is the cheapest day so far. In the falling example it moves every day and the profit never leaves zero.
+
+<ProblemVisualizer slug="best-time-to-buy-and-sell-stock" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maxProfit(self, prices: List[int]) -> int:
+        cheapest = prices[0]
+        best = 0
+        for price in prices:
+            cheapest = min(cheapest, price)
+            best = max(best, price - cheapest)
+        return best
+```
+
+`best` starts at 0, not at minus infinity, because doing nothing is allowed.
+
+## Why it works
+
+Invariant: `cheapest` is the lowest price up to today, so `price - cheapest` is the best you can do *if you sell today*. Every trade has a selling day, so the largest of these is the best trade overall.
+
+```text
+n = 100,000 → all pairs ~5 billion · this way 100,000
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Best Time to Buy and Sell Stock → “Cheapest so far, sell today?”** One number about the past answers the question for every day.
+
+🔁 **Try this:** you may now trade as often as you like. Does the cheapest day so far still matter?
+
+Related: [Best Time to Buy and Sell Stock II](/posts/leetcode/best-time-to-buy-and-sell-stock-ii) · [Maximum Subarray](/posts/leetcode/maximum-subarray) · [Best Time to Buy and Sell Stock with Cooldown](/posts/leetcode/best-time-to-buy-and-sell-stock-with-cooldown)

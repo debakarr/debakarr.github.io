@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 70. Climbing Stairs"
+date: "2026-12-31"
+description: "Ask where the last hop came from and dynamic programming falls out. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Recursion", "Programming"]
+draft: false
+---
+
+import ClimbingStairsVisualizer from '../../../components/visuals/ClimbingStairsVisualizer.astro';
+
+> 🧠 **Remember:** “The last hop came from one or two below.”
+
+## The problem — 20 seconds
+
+`n = 3` → `3`: `1+1+1`, `1+2`, `2+1`.
+
+You climb `n` stairs, taking 1 or 2 at a time. In how many different ways can you reach the top?
+
+[Original on LeetCode](https://leetcode.com/problems/climbing-stairs/)
+
+Don't plan the whole climb. Imagine you are already standing on step 5 and ask one thing: **where was your foot just before this?**
+
+```text
+onto step 5 → from step 4 (a 1-hop) or step 3 (a 2-hop)
+ways(5) = ways(4) + ways(3) = 5 + 3 = 8
+```
+
+That is the whole algorithm. Everything below just makes it obvious *why*.
+
+## Your first instinct
+
+Write that sentence down as recursion:
+
+```python
+def ways(n):
+    if n <= 1:
+        return 1
+    return ways(n - 1) + ways(n - 2)
+```
+
+It is correct, and it is very slow. `ways(5)` asks for `ways(3)` twice, and each of those asks for everything below it again. By `n = 40` that is over 300 million calls, for only 41 different questions.
+
+## The turning point
+
+The answers never change, so work each one out **once**. Start from the ground, where the answers are obvious, and walk up. By the time you need a step, the two below it are already done.
+
+That is dynamic programming: solve small, keep the answer, build bigger. And since each step only looks two back, you don't need to keep a whole list. Two numbers are enough.
+
+## Watch it work
+
+Press **Play**. The two highlighted steps add up to the green one. Look at the numbers on the way: `1, 1, 2, 3, 5, 8`. Yes, it's Fibonacci.
+
+<ClimbingStairsVisualizer />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def climbStairs(self, n: int) -> int:
+        prev, curr = 1, 1  # ways to be on the ground, ways to reach step 1
+        for _ in range(2, n + 1):
+            prev, curr = curr, prev + curr
+        return curr
+```
+
+Read it as the visual: the highlighted pair slides up one step at a time. For `n = 1` the loop never runs, and `curr` is already right.
+
+The ground has **one** way, not zero: you are already there, so do nothing. Set it to zero and step 2 comes out as 1.
+
+## Why it works
+
+Invariant: after handling step `k`, `curr` is the number of ways to reach `k` and `prev` the number of ways to reach `k − 1`.
+
+Adding them never counts a climb twice, because a climb ends with a 1-hop or a 2-hop, never both. And it never misses one, because there is no third kind of hop.
+
+```text
+n = 40 → recursion 300M+ calls · this way 39 additions
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Climbing Stairs → “The last hop came from one or two below.”** Ask about the last move, and the smaller problems show themselves.
+
+🔁 **Try this:** every step now has a cost, and you want the cheapest climb. What replaces the `+` between the two steps below?
+
+Related: [Maximum Subarray](/posts/leetcode/maximum-subarray) · [Best Time to Buy and Sell Stock II](/posts/leetcode/best-time-to-buy-and-sell-stock-ii)

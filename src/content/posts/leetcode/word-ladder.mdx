@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 127. Word Ladder"
+date: "2026-12-31"
+description: "Words are nodes, one changed letter is an edge, and BFS finds the shortest chain. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Graph", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One letter is one step.”
+
+## The problem — 20 seconds
+
+`beginWord = "hit"`, `endWord = "cog"`, `wordList = ["hot", "dot", "dog", "lot", "log", "cog"]` → `5`.
+
+```text
+hit → hot → dot → dog → cog
+```
+
+In each step you change exactly one letter, and each new word must be in the list. How many **words** does the shortest chain have? Return 0 if there is none.
+
+[Original on LeetCode](https://leetcode.com/problems/word-ladder/)
+
+From `hit` you can reach only `hot`. From there `dot` and `lot`. **Does it look like something you know?** Places and roads. Each word is a place, and there is a road between two words that differ in one letter. You are looking for the shortest way.
+
+## Your first instinct
+
+Follow each chain to its end and keep the shortest:
+
+```python
+def shortest_chain(word, used):
+    if word == endWord:
+        return 1
+    return 1 + min(shortest_chain(w, used | {w}) for w in neighbours(word) - used)
+```
+
+Depth first search tries **every** chain, and their number explodes. It may find a chain with 200 words before it sees the one with 5.
+
+## The turning point
+
+Breadth first search goes in rings: first all words that are one step away, then two, and so on. As soon as `endWord` turns up, you have the shortest way.
+
+And how do you find the neighbours? Comparing with every word costs O(n) for each. Instead, change each position to each of the 26 letters and check whether the result is in the set.
+
+Take a word out of the set when it is reached. It can't be reached any faster later on.
+
+## Watch it work
+
+Press **Play**. Each step is one ring.
+
+<ProblemVisualizer slug="word-ladder" />
+
+## What the code is really saying
+
+```python
+from string import ascii_lowercase
+from typing import List
+
+class Solution:
+    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:
+        words = set(wordList)
+        ring = {beginWord}
+        length = 1
+        while ring:
+            if endWord in ring:
+                return length
+            words -= ring
+            ring = {
+                changed
+                for word in ring
+                for i in range(len(word))
+                for letter in ascii_lowercase
+                if (changed := word[:i] + letter + word[i + 1 :]) in words
+            }
+            length += 1
+        return 0
+```
+
+`length` starts at 1, since *words* are counted, not steps.
+
+## Why it works
+
+Ring `k` holds exactly the words whose shortest chain has `k` words. For the first ring that is clear, and each further ring consists of the new neighbours of the one before. So the first time `endWord` shows up is the shortest.
+
+```text
+n words of length L
+Time O(n × L² × 26), space O(n × L).
+```
+
+## 🧠 Remember
+
+> **Word Ladder → “One letter is one step.”** “Fewest steps” with equal steps means breadth first search.
+
+🔁 **Try this:** search from both ends at the same time. Why does that look at far fewer words?
+
+Related: [Clone Graph](/posts/leetcode/clone-graph) · [Rotting Oranges](/posts/leetcode/rotting-oranges) · [Alien Dictionary](/posts/leetcode/alien-dictionary)

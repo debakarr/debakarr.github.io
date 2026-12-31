@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 371. Sum of Two Integers"
+date: "2026-12-31"
+description: "XOR adds without carrying, AND finds the carries. Repeat until none are left. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Bit Manipulation", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Add without carrying, then add the carries.”
+
+## The problem — 20 seconds
+
+Add two integers without using `+` or `-`. `a = 3`, `b = 5` → `8`.
+
+[Original on LeetCode](https://leetcode.com/problems/sum-of-two-integers/)
+
+Remember adding on paper: 27 + 15. First add each column and **ignore the carry**: 32. Then write down the carries alone: 10. Now add these two, 32 + 10 = 42.
+
+In binary the first step is very simple. When is a column 1? When **exactly one** of the two bits is 1. And when does it carry? When **both** are 1.
+
+```text
+  0011   3
+  0101   5
+  0110   without carrying (XOR)
+  0010   the carries (AND: both are 1) → 0100, one column to the left
+```
+
+## Your first instinct
+
+Count up one step at a time:
+
+```python
+while b:
+    a, b = increment(a), decrement(b)
+```
+
+That needs `b` rounds, up to two billion. And you have to build `increment` without `+` first.
+
+## The turning point
+
+Split the addition into two parts that are both plain bit operations:
+
+- `a ^ b`: the sum without carries
+- `(a & b) << 1`: the carries, moved to where they belong
+
+Together they have the same total as `a + b`. So use them as the new `a` and `b`, and repeat until there are no carries.
+
+## Watch it work
+
+Press **Play**. `a` turns into the sum while the carries move left and die out.
+
+<ProblemVisualizer slug="sum-of-two-integers" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def getSum(self, a: int, b: int) -> int:
+        mask = 0xFFFFFFFF  # keep 32 bits
+        while b & mask:
+            a, b = a ^ b, (a & b) << 1
+        a &= mask
+        return a if a <= 0x7FFFFFFF else ~(a ^ mask)
+```
+
+The masks are there only because of Python. Its integers have no fixed width, so with a negative number the carry would move left forever. Other languages simply drop it after 32 bits. The last line turns a 32-bit pattern whose top bit is set back into a negative number.
+
+## Why it works
+
+In each column, the two bits add up to `xor + 2 × and`. So the total stays the same in every round. And after each round the carries have at least one more zero on the right, so after 32 rounds at most, none are left.
+
+```text
+at most 32 rounds
+Time O(1), space O(1).
+```
+
+## 🧠 Remember
+
+> **Sum of Two Integers → “Add without carrying, then add the carries.”** XOR is the sum, AND shifted left is the carry.
+
+🔁 **Try this:** build subtraction from the same two operations.
+
+Related: [Number of 1 Bits](/posts/leetcode/number-of-1-bits) · [Missing Number](/posts/leetcode/missing-number) · [Add Two Numbers](/posts/leetcode/add-two-numbers)

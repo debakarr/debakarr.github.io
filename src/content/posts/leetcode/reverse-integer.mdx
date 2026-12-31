@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 7. Reverse Integer"
+date: "2026-12-31"
+description: "Move the digits across one at a time, and check the limit before it is broken. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Take from the right, append on the right.”
+
+## The problem — 20 seconds
+
+`x = 123` → `321`. `x = -120` → `-21`.
+
+Reverse the digits of a 32-bit integer. If the result no longer fits into 32 bits, return `0`.
+
+[Original on LeetCode](https://leetcode.com/problems/reverse-integer/)
+
+How do you get at the last digit of 123 without writing it down? `123 % 10 = 3`. And what is left? `123 // 10 = 12`. **Now the other side:** how do you append a 3 to a number? Times ten, plus three.
+
+```text
+x     result
+123   0
+12    3
+1     32
+0     321
+```
+
+## Your first instinct
+
+Go through text:
+
+```python
+return int(str(x)[::-1])
+```
+
+For `-120` that fails because of `"021-"`. And `1534236469` becomes `9646324351`, which is too large for 32 bits, and nobody notices.
+
+## The turning point
+
+Move the digits with arithmetic: take one off the right end of `x`, append it to the right end of the result. Zeros at the end of `x` disappear by themselves, because `0 × 10 + 0` is still 0.
+
+Take care of the sign separately: work with the positive number and put it back at the end.
+
+And the limit? In a language with 32-bit numbers it would be too late to check *after* the multiplication, because the number has already overflowed. So check **before**: is `result` still small enough for one more digit?
+
+## Watch it work
+
+Press **Play**. One digit moves over in each round.
+
+<ProblemVisualizer slug="reverse-integer" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def reverse(self, x: int) -> int:
+        limit = 2 ** 31 - 1
+        sign = -1 if x < 0 else 1
+        x = abs(x)
+        result = 0
+        while x:
+            x, digit = divmod(x, 10)
+            if result > (limit - digit) // 10:
+                return 0  # one more digit would not fit
+            result = result * 10 + digit
+        return sign * result
+```
+
+In Python, `%` and `//` round differently for negative numbers: `-123 % 10` is `7`. That's another good reason to work with the positive number.
+
+The smallest 32-bit number, `-2147483648`, reversed is far too large. So the limit is the same for both signs.
+
+## Why it works
+
+After `k` rounds, `result` holds the last `k` digits in reverse order, and `x` holds the rest. The check rearranges `result × 10 + digit ≤ limit`, so that nothing larger than the limit is ever calculated.
+
+```text
+at most 10 digits
+Time O(log x), space O(1).
+```
+
+## 🧠 Remember
+
+> **Reverse Integer → “Take from the right, append on the right.”** Check for overflow before the step, not after it.
+
+🔁 **Try this:** how do you check whether a number is a palindrome, without turning it into a string?
+
+Related: [Reverse Bits](/posts/leetcode/reverse-bits) · [Plus One](/posts/leetcode/plus-one) · [Pow(x, n)](/posts/leetcode/powx-n)

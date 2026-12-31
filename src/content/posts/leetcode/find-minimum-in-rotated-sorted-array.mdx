@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 153. Find Minimum in Rotated Sorted Array"
+date: "2026-12-31"
+description: "Compare the middle with the right end to see which half holds the drop. Interactive binary search + typed Python, O(log n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Compare with the right end.”
+
+## The problem — 20 seconds
+
+`nums = [4, 5, 6, 7, 0, 1, 2]` → `0`.
+
+A sorted array with no duplicates was rotated: some numbers were moved from the front to the back. Find the smallest one in O(log n).
+
+[Original on LeetCode](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)
+
+Draw it: the values climb, **drop once**, and climb again. The minimum sits right after the drop. You can look at one position. How do you tell which side the drop is on?
+
+```text
+4 5 6 7 0 1 2 → middle 7 > last 2 → the drop is to the right of 7
+        0 1 2 → middle 1 < last 2 → no drop after 1, so go left
+```
+
+## Your first instinct
+
+Look at everything:
+
+```python
+return min(nums)
+```
+
+One line, O(n), and it ignores the one thing we were told: apart from a single drop, the array is sorted.
+
+## The turning point
+
+Binary search doesn't need a sorted array. It needs a question whose answer rules out half.
+
+Here it is: **is the middle bigger than the right end?**
+
+- Yes: the values must drop somewhere after the middle. The minimum is to the right.
+- No: from the middle to the end it only climbs. Nothing there is smaller than the middle itself, so the minimum is the middle or to its left.
+
+## Watch it work
+
+Press **Play**. Try the array that isn't rotated at all: the same question still works.
+
+<ProblemVisualizer slug="find-minimum-in-rotated-sorted-array" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def findMin(self, nums: List[int]) -> int:
+        lo, hi = 0, len(nums) - 1
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if nums[mid] > nums[hi]:
+                lo = mid + 1  # mid is too big to be the minimum
+            else:
+                hi = mid  # mid could be the minimum, keep it
+        return nums[lo]
+```
+
+The two sides are not symmetrical. `lo = mid + 1` throws `mid` away, `hi = mid` keeps it. And since `hi = mid` would never finish when `lo == hi`, the loop uses `<`.
+
+Why not compare with the left end? In `[1, 2, 3]` the middle is bigger than the left end, and the minimum is on the left. In `[2, 3, 1]` it is bigger as well, and the minimum is on the right. The left end can't tell them apart.
+
+## Why it works
+
+Invariant: the minimum is always inside `[lo..hi]`. We only throw away positions that can't hold it, and the range shrinks every time, until one position is left.
+
+```text
+n = 1,000,000 → about 20 looks
+Time O(log n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Find Minimum in Rotated Sorted Array → “Compare with the right end.”** The half that is out of order hides the minimum.
+
+🔁 **Try this:** what goes wrong when duplicates are allowed, as in `[3, 1, 3, 3, 3]`?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Search in Rotated Sorted Array](/posts/leetcode/search-in-rotated-sorted-array) · [Koko Eating Bananas](/posts/leetcode/koko-eating-bananas)

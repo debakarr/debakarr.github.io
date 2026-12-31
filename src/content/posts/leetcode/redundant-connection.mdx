@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 684. Redundant Connection"
+date: "2026-12-31"
+description: "The first edge whose two ends are already connected is the one too many. Interactive union-find walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Union Find", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The edge that connects nothing new.”
+
+## The problem — 20 seconds
+
+`edges = [[1, 2], [1, 3], [2, 3]]` → `[2, 3]`.
+
+A tree with `n` nodes got **one** edge too many. Return the edge that can be removed so that a tree remains. If there are several, take the one that comes last in the list.
+
+[Original on LeetCode](https://leetcode.com/problems/redundant-connection/)
+
+You are building roads between villages, in the order of the list. **When is a road useless?** When you could already drive from one end to the other before. Exactly that road closes a circle.
+
+## Your first instinct
+
+Leave out one edge after the other, from the back, and see whether everything is still connected:
+
+```python
+for edge in reversed(edges):
+    if connected(without(edges, edge)):
+        return edge
+```
+
+Correct, but each attempt walks through the whole graph: O(n²).
+
+## The turning point
+
+You don't need the roads themselves. You only need to know **which villages can reach each other**. Give each group a leader:
+
+- Different leaders at both ends: the road joins two groups. Merge them.
+- Same leader: they are connected already. This is the edge.
+
+And the last one in the list? You find it by itself: the circle is complete only when its *last* edge is read.
+
+## Watch it work
+
+Press **Play**. The tag shows whom a node follows.
+
+<ProblemVisualizer slug="redundant-connection" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:
+        parent = list(range(len(edges) + 1))
+
+        def leader(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]  # shorten the way for next time
+                x = parent[x]
+            return x
+
+        for a, b in edges:
+            root_a, root_b = leader(a), leader(b)
+            if root_a == root_b:
+                return [a, b]
+            parent[root_a] = root_b
+        return []
+```
+
+A tree with `n` nodes has `n − 1` edges. With one more that makes `n`, so `len(edges)` is also the number of nodes. The `+ 1` is there because the nodes count from 1.
+
+## Why it works
+
+There is exactly one circle. As long as one of its edges is missing, each edge joins two separate groups. The last of its edges in the list finds both ends connected already, and it is the one we were asked for.
+
+```text
+n edges, each with two almost constant lookups
+Time O(n) in practice, space O(n).
+```
+
+## 🧠 Remember
+
+> **Redundant Connection → “The edge that connects nothing new.”** Read the edges in order and only remember who is in which group.
+
+🔁 **Try this:** the edges now have a direction. Which extra case turns up?
+
+Related: [Graph Valid Tree](/posts/leetcode/graph-valid-tree) · [Number of Connected Components in an Undirected Graph](/posts/leetcode/number-of-connected-components-in-an-undirected-graph) · [Course Schedule](/posts/leetcode/course-schedule)

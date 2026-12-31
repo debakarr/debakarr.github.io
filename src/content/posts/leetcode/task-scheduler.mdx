@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 621. Task Scheduler"
+date: "2026-12-31"
+description: "The most frequent task sets the frame, and everything else fills the gaps. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Greedy", "Heap", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The most frequent task builds the frame.”
+
+## The problem — 20 seconds
+
+`tasks = ["A","A","A","B","B","B"]`, `n = 2` → `8`.
+
+Each task takes one unit of time. Between two tasks of the **same** kind there must be at least `n` units. If nothing is allowed, you have to idle. What is the shortest total time?
+
+```text
+A B _ A B _ A B
+```
+
+[Original on LeetCode](https://leetcode.com/problems/task-scheduler/)
+
+**Which task causes the most trouble?** The most frequent one. Three As with a gap of 2 already need this frame, whatever else there is:
+
+```text
+A _ _ A _ _ A
+```
+
+All other tasks can go into the gaps.
+
+## Your first instinct
+
+Simulate it: at every step, take the most frequent task that is allowed right now.
+
+```python
+heap = [-count for count in Counter(tasks).values()]
+# pop the largest, put it on hold for n steps, push it back …
+```
+
+That works and also gives you a schedule. But it goes through each unit of time, even the idle ones, and needs a heap and a waiting queue.
+
+## The turning point
+
+We need only the **length**. Let `most` be the count of the most frequent task. The frame consists of `most − 1` blocks of `n + 1` slots, plus one last A.
+
+If several tasks are equally frequent, each of them adds one more slot at the end:
+
+`(most − 1) × (n + 1) + number of tasks with that count`
+
+And if there are so many tasks that the gaps overflow? Then nobody ever has to idle, and the answer is just the number of tasks. So take the larger of the two.
+
+## Watch it work
+
+Press **Play**. Each row is one block. An empty cell means idling.
+
+<ProblemVisualizer slug="task-scheduler" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+from typing import List
+
+class Solution:
+    def leastInterval(self, tasks: List[str], n: int) -> int:
+        counts = Counter(tasks).values()
+        most = max(counts)
+        ties = sum(count == most for count in counts)
+        return max(len(tasks), (most - 1) * (n + 1) + ties)
+```
+
+It is two lines of arithmetic. The work lies in believing them.
+
+## Why it works
+
+It can't be shorter: the most frequent task alone forces the frame, and every task needs its own slot. And it is enough: fill the frame row after row, the more frequent tasks first. Any other task occurs at most `most` times, so it gets into each row at most once. If the slots run out, the rows simply become longer, and the gaps between equal tasks can only grow.
+
+```text
+t tasks, counted once
+Time O(t), space O(1) for 26 letters.
+```
+
+## 🧠 Remember
+
+> **Task Scheduler → “The most frequent task builds the frame.”** Sometimes you can count the answer without building it.
+
+🔁 **Try this:** print an actual schedule. Why do you need a heap for that?
+
+Related: [Last Stone Weight](/posts/leetcode/last-stone-weight) · [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream) · [Meeting Rooms II](/posts/leetcode/meeting-rooms-ii)

@@ -1,0 +1,107 @@
+---
+title: "[LeetCode] 141. Linked List Cycle"
+date: "2026-12-31"
+description: "Send two runners at different speeds: only a loop lets them meet. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Two Pointers", "Programming"]
+draft: false
+---
+
+import LinkedListCycleVisualizer from '../../../components/visuals/LinkedListCycleVisualizer.astro';
+
+> 🧠 **Remember:** “If there is a loop, the fast one laps the slow one.”
+
+## The problem — 20 seconds
+
+`3 → 2 → 0 → -4 → back to 2` → `True`. `1 → 2 → None` → `False`.
+
+Given the head of a linked list, decide whether following `next` ever brings you back to a node you already visited.
+
+[Original on LeetCode](https://leetcode.com/problems/linked-list-cycle/)
+
+Picture two runners on a track you can't see. One is twice as fast. On a straight road the fast one just disappears. **What happens if the road is a loop?**
+
+```text
+start  slow 3   fast 3
+round  slow 2   fast 0
+round  slow 0   fast 2    (fast went round the loop)
+round  slow -4  fast -4   → they meet ✅
+```
+
+That is the whole algorithm. Everything below just makes it obvious *why*.
+
+## Your first instinct
+
+Remember every node, and stop when you see one again:
+
+```python
+seen = set()
+while head:
+    if head in seen:
+        return True
+    seen.add(head)
+    head = head.next
+return False
+```
+
+This is a good answer: O(n) time and easy to read. It costs O(n) memory, though, and the follow-up question is always the same: *can you do it with O(1)?*
+
+## The turning point
+
+A list with an end lets you *finish*. A list with a loop never does. So we need a way to notice “I am going round in circles” without writing anything down.
+
+Use a second runner. In a loop, fast gains exactly one node on slow every round, so the gap goes 3, 2, 1, 0. It can't jump over slow, because the gap never drops by two.
+
+## Watch it work
+
+Press **Play** and watch **F** come back around to **S**. Then try the list with no loop: F reaches the end and the question is settled.
+
+<LinkedListCycleVisualizer />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, x: int):
+        self.val = x
+        self.next: Optional["ListNode"] = None
+
+class Solution:
+    def hasCycle(self, head: Optional[ListNode]) -> bool:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+            if slow is fast:
+                return True
+        return False
+```
+
+Three details matter:
+
+- Check `fast and fast.next`, because fast takes two steps and either one can fall off the end.
+- Compare **after** moving. Both start at the head, so checking first would always say `True`.
+- Use `is`, not a comparison of values. Two different nodes can hold the same number.
+
+## Why it works
+
+No loop: fast reaches the end after about `n / 2` rounds, and we return `False`.
+
+Loop: once slow enters it, fast is already inside, at most one lap behind. The gap closes by one each round, so they meet before slow finishes its first lap.
+
+One thing it does **not** tell you: the meeting point is not always where the loop begins. In the example they meet on `-4`, but the loop starts at `2`.
+
+```text
+n = 10,000 → seen-set stores up to 10,000 nodes · this way 2 pointers
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Linked List Cycle → “If there is a loop, the fast one laps the slow one.”** Two speeds replace a memory of everything.
+
+🔁 **Try this:** stop when fast reaches the end of a list *without* a loop. Where is slow standing? (That is how you find the middle in one pass.)
+
+Related: [Reverse Linked List](/posts/leetcode/reverse-linked-list) · [Delete Node in a Linked List](/posts/leetcode/delete-node-in-a-linked-list) · [Contains Duplicate](/posts/leetcode/contains-duplicate)

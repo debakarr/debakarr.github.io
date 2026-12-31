@@ -1,0 +1,115 @@
+---
+title: "[LeetCode] 146. LRU Cache"
+date: "2026-12-31"
+description: "A map finds the entry, a linked list knows which one was used longest ago. Interactive walkthrough + typed Python, all O(1)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "HashMap", "Linked List", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Touched goes to the front, the last one goes out.”
+
+## The problem — 20 seconds
+
+Build a cache with room for `capacity` entries.
+
+- `get(key)` returns the value, or `-1`
+- `put(key, value)` stores it. If the cache is too full, the entry that **hasn't been used for the longest time** goes out
+
+Both must run in constant time. Reading counts as using.
+
+[Original on LeetCode](https://leetcode.com/problems/lru-cache/)
+
+Think of a pile of books on your desk. You take one, read it, and put it back **on top**. When the pile gets too high, which one goes back to the shelf? The one at the bottom. Nobody has touched it for the longest time.
+
+## Your first instinct
+
+A dictionary, plus a list for the order:
+
+```python
+self.order.remove(key)  # O(n): has to search for it
+self.order.append(key)
+```
+
+The idea is right, but `remove` has to find the key first and then close the gap. With 100,000 entries, every `get` gets slow.
+
+## The turning point
+
+What do you need? To take an entry **out of the middle** in O(1) and put it at the end.
+
+A doubly linked list can do that: each node knows both its neighbours, so you connect them to each other and it is out. The only thing it can't do is find a node. The dictionary does that: `key → node`.
+
+Two guard nodes at the ends make sure that every real node always has two neighbours.
+
+## Watch it work
+
+Press **Play**. The most recently used entry is on the right, the next to go is on the left.
+
+<ProblemVisualizer slug="lru-cache" />
+
+## What the code is really saying
+
+```python
+from typing import Dict
+
+class Node:
+    def __init__(self, key: int = 0, value: int = 0):
+        self.key, self.value = key, value
+        self.prev = self.next = self
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.nodes: Dict[int, Node] = {}
+        self.old, self.new = Node(), Node()  # guards at both ends
+        self.old.next, self.new.prev = self.new, self.old
+
+    def _unlink(self, node: Node) -> None:
+        node.prev.next, node.next.prev = node.next, node.prev
+
+    def _append(self, node: Node) -> None:
+        last = self.new.prev
+        node.prev, node.next = last, self.new
+        last.next = self.new.prev = node
+
+    def get(self, key: int) -> int:
+        if key not in self.nodes:
+            return -1
+        node = self.nodes[key]
+        self._unlink(node)
+        self._append(node)
+        return node.value
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.nodes:
+            self._unlink(self.nodes[key])
+        self.nodes[key] = Node(key, value)
+        self._append(self.nodes[key])
+        if len(self.nodes) > self.capacity:
+            oldest = self.old.next
+            self._unlink(oldest)
+            del self.nodes[oldest.key]
+```
+
+The node stores its `key` as well. When the oldest one goes out, you need to know which entry to delete from the dictionary.
+
+In everyday Python you would use `OrderedDict` with `move_to_end` and `popitem(last=False)`. It works in just this way inside.
+
+## Why it works
+
+Invariant: the list holds exactly the entries of the dictionary, ordered by last use. Each `get` and `put` moves the touched one to the end, so the one at the front is always the one untouched for longest.
+
+```text
+a fixed number of pointer changes per call
+Time O(1) per call, space O(capacity).
+```
+
+## 🧠 Remember
+
+> **LRU Cache → “Touched goes to the front, the last one goes out.”** Two structures share the work: one finds, one keeps the order.
+
+🔁 **Try this:** throw out the entry used *least often* instead. What do you need now?
+
+Related: [Min Stack](/posts/leetcode/min-stack) · [Time Based Key-Value Store](/posts/leetcode/time-based-key-value-store) · [Copy List with Random Pointer](/posts/leetcode/copy-list-with-random-pointer)

@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 567. Permutation in String"
+date: "2026-12-31"
+description: "Slide a window of fixed size and compare letter counts, not orders. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Sliding Window", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Same length, same counts.”
+
+## The problem — 20 seconds
+
+`s1 = "ab"`, `s2 = "eidbaooo"` → `True`, because `"ba"` is in there.
+
+Does `s2` contain some rearrangement of `s1` as one connected piece?
+
+[Original on LeetCode](https://leetcode.com/problems/permutation-in-string/)
+
+You are looking for `ab` or `ba`. With five letters there would be 120 orders. **What do all of them have in common?** The same length and the same number of each letter. The order doesn't matter to you at all.
+
+## Your first instinct
+
+Look for every rearrangement:
+
+```python
+return any("".join(p) in s2 for p in permutations(s1))
+```
+
+With 10 letters that is 3.6 million searches. It is far better to compare counts at each position, `Counter(s2[i : i + k]) == Counter(s1)`. But then you count all `k` letters again at every position.
+
+## The turning point
+
+Move the window by one. **What has changed?** One letter came in on the right and one went out on the left. All the others are still there. So correct the count for just those two.
+
+Even simpler: count how many of each letter you still **need**. A match is when nothing is missing.
+
+## Watch it work
+
+Press **Play**. The table shows how many of each letter are still needed. A negative number means too many.
+
+<ProblemVisualizer slug="permutation-in-string" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+
+class Solution:
+    def checkInclusion(self, s1: str, s2: str) -> bool:
+        need = Counter(s1)
+        missing = len(s1)
+        for i, ch in enumerate(s2):
+            if need[ch] > 0:
+                missing -= 1  # this one was useful
+            need[ch] -= 1
+            if i >= len(s1):  # the window is too long: let one go
+                old = s2[i - len(s1)]
+                need[old] += 1
+                if need[old] > 0:
+                    missing += 1
+            if missing == 0:
+                return True
+        return False
+```
+
+`missing` saves you from comparing two tables at every step. It counts only useful letters: a third `a` doesn't help if you need two.
+
+## Why it works
+
+Invariant: the window holds the last `len(s1)` letters, and `missing` says how many letters of `s1` it doesn't cover. If nothing is missing at equal length, there is no room for a wrong letter either.
+
+```text
+n letters, two updates each
+Time O(n), space O(1) for a fixed alphabet.
+```
+
+## 🧠 Remember
+
+> **Permutation in String → “Same length, same counts.”** One letter in, one letter out: the window is updated, never rebuilt.
+
+🔁 **Try this:** return the start of every match. What changes?
+
+Related: [Valid Anagram](/posts/leetcode/valid-anagram) · [Minimum Window Substring](/posts/leetcode/minimum-window-substring) · [Longest Substring Without Repeating Characters](/posts/leetcode/longest-substring-without-repeating-characters)

@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 134. Gas Station"
+date: "2026-12-31"
+description: "When the tank runs dry, none of the stations so far can be the start. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Ran dry? Start after this station.”
+
+## The problem — 20 seconds
+
+`gas = [1, 2, 3, 4, 5]`, `cost = [3, 4, 5, 1, 2]` → `3`.
+
+The stations stand in a circle. At station `i` you can fill up `gas[i]`, and driving to the next costs `cost[i]`. You start with an empty tank. Where must you start to get all the way round? Return `-1` if it is impossible.
+
+[Original on LeetCode](https://leetcode.com/problems/gas-station/)
+
+All that matters is the difference at each station: `−2, −2, −2, +3, +3`. You start at A and the tank runs dry just after D. **Could you have started at B instead?** You did get to B, and with fuel left or at least none missing. If that wasn't enough, starting there with an *empty* tank certainly isn't.
+
+## Your first instinct
+
+Try each station as the start:
+
+```python
+for start in range(n):
+    if gets_round(start):
+        return start
+return -1
+```
+
+It is right, O(n²). But after a failed attempt, it tries the very next station, even though we already know that it will fail too.
+
+## The turning point
+
+Two observations:
+
+1. **If the total of all differences is negative**, there is too little fuel in the circle. Nobody gets round.
+2. **If you run dry at station `i`**, no station between the start and `i` can be the start. So go on at `i + 1` with an empty tank.
+
+One lap is enough. If the total isn't negative, the last candidate is the answer.
+
+## Watch it work
+
+Press **Play**. The tank is reset when it drops below zero.
+
+<ProblemVisualizer slug="gas-station" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def canCompleteCircuit(self, gas: List[int], cost: List[int]) -> int:
+        if sum(gas) < sum(cost):
+            return -1
+        start = tank = 0
+        for i in range(len(gas)):
+            tank += gas[i] - cost[i]
+            if tank < 0:
+                start = i + 1
+                tank = 0
+        return start
+```
+
+You don't have to drive the second half of the circle to check. The sum at the beginning has already taken care of it.
+
+## Why it works
+
+From `start` to the end, the tank never falls below zero. Before `start` lie only stretches with a negative sum. Since the total is at least 0, what you have at the end is enough to pay for all of them, and at every point of the way too: otherwise that point would have been a later start.
+
+```text
+n stations, one lap
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Gas Station → “Ran dry? Start after this station.”** One failure rules out a whole stretch of starts.
+
+🔁 **Try this:** prove it: if the total isn't negative, there must be a start that works.
+
+Related: [Jump Game](/posts/leetcode/jump-game) · [Maximum Subarray](/posts/leetcode/maximum-subarray) · [Car Fleet](/posts/leetcode/car-fleet)

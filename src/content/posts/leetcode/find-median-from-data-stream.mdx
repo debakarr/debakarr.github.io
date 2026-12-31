@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 295. Find Median from Data Stream"
+date: "2026-12-31"
+description: "Split the numbers into a small half and a large half and keep both middles in view. Interactive two-heap walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Heap", "Design", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Two heaps meet in the middle.”
+
+## The problem — 20 seconds
+
+Numbers arrive one at a time. After any of them, `findMedian()` must return the middle value, or the average of the two middle values.
+
+```text
+add 5 → 5
+add 2 → 3.5
+add 9 → 5
+add 4 → 4.5
+```
+
+[Original on LeetCode](https://leetcode.com/problems/find-median-from-data-stream/)
+
+Stand everyone in line by height and split the line in two: the shorter half and the taller half. **Who do you need to see to find the median?** Only the two people at the split.
+
+## Your first instinct
+
+Keep a sorted list:
+
+```python
+bisect.insort(numbers, num)          # O(n): everything after it moves up
+median = numbers[len(numbers) // 2]  # O(1)
+```
+
+This is short, and for a few thousand numbers it is hard to beat. But every insert shifts up to `n` items. We keep *everything* in order and only ever look at the middle.
+
+## The turning point
+
+Of the lower half we only need its **largest** number. Of the upper half, only its **smallest**. A heap gives you exactly one end, cheaply.
+
+- `low`: a max-heap with the smaller half
+- `high`: a min-heap with the larger half
+
+Two rules: nothing in `low` is bigger than anything in `high`, and the sizes differ by at most one.
+
+## Watch it work
+
+Press **Play**. Each number goes through `low` into `high`, and comes back if `high` gets too big.
+
+<ProblemVisualizer slug="find-median-from-data-stream" />
+
+## What the code is really saying
+
+```python
+import heapq
+from typing import List
+
+class MedianFinder:
+    def __init__(self) -> None:
+        self.low: List[int] = []  # max-heap, stored as negatives
+        self.high: List[int] = []  # min-heap
+
+    def addNum(self, num: int) -> None:
+        largest_low = -heapq.heappushpop(self.low, -num)
+        heapq.heappush(self.high, largest_low)
+        if len(self.high) > len(self.low):
+            heapq.heappush(self.low, -heapq.heappop(self.high))
+
+    def findMedian(self) -> float:
+        if len(self.low) > len(self.high):
+            return -self.low[0]
+        return (-self.low[0] + self.high[0]) / 2
+```
+
+Python only has a min-heap, so `low` stores negative numbers. The smallest negative is the largest original.
+
+## Why it works
+
+Passing the number through `low` first makes sure that whatever reaches `high` is the largest of the lower half. So the two halves never mix, whichever number arrives. The last step evens out the sizes.
+
+```text
+n numbers
+Time O(log n) to add, O(1) for the median, space O(n).
+```
+
+## 🧠 Remember
+
+> **Find Median from Data Stream → “Two heaps meet in the middle.”** Keep only the border sorted, not everything.
+
+🔁 **Try this:** all numbers lie between 0 and 100. Is there something simpler than two heaps?
+
+Related: [Kth Largest Element in a Stream](/posts/leetcode/kth-largest-element-in-a-stream) · [Merge k Sorted Lists](/posts/leetcode/merge-k-sorted-lists) · [Median of Two Sorted Arrays](/posts/leetcode/median-of-two-sorted-arrays)

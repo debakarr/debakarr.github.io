@@ -1,0 +1,94 @@
+---
+title: "[LeetCode] 21. Merge Two Sorted Lists"
+date: "2026-12-31"
+description: "Take the smaller head, again and again, onto a list that starts with a dummy node. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Take the smaller head.”
+
+## The problem — 20 seconds
+
+`1 → 2 → 4` and `1 → 3 → 4` → `1 → 1 → 2 → 3 → 4 → 4`.
+
+Join two sorted linked lists into one sorted list by rewiring the nodes you already have.
+
+[Original on LeetCode](https://leetcode.com/problems/merge-two-sorted-lists/)
+
+Two sorted piles of cards, face up. **Which card can be next?** Only one of the two on top. Everything below is bigger.
+
+```text
+1 2 4 | 1 3 4 → take 1
+2 4   | 1 3 4 → take 1
+2 4   | 3 4   → take 2
+4     | 3 4   → take 3, and so on
+```
+
+## Your first instinct
+
+Collect all values, sort them, build a new list:
+
+```python
+values = to_list(a) + to_list(b)
+return to_linked(sorted(values))
+```
+
+O(n log n) time and a whole new list. Both inputs were already sorted, and we threw that away.
+
+## The turning point
+
+Because both lists are sorted, the smallest remaining value is always at one of the two **heads**. One comparison finds it.
+
+One practical problem is left: the first node has nothing to attach to. Start with a **dummy** node that isn't part of the answer, always attach to the tail, and return whatever comes after the dummy.
+
+## Watch it work
+
+Press **Play**. When one list runs out, the rest of the other is attached in one go.
+
+<ProblemVisualizer slug="merge-two-sorted-lists" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def mergeTwoLists(self, a: Optional[ListNode], b: Optional[ListNode]) -> Optional[ListNode]:
+        dummy = tail = ListNode()
+        while a and b:
+            if a.val <= b.val:
+                tail.next, a = a, a.next
+            else:
+                tail.next, b = b, b.next
+            tail = tail.next
+        tail.next = a or b  # the leftovers are already sorted
+        return dummy.next
+```
+
+`tail.next, a = a, a.next` is safe because Python works out the whole right side before assigning anything.
+
+## Why it works
+
+Invariant: the merged part is sorted, and nothing in it is bigger than either head. So the smaller head is the right next node. The leftovers are sorted and all at least as big as the tail, so they can be attached as they are.
+
+```text
+n + m nodes, each attached once
+Time O(n + m), space O(1).
+```
+
+## 🧠 Remember
+
+> **Merge Two Sorted Lists → “Take the smaller head.”** A dummy node removes the “is this the first one?” question.
+
+🔁 **Try this:** write it recursively. Which node do you return, and what do you attach to it?
+
+Related: [Merge Sorted Array](/posts/leetcode/merge-sorted-array) · [Merge k Sorted Lists](/posts/leetcode/merge-k-sorted-lists) · [Reverse Linked List](/posts/leetcode/reverse-linked-list)

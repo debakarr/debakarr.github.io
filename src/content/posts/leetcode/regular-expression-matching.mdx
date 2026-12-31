@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 10. Regular Expression Matching"
+date: "2026-12-31"
+description: "A star means: skip the pair, or use up one letter and stay. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Star: skip the pair, or eat one and stay.”
+
+## The problem — 20 seconds
+
+Does the pattern `p` fit the **whole** string `s`?
+
+- `.` stands for any single letter
+- `*` means the letter before it occurs zero or more times
+
+```text
+s = "aab",  p = "c*a*b"  → True   (no c, two a, one b)
+s = "ab",   p = ".*"     → True   (.. = two of any letter)
+s = "aa",   p = "a"      → False
+```
+
+[Original on LeetCode](https://leetcode.com/problems/regular-expression-matching/)
+
+You come to `a*`, and the string goes on with `aaa`. **How many as should the star take?** You don't know. But you needn't decide now. Just ask: do I take **one** more, or am I done with it?
+
+## Your first instinct
+
+Let the star take as much as possible:
+
+```python
+while i < len(s) and s[i] == letter:
+    i += 1
+```
+
+With `s = "aaa"` and `p = "a*a"`, the star eats up everything, and nothing is left for the last `a`. The right answer is True, but this says False.
+
+## The turning point
+
+Two positions describe everything: how far you are in `s` and in `p`. From there:
+
+- **No star after the letter**: it has to fit. Both go one further.
+- **A star after the letter**, two options:
+  - **Skip** the whole pair `x*`: go two further in the pattern.
+  - **Use** it once, if the letter fits: go one further in the string and **stay** at the pair.
+
+If one of them leads to the end, it matches. There are only `m × n` pairs of positions, so remember the results.
+
+## Watch it work
+
+Press **Play**. The table is filled from the end, so all answers a cell needs are there already.
+
+<ProblemVisualizer slug="regular-expression-matching" />
+
+## What the code is really saying
+
+```python
+from functools import lru_cache
+
+class Solution:
+    def isMatch(self, s: str, p: str) -> bool:
+        @lru_cache(maxsize=None)
+        def fits(i: int, j: int) -> bool:
+            if j == len(p):
+                return i == len(s)
+            first = i < len(s) and p[j] in (s[i], ".")
+            if j + 1 < len(p) and p[j + 1] == "*":
+                return fits(i, j + 2) or (first and fits(i + 1, j))
+            return first and fits(i + 1, j + 1)
+
+        return fits(0, 0)
+```
+
+If the *pattern* is used up, the string must be too. The other way round isn't enough to stop: `s` may be empty and `a*b*` still fits.
+
+## Why it works
+
+`fits(i, j)` says whether the rest of the string fits the rest of the pattern. “Zero or more” is either zero (skip) or one and then again zero or more (use, and stay). So the two options cover every number of repeats.
+
+```text
+m × n pairs of positions, constant work for each
+Time O(m × n), space O(m × n).
+```
+
+## 🧠 Remember
+
+> **Regular Expression Matching → “Star: skip the pair, or eat one and stay.”** A choice with an unknown length becomes a yes-or-no question asked repeatedly.
+
+🔁 **Try this:** in a file name pattern, `*` alone stands for any text. How does the rule change?
+
+Related: [Edit Distance](/posts/leetcode/edit-distance) · [Interleaving String](/posts/leetcode/interleaving-string) · [Design Add and Search Words Data Structure](/posts/leetcode/design-add-and-search-words-data-structure)

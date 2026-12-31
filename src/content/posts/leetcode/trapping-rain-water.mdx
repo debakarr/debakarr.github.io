@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 42. Trapping Rain Water"
+date: "2026-12-31"
+description: "The lower side decides the water level, so always settle that side first. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The lower side can be settled.”
+
+## The problem — 20 seconds
+
+`height = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]` → `6`.
+
+Each number is the height of a wall one unit wide. It rains. How much water stays?
+
+[Original on LeetCode](https://leetcode.com/problems/trapping-rain-water/)
+
+Stand in one gap and look left and right. **How high does the water stand on your head?** Up to the lower of the highest wall on your left and the highest on your right. Above that, it runs off on the lower side.
+
+```text
+water here = min(highest left, highest right) − own height
+```
+
+## Your first instinct
+
+Do that for each spot:
+
+```python
+for i in range(len(height)):
+    level = min(max(height[: i + 1]), max(height[i:]))
+    water += level - height[i]
+```
+
+The formula is right. But both maxima are searched again for each spot: O(n²). You can store them in two lists beforehand and get O(n) time with O(n) space, which is a very good answer.
+
+## The turning point
+
+Do you need both maxima exactly? No, only the **lower** one.
+
+Come in from both ends and remember the highest wall seen on each side. Say the left one is 2 and the right one is 5. Then for the spot at the left finger the level is 2, *whatever* lies in the middle: on the right there is a wall of at least 5 anyway.
+
+So settle the spot on the lower side, and move that finger.
+
+## Watch it work
+
+Press **Play**. Blue is the water that has been settled.
+
+<ProblemVisualizer slug="trapping-rain-water" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def trap(self, height: List[int]) -> int:
+        left, right = 0, len(height) - 1
+        wall_left = wall_right = water = 0
+        while left <= right:
+            wall_left = max(wall_left, height[left])
+            wall_right = max(wall_right, height[right])
+            if wall_left <= wall_right:
+                water += wall_left - height[left]
+                left += 1
+            else:
+                water += wall_right - height[right]
+                right -= 1
+        return water
+```
+
+Update the walls **before** you subtract. Then the result is never negative, because a wall is at least as high as the spot itself.
+
+## Why it works
+
+When the left side is lower, `wall_left` is the true maximum on the left, and the maximum on the right is at least `wall_right`, so it can't be the lower one. The level is therefore exactly `wall_left`. The other side works the same way.
+
+```text
+n spots, each settled once
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Trapping Rain Water → “The lower side can be settled.”** Water at a spot depends on the lower of the two highest walls around it.
+
+🔁 **Try this:** solve it with a stack, filling the water in horizontal layers.
+
+Related: [Container With Most Water](/posts/leetcode/container-with-most-water) · [Largest Rectangle in Histogram](/posts/leetcode/largest-rectangle-in-histogram) · [Product of Array Except Self](/posts/leetcode/product-of-array-except-self)

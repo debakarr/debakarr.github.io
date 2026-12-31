@@ -1,0 +1,111 @@
+---
+title: "[LeetCode] 208. Implement Trie (Prefix Tree)"
+date: "2026-12-31"
+description: "Words that start alike share a path. Interactive prefix tree walkthrough + typed Python for insert, search and startsWith."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Trie", "Design", "Strings", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Shared beginnings, shared path.”
+
+## The problem — 20 seconds
+
+Build a class with three methods: `insert(word)`, `search(word)` for whole words, and `startsWith(prefix)`.
+
+```text
+insert("car")  insert("cat")
+search("car")      → True
+search("ca")       → False   nobody inserted "ca"
+startsWith("ca")   → True
+```
+
+[Original on LeetCode](https://leetcode.com/problems/implement-trie-prefix-tree/)
+
+How does a paper dictionary help you find words with `ca`? They all stand together. **What if words that start the same literally shared their first letters?**
+
+```text
+c → a → r*
+      ↘ t*       * = a word ends here
+```
+
+## Your first instinct
+
+Keep the words in a set:
+
+```python
+words = set()
+word in words                              # great
+any(w.startswith(prefix) for w in words)   # reads every word
+```
+
+`search` is perfect. `startsWith` has to check every word you ever stored.
+
+## The turning point
+
+Store letters, not words. Each node has one branch per next letter, and a word is the path you walk from the root. A prefix is a path too, just a shorter one.
+
+One thing still has to be stored. After inserting `car`, the path `c → a` exists, but `ca` isn't a word. So mark the nodes where a word **ends**.
+
+## Watch it work
+
+Press **Play**. The second word reuses the path of the first and only adds what is new.
+
+<ProblemVisualizer slug="implement-trie-prefix-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Dict, Optional
+
+class Node:
+    def __init__(self) -> None:
+        self.next: Dict[str, "Node"] = {}
+        self.is_word = False
+
+class Trie:
+    def __init__(self) -> None:
+        self.root = Node()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            node = node.next.setdefault(ch, Node())
+        node.is_word = True
+
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_word
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None
+
+    def _walk(self, text: str) -> Optional[Node]:
+        node = self.root
+        for ch in text:
+            if ch not in node.next:
+                return None
+            node = node.next[ch]
+        return node
+```
+
+`search` and `startsWith` are the same walk. They differ only in the last question: may a word end here?
+
+## Why it works
+
+There is exactly one path for each string, so if the walk fails, no stored word has that beginning. The cost depends on the length of the text, not on how many words are stored.
+
+```text
+a word of L letters
+Time O(L) per call, space O(total letters) in the worst case.
+```
+
+## 🧠 Remember
+
+> **Implement Trie (Prefix Tree) → “Shared beginnings, shared path.”** A word is a walk from the root, and a flag says where words end.
+
+🔁 **Try this:** add `delete(word)`. Which nodes may go, and which must stay?
+
+Related: [Design Add and Search Words Data Structure](/posts/leetcode/design-add-and-search-words-data-structure) · [Word Search II](/posts/leetcode/word-search-ii) · [Group Anagrams](/posts/leetcode/group-anagrams)

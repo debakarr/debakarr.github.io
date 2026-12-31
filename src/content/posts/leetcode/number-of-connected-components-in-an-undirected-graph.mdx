@@ -1,0 +1,97 @@
+---
+title: "[LeetCode] 323. Number of Connected Components in an Undirected Graph"
+date: "2026-12-31"
+description: "Start with n groups and subtract one each time an edge joins two of them. Interactive union-find walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Union Find", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Every useful edge removes one group.”
+
+## The problem — 20 seconds
+
+`n = 5`, `edges = [[0, 1], [1, 2], [3, 4]]` → `2`.
+
+Count the separate groups of nodes in an undirected graph.
+
+[Original on LeetCode](https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/) (needs a LeetCode subscription)
+
+A room full of strangers: 5 people, 5 groups of one. Two of them turn out to be friends. **How many groups now?** Four. What if they were in the same group already? Still the same number.
+
+```text
+start      5 groups
+0 — 1      4
+1 — 2      3
+3 — 4      2
+```
+
+## Your first instinct
+
+Walk from each unvisited node and count how often you have to start:
+
+```python
+for node in range(n):
+    if node not in seen:
+        count += 1
+        visit_everything_from(node)
+```
+
+There is nothing wrong with this. It is O(V + E), the same idea as counting islands. You do have to turn the edges into neighbour lists first, and if one more edge shows up you start from scratch.
+
+## The turning point
+
+You don't need the paths, only the **groups**. Give each group a leader. For each edge, compare the leaders of both ends. If they differ, let one group follow the other and count one group less.
+
+That is union-find. It reads the edges once, in any order, and the count is right after every one of them.
+
+## Watch it work
+
+Press **Play**. The tag shows whom a node follows. Try the example with an edge that changes nothing.
+
+<ProblemVisualizer slug="number-of-connected-components-in-an-undirected-graph" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def countComponents(self, n: int, edges: List[List[int]]) -> int:
+        parent = list(range(n))
+
+        def leader(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]  # shorten the way for next time
+                x = parent[x]
+            return x
+
+        groups = n
+        for a, b in edges:
+            a, b = leader(a), leader(b)
+            if a != b:
+                parent[a] = b
+                groups -= 1
+        return groups
+```
+
+Connect the **leaders**, not `a` and `b` themselves. If you only re-point one node, the rest of its group stays behind.
+
+## Why it works
+
+Invariant: two nodes have the same leader exactly when the edges read so far connect them. So `groups` is always the number of separate pieces.
+
+```text
+E edges, each with two almost constant lookups
+Time O(n + E) in practice, space O(n).
+```
+
+## 🧠 Remember
+
+> **Number of Connected Components in an Undirected Graph → “Every useful edge removes one group.”** Count joins, not nodes.
+
+🔁 **Try this:** edges arrive one at a time and you must report the count after each. Which approach copes with that?
+
+Related: [Graph Valid Tree](/posts/leetcode/graph-valid-tree) · [Number of Islands](/posts/leetcode/number-of-islands) · [Redundant Connection](/posts/leetcode/redundant-connection)

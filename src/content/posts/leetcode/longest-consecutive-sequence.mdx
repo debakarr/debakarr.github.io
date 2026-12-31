@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 128. Longest Consecutive Sequence"
+date: "2026-12-31"
+description: "Only start counting at the first number of a run. Interactive set walkthrough + typed Python, O(n) time without sorting."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Only count from the start of a run.”
+
+## The problem — 20 seconds
+
+`nums = [100, 4, 200, 1, 3, 2]` → `4`, for the run `1, 2, 3, 4`.
+
+Find the length of the longest run of consecutive numbers. They can be anywhere in the array. Do it in O(n).
+
+[Original on LeetCode](https://leetcode.com/problems/longest-consecutive-sequence/)
+
+You are standing on `3` and can ask instantly whether any number exists. **Is this a good place to start counting?** No: `2` exists, so the run started earlier.
+
+```text
+4 → 3 exists → not a start, skip
+1 → 0 missing → a start! 1, 2, 3, 4 → length 4
+```
+
+## Your first instinct
+
+Sort, then walk:
+
+```python
+nums.sort()
+# count while nums[i] == nums[i - 1] + 1, skip duplicates
+```
+
+Clear and correct, but sorting costs O(n log n), and the problem asks for O(n).
+
+The other idea is to put everything in a set and count upwards from every number. For `1, 2, …, n` that counts `n`, then `n − 1`, then `n − 2`… which is O(n²).
+
+## The turning point
+
+The set is right. The waste is counting the same run again from its middle.
+
+A run has exactly one beginning: the number whose left neighbour is **missing**. Count only from there, and each run is walked once.
+
+## Watch it work
+
+Press **Play**. Most numbers are dismissed with a single question.
+
+<ProblemVisualizer slug="longest-consecutive-sequence" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        seen = set(nums)
+        best = 0
+        for num in seen:
+            if num - 1 in seen:
+                continue  # not the start of a run
+            end = num
+            while end + 1 in seen:
+                end += 1
+            best = max(best, end - num + 1)
+        return best
+```
+
+Loop over `seen`, not `nums`. If the start of a long run appears many times in `nums`, you would count that run again for every copy.
+
+## Why it works
+
+There is a `while` inside a `for`, yet it is linear. The inner loop runs only from the start of a run, so it steps on each number at most once in total.
+
+```text
+n = 100,000 → up to n start checks + n steps along the runs
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Longest Consecutive Sequence → “Only count from the start of a run.”** If `n - 1` exists, someone else will count this run.
+
+🔁 **Try this:** return the run itself instead of its length. What extra do you need to remember?
+
+Related: [Contains Duplicate](/posts/leetcode/contains-duplicate) · [Two Sum](/posts/leetcode/two-sum) · [Missing Number](/posts/leetcode/missing-number)

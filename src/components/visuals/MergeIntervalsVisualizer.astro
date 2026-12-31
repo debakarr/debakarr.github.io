@@ -1,0 +1,83 @@
+---
+// Step-through visual for LeetCode 56: sort by start, then stretch or start anew.
+import StepPlayer from './StepPlayer.astro';
+import { intervalPresets } from './leetcodeSteps';
+---
+
+<StepPlayer
+  name="merge-intervals"
+  kicker="Intervals"
+  title="Stretch the last bar, or start a new one?"
+  presets={intervalPresets.map((p) => p.label)}
+  code={[
+    'intervals.sort()',
+    'merged = []',
+    'for start, end in intervals:',
+    '    if merged and start <= merged[-1][1]:',
+    '        merged[-1][1] = max(merged[-1][1], end)',
+    '    else: merged.append([start, end])',
+    'return merged',
+  ]}
+  quiz={{
+    question: 'Merging [1, 9] and [2, 4]. Why max() for the new end?',
+    options: ['4 would shrink the bar', 'It sorts the ends', 'It avoids duplicates'],
+    answer: 0,
+    right: 'Correct. The later interval can end earlier, so keep the bigger end.',
+    wrong: 'Not quite. Take the later end, 4, and the bar would lose everything up to 9.',
+  }}
+  hook="“Sort, then stretch or start.”"
+>
+  Once sorted by start, each interval only has to be compared with the <strong>last merged bar</strong>.
+</StepPlayer>
+
+<script>
+  import { mountPlayers } from './stepPlayer';
+  import { intervalPresets, intervalSteps, type Interval } from './leetcodeSteps';
+
+  mountPlayers('merge-intervals', intervalPresets, intervalSteps, (step, preset) => {
+    const max = Math.max(...step.intervals.map(([, end]) => end)) + 1;
+    const bar = ([start, end]: Interval, state: string) =>
+      `<div class="mergeviz-bar ${state}" style="left: ${(start / max) * 100}%; width: ${((end - start) / max) * 100}%">${start}–${end}</div>`;
+    // Lanes stay in input order in the DOM and move to their current row, so sorting reads as motion.
+    const rows = preset.intervals
+      .map((interval, lane) => {
+        const row = step.intervals.indexOf(interval);
+        const state = row === step.i ? 'is-on' : row < step.i ? 'is-out' : '';
+        return `<div class="mergeviz-lane" style="transform: translateY(${(row - lane) * 100}%)">${bar(interval, state)}</div>`;
+      })
+      .join('');
+    const done = step.i === step.intervals.length;
+    const merged = step.merged
+      .map((interval, i) => bar(interval, done || i < step.merged.length - 1 ? 'is-ok' : 'is-ok is-last'))
+      .join('');
+    return `<p class="stepviz-label">intervals</p>
+      <div class="mergeviz-lanes">${rows}</div>
+      <p class="stepviz-label mergeviz-gap">merged</p>
+      <div class="mergeviz-lanes"><div class="mergeviz-lane">${merged}</div></div>`;
+  });
+</script>
+
+<style is:global>
+  .mergeviz-lanes { border: 1px solid var(--line); border-radius: 0.7rem; background: var(--surface); padding: 0.4rem 0; }
+  .mergeviz-lane { position: relative; height: 2.1rem; transition: transform 0.45s ease; }
+  .stepviz-label.mergeviz-gap { margin-top: 1rem; }
+  .mergeviz-bar {
+    position: absolute;
+    top: 0.25rem;
+    height: 1.6rem;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 0.4rem;
+    background: var(--surface-raised);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+    transition: left 0.35s, width 0.35s, opacity 0.25s, border-color 0.25s, background-color 0.25s;
+  }
+  .mergeviz-bar.is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 22%, var(--surface)); }
+  .mergeviz-bar.is-out { opacity: 0.4; }
+  .mergeviz-bar.is-ok { border-color: var(--ok); background: color-mix(in oklab, var(--ok) 20%, var(--surface)); }
+  .mergeviz-bar.is-last { border-style: dashed; }
+</style>

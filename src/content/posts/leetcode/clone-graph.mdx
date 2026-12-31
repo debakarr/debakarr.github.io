@@ -1,0 +1,100 @@
+---
+title: "[LeetCode] 133. Clone Graph"
+date: "2026-12-31"
+description: "A map from each original node to its copy handles loops and repeat visits in one go. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "HashMap", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One copy per node, kept in a map.”
+
+## The problem — 20 seconds
+
+Given one node of a connected, undirected graph, build a deep copy of the whole graph: new nodes, same connections.
+
+```text
+1 — 2
+|   |     every node becomes a new node,
+4 — 3     and 1' is connected to 2' and 4', not to 2 and 4
+```
+
+[Original on LeetCode](https://leetcode.com/problems/clone-graph/)
+
+You are copying a map of towns and roads. You draw town 1', and it has a road to town 2. **Have you drawn 2' yet?** If you have, connect to it. If not, draw it first. You need a list of what is already drawn.
+
+## Your first instinct
+
+Copy a node by copying its neighbours:
+
+```python
+def clone(node):
+    copy = Node(node.val)
+    copy.neighbors = [clone(n) for n in node.neighbors]
+    return copy
+```
+
+For a tree this works. Here 1 asks 2, 2 asks 1, 1 asks 2… The call never ends. And even without loops, a node with two neighbours would be copied twice.
+
+## The turning point
+
+Keep a dictionary `original → copy`. It solves both problems at once:
+
+- If a node is in the map, it has been seen. Don't visit it again.
+- And the map tells you *which* copy to connect to.
+
+Then it is a normal walk over the graph. Whenever you cross an edge, add the same edge between the copies.
+
+## Watch it work
+
+Press **Play**. Watch the copied graph grow, edge by edge.
+
+<ProblemVisualizer slug="clone-graph" />
+
+## What the code is really saying
+
+```python
+from collections import deque
+from typing import List, Optional
+
+class Node:
+    def __init__(self, val: int = 0, neighbors: Optional[List["Node"]] = None):
+        self.val = val
+        self.neighbors = neighbors or []
+
+class Solution:
+    def cloneGraph(self, node: Optional[Node]) -> Optional[Node]:
+        if not node:
+            return None
+        copies = {node: Node(node.val)}
+        queue = deque([node])
+        while queue:
+            current = queue.popleft()
+            for friend in current.neighbors:
+                if friend not in copies:
+                    copies[friend] = Node(friend.val)
+                    queue.append(friend)
+                copies[current].neighbors.append(copies[friend])
+        return copies[node]
+```
+
+The `append` at the end is outside the `if`. The edge has to be copied every time, even when the neighbour already existed.
+
+## Why it works
+
+Each node gets exactly one copy, at the moment it is first seen. Each edge is seen once from either end, so each copy ends up with the full list of neighbours, all of them copies.
+
+```text
+N nodes, E edges
+Time O(N + E), space O(N).
+```
+
+## 🧠 Remember
+
+> **Clone Graph → “One copy per node, kept in a map.”** The map answers both “visited?” and “where is its copy?”
+
+🔁 **Try this:** write it with recursion. Why must the copy go into the map before you visit the neighbours?
+
+Related: [Copy List with Random Pointer](/posts/leetcode/copy-list-with-random-pointer) · [Number of Islands](/posts/leetcode/number-of-islands) · [Course Schedule](/posts/leetcode/course-schedule)

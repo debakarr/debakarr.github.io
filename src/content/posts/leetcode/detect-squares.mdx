@@ -1,0 +1,101 @@
+---
+title: "[LeetCode] 2013. Detect Squares"
+date: "2026-12-31"
+description: "Choose the opposite corner, and the other two are fixed. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "HashMap", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The opposite corner decides the square.”
+
+## The problem — 20 seconds
+
+Build a class with two methods:
+
+- `add(point)` stores a point. Duplicates count separately
+- `count(point)` returns how many **squares** with sides parallel to the axes you can form from this point and three stored ones
+
+```text
+stored: (3, 10), (11, 2), (3, 2)
+count (11, 10) → 1
+```
+
+[Original on LeetCode](https://leetcode.com/problems/detect-squares/)
+
+A square has four corners. You have one. **How many of the others do you have to choose?** If you pick the one diagonally opposite, the last two are fixed: each takes its x from one and its y from the other.
+
+```text
+(3, 10) ---- (11, 10) ← query
+   |            |
+(3, 2)  ---- (11, 2)
+```
+
+## Your first instinct
+
+Try all triples of stored points:
+
+```python
+for a, b, c in combinations(self.points, 3):
+    if is_square(query, a, b, c):
+        total += 1
+```
+
+O(n³) for each query. With 1,000 points that is more than 160 million triples.
+
+## The turning point
+
+Go through the stored points only **once**, as candidates for the opposite corner. When is one suitable? When the distance is the same in x and in y, and isn't zero.
+
+For the two other corners, you just look up **how often** each has been stored. The number of squares is the product of all the counts, since each copy can be combined with each other.
+
+## Watch it work
+
+Press **Play**. Blue is the opposite corner, green are the two that follow from it.
+
+<ProblemVisualizer slug="detect-squares" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+from typing import List
+
+class DetectSquares:
+    def __init__(self) -> None:
+        self.points: Counter = Counter()
+
+    def add(self, point: List[int]) -> None:
+        self.points[tuple(point)] += 1
+
+    def count(self, point: List[int]) -> int:
+        x, y = point
+        return sum(
+            times * self.points[x, b] * self.points[a, y]
+            for (a, b), times in self.points.items()
+            if abs(a - x) == abs(b - y) != 0
+        )
+```
+
+`!= 0` rules out the point itself. Otherwise there would be “squares” with a side of 0.
+
+A `Counter` returns 0 for unknown points and doesn't store them. With a `defaultdict`, the lookup would change the dictionary while you walk through it.
+
+## Why it works
+
+Every square has exactly one corner opposite the query point. So each is found exactly once, at that corner, and the product counts all combinations of duplicates.
+
+```text
+n different points
+Time O(1) for add, O(n) for count, space O(n).
+```
+
+## 🧠 Remember
+
+> **Detect Squares → “The opposite corner decides the square.”** Two opposite corners say everything, the rest is a lookup.
+
+🔁 **Try this:** count the rectangles too. Which condition can go?
+
+Related: [Two Sum](/posts/leetcode/two-sum) · [Valid Sudoku](/posts/leetcode/valid-sudoku) · [K Closest Points to Origin](/posts/leetcode/k-closest-points-to-origin)

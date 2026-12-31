@@ -1,0 +1,89 @@
+---
+// Step-through visual for LeetCode 200: flood fill, one flood per island.
+import StepPlayer from './StepPlayer.astro';
+import { islandPresets } from './leetcodeSteps';
+---
+
+<StepPlayer
+  name="islands"
+  kicker="Flood fill"
+  title="How do you count an island only once?"
+  presets={islandPresets.map((p) => p.label)}
+  code={[
+    'count, seen = 0, set()',
+    'for each cell (r, c):',
+    '    if land and not seen: count += 1; start a flood',
+    '    while queue: r, c = queue.popleft()',
+    '        add every unseen land neighbour to seen and queue',
+    'return count',
+  ]}
+  quiz={{
+    question: 'Two land cells touch only at a corner. How many islands?',
+    options: ['1', '2'],
+    answer: 1,
+    right: 'Correct. Only up, down, left and right connect land.',
+    wrong: 'Not quite. Diagonals do not connect. Try the diagonals example.',
+  }}
+  hook="“Find land, flood it, count one.”"
+>
+  Each time the scan hits <strong>new</strong> land, flood the whole island so the scan can never count it again.
+</StepPlayer>
+
+<script>
+  import { mountPlayers } from './stepPlayer';
+  import { islandPresets, islandSteps } from './leetcodeSteps';
+
+  mountPlayers('islands', islandPresets, islandSteps, (step, { grid }) => {
+    const cells = grid
+      .flatMap((row, r) =>
+        [...row].map((value, c) => {
+          const island = step.seen[r][c];
+          const queued = step.queue.some(([y, x]) => y === r && x === c);
+          const current = step.current?.[0] === r && step.current[1] === c;
+          const state = [
+            value === '1' ? 'is-land' : '',
+            island ? 'is-seen' : '',
+            queued ? 'is-queued' : '',
+            current ? 'is-current' : '',
+          ].join(' ');
+          return `<div class="islandviz-cell ${state}">${island ? String.fromCharCode(64 + island) : value}</div>`;
+        }),
+      )
+      .join('');
+    const queue = step.queue.map(([r, c]) => `(${r},${c})`).join(' ') || 'empty';
+    return `<p class="stepviz-label">islands = <strong>${step.count}</strong></p>
+      <div class="islandviz-grid" style="grid-template-columns: repeat(${grid[0].length}, minmax(0, 1fr))">${cells}</div>
+      <p class="stepviz-label islandviz-queue">queue: ${queue}</p>
+      <div class="islandviz-legend">
+        <span><i class="islandviz-cell"></i>water</span>
+        <span><i class="islandviz-cell is-land"></i>new land</span>
+        <span><i class="islandviz-cell is-land is-seen is-queued"></i>in queue</span>
+        <span><i class="islandviz-cell is-land is-seen"></i>flooded</span>
+      </div>`;
+  });
+</script>
+
+<style is:global>
+  .islandviz-grid { display: grid; gap: 0.3rem; max-width: 20rem; }
+  .islandviz-cell {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1.5px solid transparent;
+    border-radius: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-style: normal;
+    color: var(--ink-secondary);
+    background: color-mix(in oklab, #3b82f6 16%, var(--surface));
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .islandviz-cell.is-land { background: color-mix(in oklab, #22c55e 30%, var(--surface)); color: var(--ink); }
+  .islandviz-cell.is-seen { background: color-mix(in oklab, var(--accent) 45%, var(--surface)); font-weight: 600; }
+  .islandviz-cell.is-queued { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); border: 1.5px dashed var(--accent); }
+  .islandviz-cell.is-current { border: 2px solid var(--ink); }
+  .stepviz-label.islandviz-queue { margin: 0.8rem 0 0.6rem; }
+  .islandviz-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.78rem; color: var(--ink-secondary); }
+  .islandviz-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .islandviz-legend i { width: 0.95rem; border-radius: 0.25rem; }
+</style>

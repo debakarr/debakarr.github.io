@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 678. Valid Parenthesis String"
+date: "2026-12-31"
+description: "Don't decide what each star is. Carry the range of open brackets that are possible. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Greedy", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Carry a range, not a guess.”
+
+## The problem — 20 seconds
+
+`s = "(*))"` → `True`: the star becomes a `(`.
+
+Each `*` can be a `(`, a `)` or nothing at all. Can the string be made valid?
+
+[Original on LeetCode](https://leetcode.com/problems/valid-parenthesis-string/)
+
+Without stars you'd just count how many brackets are open. With a star the count could go up, go down or stay. **What do you know then?** Not the exact number, but between which two numbers it lies.
+
+```text
+(    open: 1
+*    open: 0, 1 or 2
+)    open: 0 or 1       (−1 is not allowed)
+)    open: 0            ✅
+```
+
+## Your first instinct
+
+Try all three meanings for each star:
+
+```python
+def ok(i, open_count):
+    if open_count < 0:
+        return False
+    if i == len(s):
+        return open_count == 0
+    if s[i] == "*":
+        return any(ok(i + 1, open_count + d) for d in (-1, 0, 1))
+    return ok(i + 1, open_count + (1 if s[i] == "(" else -1))
+```
+
+3ⁿ paths. With a memory it becomes O(n²), and that's a proper solution already.
+
+## The turning point
+
+The possible counts are always a **connected range**. So two numbers are enough, `low` and `high`:
+
+- `(`: both go up by 1
+- `)`: both go down by 1
+- `*`: `low` goes down by 1, `high` goes up by 1
+
+If `high` falls below zero, there are too many `)` even in the best case: stop. If `low` falls below zero, set it to 0, since those paths are invalid.
+
+At the end the question is: is 0 in the range?
+
+## Watch it work
+
+Press **Play**. The green cells are the counts that are possible.
+
+<ProblemVisualizer slug="valid-parenthesis-string" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def checkValidString(self, s: str) -> bool:
+        low = high = 0
+        for ch in s:
+            low += 1 if ch == "(" else -1
+            high += -1 if ch == ")" else 1
+            if high < 0:
+                return False
+            low = max(low, 0)
+        return low == 0
+```
+
+The star is hidden in the two conditions: for `low` it counts like a `)`, for `high` like a `(`.
+
+## Why it works
+
+Invariant: every whole number from `low` to `high` can be reached by some choice for the stars, and no other. Since the range is never empty when it gets to the end, `low == 0` means that 0 is one of them.
+
+```text
+n characters, two numbers
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Valid Parenthesis String → “Carry a range, not a guess.”** When a joker leaves things open, track every possible count at once.
+
+🔁 **Try this:** solve it with two stacks, one for open brackets and one for stars.
+
+Related: [Valid Parentheses](/posts/leetcode/valid-parentheses) · [Generate Parentheses](/posts/leetcode/generate-parentheses) · [Regular Expression Matching](/posts/leetcode/regular-expression-matching)

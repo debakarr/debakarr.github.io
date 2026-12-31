@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 981. Time Based Key-Value Store"
+date: "2026-12-31"
+description: "Times only go up, so every key has a sorted history that you can binary search. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "HashMap", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The last entry that is not too late.”
+
+## The problem — 20 seconds
+
+Build a store with two methods:
+
+- `set(key, value, timestamp)`, with timestamps that always rise
+- `get(key, timestamp)`, which returns the value that was valid **at that time**, or `""` if there was none yet
+
+```text
+set("mood", "happy", 1)
+set("mood", "tired", 4)
+get("mood", 3) → "happy"
+get("mood", 5) → "tired"
+```
+
+[Original on LeetCode](https://leetcode.com/problems/time-based-key-value-store/)
+
+Somebody asks what your mood was on day 3. Your diary has entries for days 1 and 4. **Which one do you read out?** The last one that isn't *after* day 3.
+
+## Your first instinct
+
+Go back through the key's history:
+
+```python
+for time, value in reversed(self.log[key]):
+    if time <= timestamp:
+        return value
+return ""
+```
+
+Correct, and quick if people ask about recent times. But a question about the beginning reads the whole history: O(n) for each `get`.
+
+## The turning point
+
+The timestamps always rise. So the history of each key is **sorted from the start**, without any work. And in a sorted list, you find the last entry that is `≤ timestamp` with binary search.
+
+`bisect_right` gives the position where `timestamp` would be inserted, after all equal ones. The entry right before that is the one you want.
+
+## Watch it work
+
+Press **Play**. The green entry is the answer to the question.
+
+<ProblemVisualizer slug="time-based-key-value-store" />
+
+## What the code is really saying
+
+```python
+from bisect import bisect_right
+from collections import defaultdict
+from typing import DefaultDict, List
+
+class TimeMap:
+    def __init__(self) -> None:
+        self.times: DefaultDict[str, List[int]] = defaultdict(list)
+        self.values: DefaultDict[str, List[str]] = defaultdict(list)
+
+    def set(self, key: str, value: str, timestamp: int) -> None:
+        self.times[key].append(timestamp)
+        self.values[key].append(value)
+
+    def get(self, key: str, timestamp: int) -> str:
+        i = bisect_right(self.times.get(key, []), timestamp)
+        return self.values[key][i - 1] if i else ""
+```
+
+If `i` is 0, all entries are later, and the answer is `""`. Without that check, `[i - 1]` would become `[-1]` and return the **newest** value.
+
+## Why it works
+
+Everything before position `i` has a time `≤ timestamp`, everything from `i` on is later. So the entry at `i − 1` is the most recent one that was valid.
+
+```text
+n entries for a key
+Time O(1) for set, O(log n) for get, space O(all entries).
+```
+
+## 🧠 Remember
+
+> **Time Based Key-Value Store → “The last entry that is not too late.”** Data that arrives in order is already sorted. Use it.
+
+🔁 **Try this:** what changes if `set` calls can arrive out of order?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [LRU Cache](/posts/leetcode/lru-cache) · [Longest Increasing Subsequence](/posts/leetcode/longest-increasing-subsequence)

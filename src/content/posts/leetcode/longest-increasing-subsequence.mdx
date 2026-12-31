@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 300. Longest Increasing Subsequence"
+date: "2026-12-31"
+description: "For each length, keep the smallest number such a run can end with. Interactive walkthrough + typed Python, O(n log n)."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Dynamic Programming", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Keep every ending as small as possible.”
+
+## The problem — 20 seconds
+
+`nums = [10, 9, 2, 5, 3, 7, 101, 18]` → `4`, for example `2, 3, 7, 18`.
+
+Find the length of the longest strictly increasing subsequence. You may skip numbers, but not change their order.
+
+[Original on LeetCode](https://leetcode.com/problems/longest-increasing-subsequence/)
+
+You have two runs of length 2: `2, 5` and `2, 3`. **Which one would you rather continue?** The one that ends in 3. Anything that can follow 5 can also follow 3.
+
+## Your first instinct
+
+For every number, look at all earlier smaller ones:
+
+```python
+best = [1] * len(nums)
+for i in range(len(nums)):
+    for j in range(i):
+        if nums[j] < nums[i]:
+            best[i] = max(best[i], best[j] + 1)
+```
+
+This is a proper solution, O(n²), and the one to write first. But it looks back at every number, although most of them are clearly worse than others.
+
+## The turning point
+
+Of all runs with the same length, only the one with the **smallest last number** is worth keeping. So write down one number per length: `tails[k]` is the smallest ending of a run of length `k + 1`.
+
+That list is always sorted. So a new number needs just one binary search:
+
+- bigger than every ending: it makes the longest run longer
+- otherwise: it replaces the first ending that is not smaller, and makes that one better
+
+## Watch it work
+
+Press **Play**. The list grows only sometimes, but it gets better all the time.
+
+<ProblemVisualizer slug="longest-increasing-subsequence" />
+
+## What the code is really saying
+
+```python
+from bisect import bisect_left
+from typing import List
+
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        tails: List[int] = []
+        for num in nums:
+            i = bisect_left(tails, num)
+            if i == len(tails):
+                tails.append(num)  # longer than any run so far
+            else:
+                tails[i] = num  # same length, better ending
+        return len(tails)
+```
+
+`bisect_left` finds the first ending that is `>= num`. With `bisect_right`, equal numbers would extend a run, and it would no longer be *strictly* increasing.
+
+## Why it works
+
+A longer run contains a shorter one with a smaller ending, so `tails` stays sorted and binary search is allowed. Its length grows exactly when a number can extend the longest run, so at the end it is the answer.
+
+The contents may mix different runs. Only the **length** is a promise.
+
+```text
+n = 100,000 → n² is 10 billion · this way about 1.7 million
+Time O(n log n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Longest Increasing Subsequence → “Keep every ending as small as possible.”** A small last number leaves the most room for what comes next.
+
+🔁 **Try this:** the numbers in `tails` are not always a real subsequence. How would you recover a real one?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence) · [Coin Change](/posts/leetcode/coin-change)

@@ -1,0 +1,99 @@
+---
+title: "[LeetCode] 287. Find the Duplicate Number"
+date: "2026-12-31"
+description: "Read every number as an arrow and the duplicate becomes the start of a loop. Interactive walkthrough + typed Python, O(1) space."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Linked List", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Follow the numbers like arrows.”
+
+## The problem — 20 seconds
+
+`nums = [1, 3, 4, 2, 2]` → `2`.
+
+There are `n + 1` numbers, all between 1 and `n`, and exactly one value occurs more than once. Find it **without changing** the array and with constant extra space.
+
+[Original on LeetCode](https://leetcode.com/problems/find-the-duplicate-number/)
+
+Read each number as a signpost: “go to position …”. Start at position 0.
+
+```text
+position  0  1  2  3  4
+number    1  3  4  2  2
+
+0 → 1 → 3 → 2 → 4 → 2 → 4 → 2 …
+```
+
+You end up in a loop. **Why does it start at 2?** Because *two* signposts point there: the ones at positions 3 and 4. And that is just what “2 occurs twice” means.
+
+## Your first instinct
+
+Keep a set of what you have seen:
+
+```python
+seen = set()
+for x in nums:
+    if x in seen:
+        return x
+    seen.add(x)
+```
+
+It is O(n) and the obvious solution, but needs O(n) space. Sorting would change the array. Both are ruled out here.
+
+## The turning point
+
+Following the signposts is like walking a linked list with a loop, and the duplicate is the **entrance** to it. To find the entrance there is a well-known method:
+
+1. A slow and a fast walker start together. The fast one takes two steps at a time. In the loop they meet.
+2. Put one of them back at the start. Now both take single steps. Where they meet is the entrance.
+
+Nobody points to position 0, because all numbers are at least 1. So you always start outside the loop.
+
+## Watch it work
+
+Press **Play**. First the meeting in the loop, then the walk to the entrance.
+
+<ProblemVisualizer slug="find-the-duplicate-number" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def findDuplicate(self, nums: List[int]) -> int:
+        slow = fast = 0
+        while True:
+            slow = nums[slow]
+            fast = nums[nums[fast]]
+            if slow == fast:
+                break
+        slow = 0
+        while slow != fast:
+            slow = nums[slow]
+            fast = nums[fast]
+        return slow
+```
+
+The first loop has to move **before** it compares, since both start in the same place.
+
+## Why it works
+
+Say the entrance is `a` steps from the start, and the walkers meet `b` steps after it. Slow has gone `a + b`, fast `2(a + b)`. The difference, `a + b`, is a whole number of laps. So another `a` steps from the meeting point also leads to the entrance, and that is just how far it is from the start.
+
+```text
+n + 1 numbers, a few laps at most
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Find the Duplicate Number → “Follow the numbers like arrows.”** Two arrows into one spot: that spot is the duplicate.
+
+🔁 **Try this:** solve it with binary search over the values 1 to n. What do you count?
+
+Related: [Linked List Cycle](/posts/leetcode/linked-list-cycle) · [Missing Number](/posts/leetcode/missing-number) · [Contains Duplicate](/posts/leetcode/contains-duplicate)

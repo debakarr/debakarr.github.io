@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 62. Unique Paths"
+date: "2026-12-31"
+description: "Every cell is reached from above or from the left, so add those two counts. Interactive grid walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Matrix", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Ways here = ways above + ways left.”
+
+## The problem — 20 seconds
+
+`m = 3, n = 7` → `28`.
+
+A robot starts in the top-left corner of an `m × n` grid. It moves only **right** or **down**. How many different paths lead to the bottom-right corner?
+
+[Original on LeetCode](https://leetcode.com/problems/unique-paths/)
+
+Don't trace paths. Stand on any cell and ask: **where could the robot have been one step ago?** Only two places, above or to the left.
+
+```text
+1  1  1  1
+1  2  3  4
+1  3  6  10    ← 10 = 4 from above + 6 from the left
+```
+
+## Your first instinct
+
+Try both moves from every cell:
+
+```python
+def paths(r, c):
+    if r == m - 1 or c == n - 1:
+        return 1
+    return paths(r + 1, c) + paths(r, c + 1)
+```
+
+It is correct, but the same cell is solved again for every path that passes through it. The number of calls grows about as fast as the answer, and the answer for a 16 × 16 grid is over 155 million.
+
+## The turning point
+
+There are only `m × n` different questions. Answer each one once, in an order where the two answers it needs are already there: row by row, left to right.
+
+The edges come free. Along the top row or the left column there is exactly one way to go: straight.
+
+And since a cell only looks up and left, one row is enough. The old value in the slot is “above”, and the slot before it is “left”.
+
+## Watch it work
+
+Press **Play** and watch each cell add its two neighbours.
+
+<ProblemVisualizer slug="unique-paths" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def uniquePaths(self, m: int, n: int) -> int:
+        row = [1] * n  # top row: one way to reach each cell
+        for _ in range(1, m):
+            for c in range(1, n):
+                row[c] += row[c - 1]  # above (old value) + left
+        return row[-1]
+```
+
+`row[c]` still holds the value from the row above when we add to it. That is the whole trick behind using one row.
+
+## Why it works
+
+The last move into a cell came from above or from the left, never both. So adding the two counts misses nothing and counts nothing twice.
+
+```text
+16 × 16 → recursion 155M+ paths · this way 256 cells
+Time O(m × n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Unique Paths → “Ways here = ways above + ways left.”** Ask where the last step came from, and fill the grid in that order.
+
+🔁 **Try this:** some cells are blocked. What do you write in a blocked cell?
+
+Related: [Climbing Stairs](/posts/leetcode/climbing-stairs) · [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence)

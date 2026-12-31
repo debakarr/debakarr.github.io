@@ -1,0 +1,85 @@
+---
+title: "[LeetCode] 152. Maximum Product Subarray"
+date: "2026-12-31"
+description: "A negative number turns the worst product into the best, so carry both along. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Keep the best and the worst.”
+
+## The problem — 20 seconds
+
+`nums = [2, 3, -2, 4]` → `6`, from `2 × 3`.
+
+Find the largest product of a run of neighbouring numbers.
+
+[Original on LeetCode](https://leetcode.com/problems/maximum-product-subarray/)
+
+You have multiplied your way down to `-24`. That looks terrible. **What would turn it into the best thing you have?** One more negative number.
+
+```text
+[2, -3, 4, -2]
+after 4:  best ending here 4, worst ending here -24
+then -2:  -24 × -2 = 48 ← the worst one became the best
+```
+
+## Your first instinct
+
+Do the same as for the largest **sum**: extend the run, or start again.
+
+```python
+current = max(num, current * num)
+best = max(best, current)
+```
+
+On `[2, -3, 4, -2]` it finds 4. It threw `-6` away the moment it saw it, since 'less than zero' looked hopeless. With sums that is right. With products it isn't.
+
+## The turning point
+
+A product has two ways to become large: a large positive times a positive, or a large **negative** times a negative. So remember both extremes of the runs that end here: the highest and the lowest.
+
+For each new number there are three candidates: the number alone, the number times the highest, the number times the lowest. The new highest and the new lowest are among them.
+
+## Watch it work
+
+Press **Play** and watch `high` and `low` swap when a negative number comes along. In the last example a zero wipes both out.
+
+<ProblemVisualizer slug="maximum-product-subarray" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        best = high = low = nums[0]
+        for num in nums[1:]:
+            options = (num, num * high, num * low)
+            high, low = max(options), min(options)
+            best = max(best, high)
+        return best
+```
+
+Build `options` **before** changing `high`. If you update `high` first, `low` is computed from the new value.
+
+## Why it works
+
+Invariant: `high` and `low` are the largest and smallest products of all runs that end at the current number. Multiplying by one number keeps the extremes at the extremes, possibly swapped, so no other product has to be remembered.
+
+```text
+n numbers, three candidates each
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Maximum Product Subarray → “Keep the best and the worst.”** One minus sign swaps their roles.
+
+🔁 **Try this:** the array has no zeros. Is there a solution that only looks at products from the left and from the right?
+
+Related: [Maximum Subarray](/posts/leetcode/maximum-subarray) · [Product of Array Except Self](/posts/leetcode/product-of-array-except-self) · [Best Time to Buy and Sell Stock](/posts/leetcode/best-time-to-buy-and-sell-stock)

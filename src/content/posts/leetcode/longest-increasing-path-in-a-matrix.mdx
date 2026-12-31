@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 329. Longest Increasing Path in a Matrix"
+date: "2026-12-31"
+description: "Each cell asks its larger neighbours once and remembers the answer. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Dynamic Programming", "DFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Ask the larger neighbours, remember the answer.”
+
+## The problem — 20 seconds
+
+```text
+9 9 4
+6 6 8      → 4, for the path 1 → 2 → 6 → 9
+2 1 1
+```
+
+Find the length of the longest path on which the numbers get larger with every step. You can move up, down, left and right.
+
+[Original on LeetCode](https://leetcode.com/problems/longest-increasing-path-in-a-matrix/)
+
+You are standing on the 6 at the left. **How long is the longest path from here?** Ask your larger neighbours. Only the 9 is larger, and it says 1. So your answer is 2. And once you know that, you can tell everyone who asks.
+
+## Your first instinct
+
+Start a search from every cell:
+
+```python
+def longest(r, c):
+    return 1 + max((longest(y, x) for y, x in larger_neighbours(r, c)), default=0)
+
+return max(longest(r, c) for every cell)
+```
+
+The recursion is exactly right. But the 9 is asked by everyone around, and each time it starts to calculate anew. In an unlucky grid the number of paths grows exponentially.
+
+## The turning point
+
+The answer of a cell never depends on **where you came from**. So it is always the same, and once is enough: put a cache in front.
+
+In other grid searches you need a set of visited cells, so as not to walk in circles. Here you don't. The numbers have to rise, so you can never come back.
+
+## Watch it work
+
+Press **Play**. A finished cell shows the length of its longest path.
+
+<ProblemVisualizer slug="longest-increasing-path-in-a-matrix" />
+
+## What the code is really saying
+
+```python
+from functools import lru_cache
+from typing import List
+
+class Solution:
+    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:
+        rows, cols = len(matrix), len(matrix[0])
+
+        @lru_cache(maxsize=None)
+        def longest(r: int, c: int) -> int:
+            best = 0
+            for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= y < rows and 0 <= x < cols and matrix[y][x] > matrix[r][c]:
+                    best = max(best, longest(y, x))
+            return best + 1
+
+        return max(longest(r, c) for r in range(rows) for c in range(cols))
+```
+
+One line, `lru_cache`, makes the difference between exponential and linear.
+
+## Why it works
+
+The longest path from a cell goes on through one of its larger neighbours, and from there it must again be the longest. All these neighbours have a larger number, so their answers never depend on this cell, and the recursion comes to an end.
+
+```text
+R × C cells, each calculated once with four neighbours
+Time O(R × C), space O(R × C).
+```
+
+## 🧠 Remember
+
+> **Longest Increasing Path in a Matrix → “Ask the larger neighbours, remember the answer.”** If you can only go up, you can't go round in circles.
+
+🔁 **Try this:** solve it without recursion. In which order can you visit the cells?
+
+Related: [Number of Islands](/posts/leetcode/number-of-islands) · [Course Schedule](/posts/leetcode/course-schedule) · [Longest Increasing Subsequence](/posts/leetcode/longest-increasing-subsequence)

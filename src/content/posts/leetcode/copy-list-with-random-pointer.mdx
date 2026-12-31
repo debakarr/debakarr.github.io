@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 138. Copy List with Random Pointer"
+date: "2026-12-31"
+description: "First make a copy of every node, then connect the copies, with a map as the address book. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “First the nodes, then the arrows.”
+
+## The problem — 20 seconds
+
+Each node of a linked list has the usual `next` and also a `random` pointer, which leads to any node of the list or to nothing. Make a full copy with new nodes only.
+
+```text
+7 → 13 → 11
+random: 7 → None, 13 → 7, 11 → 11
+```
+
+[Original on LeetCode](https://leetcode.com/problems/copy-list-with-random-pointer/)
+
+You are copying a group of friends into a new town. Each of them has a best friend, somewhere in the group. You have just created 13', and its best friend is 7. **You mustn't point to the old 7.** You need to know who 7' is.
+
+## Your first instinct
+
+Copy while you walk:
+
+```python
+copy.random = Node(node.random.val)
+```
+
+That creates a *second* copy of the random node. And if `random` leads further ahead, to a node you haven't copied yet, there isn't anything to point to.
+
+## The turning point
+
+The trouble goes away if you separate the two jobs:
+
+1. Walk through and create a copy of **every** node. Note in a dictionary which copy belongs to which original.
+2. Walk through again and set the arrows. Every target exists by now, so each arrow is just a lookup.
+
+## Watch it work
+
+Press **Play**. First all the nodes appear, then their pointers.
+
+<ProblemVisualizer slug="copy-list-with-random-pointer" />
+
+## What the code is really saying
+
+```python
+from typing import Dict, Optional
+
+class Node:
+    def __init__(self, x: int, next: Optional["Node"] = None, random: Optional["Node"] = None):
+        self.val = x
+        self.next = next
+        self.random = random
+
+class Solution:
+    def copyRandomList(self, head: Optional[Node]) -> Optional[Node]:
+        copies: Dict[Optional[Node], Optional[Node]] = {None: None}
+        node = head
+        while node:
+            copies[node] = Node(node.val)
+            node = node.next
+        node = head
+        while node:
+            copy = copies[node]
+            copy.next = copies[node.next]
+            copy.random = copies[node.random]
+            node = node.next
+        return copies[head]
+```
+
+The entry `None: None` saves all checks. A pointer that leads nowhere translates to nowhere, and an empty list works too.
+
+The keys are the **nodes**, not their values. Two nodes may hold the same number.
+
+## Why it works
+
+After the first walk, every original has exactly one copy. The second walk translates each arrow `A → B` into `A' → B'`. So the copy has the same shape, and no arrow leads back into the old list.
+
+```text
+n nodes, two passes
+Time O(n), space O(n) for the map.
+```
+
+## 🧠 Remember
+
+> **Copy List with Random Pointer → “First the nodes, then the arrows.”** The map from old to new translates every pointer.
+
+🔁 **Try this:** do it without the map by placing each copy right behind its original.
+
+Related: [Clone Graph](/posts/leetcode/clone-graph) · [Reverse Linked List](/posts/leetcode/reverse-linked-list) · [LRU Cache](/posts/leetcode/lru-cache)

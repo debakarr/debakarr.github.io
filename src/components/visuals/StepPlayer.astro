@@ -1,0 +1,227 @@
+---
+// StepPlayer.astro
+// Shared shell for step-through visuals: presets, stage, playback controls,
+// highlighted code and a quick quiz. Playback lives in stepPlayer.ts.
+// The default slot holds the intro sentence.
+interface Props {
+  /** Matches the name passed to mountPlayers(). */
+  name: string;
+  kicker: string;
+  title: string;
+  /** Preset button labels, in the same order as the presets given to mountPlayers(). */
+  presets: string[];
+  code: string[];
+  quiz: { question: string; options: string[]; answer: number; right: string; wrong: string };
+  hook: string;
+  /** Stage HTML of the first step, so the page does not jump when the script starts. */
+  first?: string;
+}
+const { name, kicker, title, presets, code, quiz, hook, first = '' } = Astro.props;
+---
+
+{/* global.css excludes visuals from prose styles by a class attribute that ends in "viz". */}
+<div class="stepviz" data-stepviz={name} tabindex="0" role="group" aria-label={`${kicker} step-through visualizer`}>
+  <div class="stepviz-card">
+    <div class="stepviz-head">
+      <div>
+        <p class="stepviz-kicker">Interactive visual · {kicker}</p>
+        <h3 class="stepviz-title">{title}</h3>
+        <p class="stepviz-sub"><slot /></p>
+      </div>
+      <div class="stepviz-pills" role="group" aria-label="Choose example">
+        {
+          presets.map((label, i) => (
+            <button type="button" data-preset={i} class:list={[i === 0 && 'is-active']} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div data-role="stage" set:html={first} />
+    <p class="stepviz-caption" data-role="caption" aria-live="polite"></p>
+
+    <div class="stepviz-controls">
+      <div class="stepviz-btns">
+        <button type="button" data-action="prev" aria-label="Previous step">← Prev</button>
+        <button type="button" data-action="play">Play</button>
+        <button type="button" data-action="next" aria-label="Next step">Next →</button>
+        <button type="button" data-action="reset">Reset</button>
+      </div>
+      <div class="stepviz-scrub">
+        <label>
+          Step <span data-role="step-label">1 / 1</span>
+          <input type="range" data-role="slider" min="0" max="0" value="0" step="1" aria-label="Scrub through steps" />
+        </label>
+        <label>
+          Speed
+          <select data-role="speed" aria-label="Playback speed">
+            <option value="1800">Slow</option>
+            <option value="1100" selected>Normal</option>
+            <option value="550">Fast</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="stepviz-foot">
+      <div class="stepviz-code" role="group" aria-label="Algorithm code with current line highlighted">
+        {
+          code.map((line, i) => (
+            <div data-code={i}>
+              <span class="stepviz-ln">{i + 1}</span>
+              <code>{line}</code>
+            </div>
+          ))
+        }
+      </div>
+      <div class="stepviz-quiz">
+        <p class="stepviz-kicker">Quick check</p>
+        <p class="stepviz-question">{quiz.question}</p>
+        <div class="stepviz-pills">
+          {
+            quiz.options.map((option, i) => (
+              <button type="button" data-quiz={i === quiz.answer ? 'right' : 'wrong'}>
+                {option}
+              </button>
+            ))
+          }
+        </div>
+        <p
+          class="stepviz-feedback"
+          data-role="quiz-feedback"
+          data-right={`✓ ${quiz.right}`}
+          data-wrong={`✗ ${quiz.wrong}`}
+          aria-live="polite"
+        >
+        </p>
+        <p class="stepviz-hook">Memory hook: <strong>{hook}</strong></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{/* Global: the stage is rendered by script, so scoped styles would not reach it. */}
+<style is:global>
+  .stepviz { margin: 1.75rem 0; --ok: #22c55e; --bad: #ef4444; }
+  .stepviz:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 1rem; }
+  .stepviz-card {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface-raised);
+    padding: 1.1rem 1.1rem 1.25rem;
+    box-shadow: 0 8px 30px -18px rgba(0, 0, 0, 0.45);
+  }
+  .stepviz-kicker { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); margin: 0 0 0.35rem; }
+  .stepviz-title { font-size: 1.05rem; font-weight: 500; line-height: 1.35; margin: 0 0 0.4rem; }
+  .stepviz-sub { font-size: 0.9rem; line-height: 1.6; color: var(--ink-secondary); margin: 0; max-width: 62ch; }
+  .stepviz-sub strong, .stepviz-sub em { color: var(--ink); }
+  .stepviz-head { display: grid; gap: 0.9rem; margin-bottom: 1.1rem; }
+
+  .stepviz-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: start; }
+  .stepviz-pills button {
+    font-size: 0.78rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 0.35rem 0.7rem;
+    color: var(--ink-secondary);
+    background: transparent;
+    cursor: pointer;
+  }
+  .stepviz-head .stepviz-pills button { font-family: var(--font-mono); }
+  .stepviz-pills button.is-active { color: var(--accent-strong); border-color: var(--accent); }
+  .stepviz-pills button.is-right { border-color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, transparent); color: var(--ink); }
+  .stepviz-pills button.is-wrong { border-color: var(--bad); background: color-mix(in oklab, var(--bad) 14%, transparent); color: var(--ink); }
+
+  .stepviz-caption {
+    margin: 1rem 0 0;
+    min-height: 3.2em;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    border-left: 3px solid var(--accent);
+    padding-left: 0.7rem;
+  }
+
+  .stepviz-controls { display: grid; gap: 0.7rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+  .stepviz-btns { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .stepviz-btns button {
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.83rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .stepviz-btns [data-action='play'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); min-width: 4.5rem; }
+  .stepviz-scrub { display: grid; gap: 0.6rem; font-size: 0.8rem; color: var(--ink-secondary); }
+  .stepviz-scrub input { width: 100%; accent-color: var(--accent); }
+  .stepviz-scrub select {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .stepviz-foot { display: grid; gap: 0.9rem; margin-top: 1rem; }
+  .stepviz-foot > * { min-width: 0; }
+  .stepviz-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    border-radius: 0.8rem;
+    overflow: hidden;
+    background: #0d1117;
+    align-self: start;
+  }
+  .stepviz-code div { display: flex; gap: 0.7rem; padding: 0.35rem 0.8rem; color: #c9d1d9; opacity: 0.65; border-left: 3px solid transparent; }
+  .stepviz-code div.is-on { opacity: 1; background: rgba(224, 138, 78, 0.22); border-left-color: #e08a4e; }
+  .stepviz-ln { color: #8b949e; user-select: none; }
+  .stepviz-code code { white-space: pre-wrap; }
+  .stepviz-quiz { border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.8rem 0.9rem; background: var(--surface); font-size: 0.85rem; line-height: 1.55; }
+  .stepviz-question { font-weight: 500; margin: 0 0 0.5rem; }
+  .stepviz-feedback { min-height: 1.4em; margin: 0.5rem 0 0; }
+  .stepviz-hook { margin: 0.6rem 0 0; color: var(--ink-secondary); }
+  .stepviz-hook strong { color: var(--ink); }
+
+  /* Stage pieces used by more than one visual. */
+  .stepviz-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-secondary); margin: 0 0 0.5rem; }
+  .stepviz-label strong { color: var(--accent-strong); font-size: 0.95rem; }
+  .stepviz-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .stepviz-cell {
+    min-width: 2.7rem;
+    text-align: center;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 0.7rem;
+    padding: 0.45rem 0.5rem 0.35rem;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    transition: transform 0.25s, opacity 0.25s, border-color 0.25s, background-color 0.25s;
+  }
+  .stepviz-cell b { display: block; font-size: 1.05rem; }
+  .stepviz-cell small { display: block; font-size: 0.68rem; color: var(--ink-secondary); }
+  .stepviz-cell.is-on { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
+  .stepviz-cell.is-ok { border-color: var(--ok); background: color-mix(in oklab, var(--ok) 18%, var(--surface)); }
+  .stepviz-cell.is-bad { border-color: var(--bad); background: color-mix(in oklab, var(--bad) 16%, var(--surface)); }
+  .stepviz-cell.is-out { opacity: 0.35; }
+
+  @media (hover: hover) {
+    .stepviz-pills button:hover, .stepviz-btns button:hover { border-color: var(--accent); }
+  }
+  @media (pointer: coarse) {
+    .stepviz-pills button, .stepviz-btns button { min-height: 2.75rem; }
+  }
+  @media (min-width: 720px) {
+    .stepviz-scrub { grid-template-columns: 1fr auto; align-items: center; }
+  }
+  @media (min-width: 860px) {
+    .stepviz-foot { grid-template-columns: 1.2fr 0.8fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stepviz * { transition: none !important; }
+  }
+</style>

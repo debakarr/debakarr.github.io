@@ -1,0 +1,63 @@
+---
+// Step-through visual for LeetCode 70: each step sums the two below it.
+import StepPlayer from './StepPlayer.astro';
+import { stairPresets } from './leetcodeSteps';
+---
+
+<StepPlayer
+  name="climbing-stairs"
+  kicker="Dynamic programming"
+  title="Where was your foot just before this step?"
+  presets={stairPresets.map((p) => p.label)}
+  code={[
+    'prev, curr = 1, 1  # ground, step 1',
+    'for step in range(2, n + 1):',
+    '    prev, curr = curr, prev + curr',
+    'return curr',
+  ]}
+  quiz={{
+    question: 'What if you could also hop 3 steps?',
+    options: ['Double the answer', 'Sum the last three', 'Nothing changes'],
+    answer: 1,
+    right: 'Correct. One more possible last hop means one more step to add.',
+    wrong: 'Not quite. Ask where the last hop could have started: 1, 2 or 3 steps below.',
+  }}
+  hook="“The last hop came from one or two below.”"
+>
+  The number on each step is how many ways there are to reach it. Watch the <strong>two highlighted steps</strong> add up.
+</StepPlayer>
+
+<script>
+  import { mountPlayers } from './stepPlayer';
+  import { stairPresets, stairSteps } from './leetcodeSteps';
+
+  mountPlayers('climbing-stairs', stairPresets, stairSteps, (step, { n }) => {
+    const newest = step.from.length ? step.ways.length - 1 : -1;
+    const columns = Array.from({ length: n + 1 }, (_, k) => {
+      const known = k < step.ways.length;
+      const top = step.code === 3 && k === n;
+      const state = top || k === newest ? 'is-ok' : step.from.includes(k) ? 'is-on' : known ? 'is-known' : '';
+      return `<div class="stairviz-col">
+        <strong>${known ? step.ways[k] : '?'}</strong>
+        <div class="stairviz-block ${state}" style="height: ${0.6 + (k / n) * 6}rem"></div>
+        <small>${k}</small>
+      </div>`;
+    }).join('');
+    return `<p class="stepviz-label">ways to reach each step</p><div class="stairviz-row">${columns}</div>`;
+  });
+</script>
+
+<style is:global>
+  .stairviz-row { display: flex; align-items: flex-end; gap: 0.2rem; max-width: 34rem; }
+  .stairviz-col { flex: 1 1 0; min-width: 0; text-align: center; font-family: var(--font-mono); }
+  .stairviz-col strong { display: block; margin-bottom: 0.25rem; font-size: 1rem; }
+  .stairviz-col small { display: block; margin-top: 0.3rem; font-size: 0.68rem; color: var(--ink-secondary); }
+  .stairviz-block {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 0.35rem 0.35rem 0 0;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .stairviz-block.is-known { border-style: solid; background: var(--surface); }
+  .stairviz-block.is-on { border: 1.5px solid var(--accent); background: color-mix(in oklab, var(--accent) 35%, var(--surface)); }
+  .stairviz-block.is-ok { border: 1.5px solid var(--ok); background: color-mix(in oklab, var(--ok) 35%, var(--surface)); }
+</style>

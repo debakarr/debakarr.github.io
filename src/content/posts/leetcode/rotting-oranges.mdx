@@ -1,0 +1,94 @@
+---
+title: "[LeetCode] 994. Rotting Oranges"
+date: "2026-12-31"
+description: "All rotten oranges start at once, and each round of the search is one minute. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Graph", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “All sources at once, one round per minute.”
+
+## The problem — 20 seconds
+
+`2` is a rotten orange, `1` a fresh one, `0` an empty cell. Every minute, rotten oranges infect their fresh neighbours. After how many minutes is none fresh? If some stay fresh for ever, return `-1`.
+
+```text
+2 1 1
+1 1 0     → 4
+0 1 1
+```
+
+[Original on LeetCode](https://leetcode.com/problems/rotting-oranges/)
+
+Imagine several stones dropped into a pond **at the same moment**. The ripples all spread at the same speed. **When does a ripple reach a certain spot?** After as many seconds as its distance to the *nearest* stone. So don't let one ripple run to the end before the next begins.
+
+## Your first instinct
+
+Go through the grid minute by minute, and look for fresh neighbours of rotten ones each time:
+
+```python
+while something_changed:
+    grid = next_minute(grid)
+    minutes += 1
+```
+
+It simulates exactly what is described. But in every minute you look at **all** cells, even though only the edge is moving: up to O((R × C)²).
+
+## The turning point
+
+Only the oranges that rotted in the **last** minute can infect new ones. All older ones have no fresh neighbours left.
+
+That is breadth first search, with all rotten oranges in the queue at the start. One round is one minute. The number of rounds is the answer. Count the fresh ones too, and at the end you know if some were never reached.
+
+## Watch it work
+
+Press **Play**. The number in a cell is the minute in which it rotted.
+
+<ProblemVisualizer slug="rotting-oranges" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def orangesRotting(self, grid: List[List[int]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+        cells = [(r, c) for r in range(rows) for c in range(cols)]
+        rotten = [(r, c) for r, c in cells if grid[r][c] == 2]
+        fresh = sum(grid[r][c] == 1 for r, c in cells)
+        minutes = 0
+        while rotten and fresh:
+            minutes += 1
+            newly = []
+            for r, c in rotten:
+                for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if 0 <= y < rows and 0 <= x < cols and grid[y][x] == 1:
+                        grid[y][x] = 2
+                        fresh -= 1
+                        newly.append((y, x))
+            rotten = newly
+        return minutes if fresh == 0 else -1
+```
+
+`and fresh` in the loop is important. Without it, one more round would run after the last orange has rotted, and the answer would be one too high.
+
+## Why it works
+
+After round `m`, exactly those oranges are rotten that lie at most `m` steps from a rotten one at the start. So each is infected at the earliest possible minute, and the last one sets the total time.
+
+```text
+R × C cells, each in the queue at most once
+Time O(R × C), space O(R × C).
+```
+
+## 🧠 Remember
+
+> **Rotting Oranges → “All sources at once, one round per minute.”** Breadth first search measures time by itself.
+
+🔁 **Try this:** how would you find out *which* rotten orange infects a given fresh one first?
+
+Related: [Walls and Gates](/posts/leetcode/walls-and-gates) · [Number of Islands](/posts/leetcode/number-of-islands) · [Pacific Atlantic Water Flow](/posts/leetcode/pacific-atlantic-water-flow)

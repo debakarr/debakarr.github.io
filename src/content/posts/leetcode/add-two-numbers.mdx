@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 2. Add Two Numbers"
+date: "2026-12-31"
+description: "The digits are already in the order you add on paper, so carry on until nothing is left. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Add like on paper, carry to the next.”
+
+## The problem — 20 seconds
+
+Two numbers are stored as linked lists, with the **last digit first**. Return their sum in the same form.
+
+```text
+2 → 4 → 3     342
+5 → 6 → 4     465
+7 → 0 → 8     807
+```
+
+[Original on LeetCode](https://leetcode.com/problems/add-two-numbers/)
+
+How do you add on paper? From right to left, starting with the ones. **And how are the lists sorted?** The ones come first. It looks strange, but it is exactly the order you need.
+
+## Your first instinct
+
+Turn both into numbers, add them, and split the result up again:
+
+```python
+total = to_int(l1) + to_int(l2)
+return to_list(total)
+```
+
+In Python that works, because its integers can be as long as you like. In most languages, a list with 100 digits doesn't fit into any number type, and that is why the lists exist.
+
+## The turning point
+
+Do it digit by digit: add both digits and the carry. The last digit of the sum goes into the result, the rest is the next carry.
+
+What about lists of different lengths, or a carry at the very end? All of that fits in one condition: go on **while there is a digit or a carry**. A missing digit counts as 0.
+
+## Watch it work
+
+Press **Play**. Try `999 + 1` as well, where the carry runs all the way through.
+
+<ProblemVisualizer slug="add-two-numbers" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def addTwoNumbers(self, l1: Optional[ListNode], l2: Optional[ListNode]) -> Optional[ListNode]:
+        dummy = tail = ListNode()
+        carry = 0
+        while l1 or l2 or carry:
+            total = carry
+            if l1:
+                total += l1.val
+                l1 = l1.next
+            if l2:
+                total += l2.val
+                l2 = l2.next
+            carry, digit = divmod(total, 10)
+            tail.next = ListNode(digit)
+            tail = tail.next
+        return dummy.next
+```
+
+`or carry` in the loop condition is easy to forget. Without it, `5 + 5` gives `0` and not `10`.
+
+## Why it works
+
+After `k` rounds, the result holds the last `k` digits of the sum, and `carry` is what is still owed to the next place. The loop ends only when nothing is owed and no digits are left.
+
+```text
+m and n digits
+Time O(max(m, n)), space O(1) besides the result.
+```
+
+## 🧠 Remember
+
+> **Add Two Numbers → “Add like on paper, carry to the next.”** One loop for both lists and the carry.
+
+🔁 **Try this:** the digits come in normal order. How can you do it without reversing the lists?
+
+Related: [Merge Two Sorted Lists](/posts/leetcode/merge-two-sorted-lists) · [Plus One](/posts/leetcode/plus-one) · [Multiply Strings](/posts/leetcode/multiply-strings)
