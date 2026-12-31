@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 71. Simplify Path"
+date: "2026-12-15"
+description: "Split at the slashes, push folders and pop at two dots. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Stack", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A folder goes on, two dots take one off.”
+
+## The problem — 20 seconds
+
+`"/home//user/./docs/../pics/"` → `"/home/user/pics"`.
+
+Simplify an absolute Unix path:
+
+- `.` is the current folder
+- `..` goes one folder up (at the top, nothing happens)
+- several slashes count as one
+- anything else is a name, even `...`
+
+[Original on LeetCode](https://leetcode.com/problems/simplify-path/)
+
+Walk along the path in your mind. You're in `/home/user/docs`, and then comes `..`. **Which folder do you leave?** The one you entered last.
+
+## Your first instinct
+
+Replace the special cases in the text:
+
+```python
+path = path.replace("//", "/").replace("/./", "/")
+path = re.sub(r"/[^/]+/\.\.", "", path)
+```
+
+That goes wrong in many places. `///` becomes `//`, and `/a/b/../..` needs several rounds. And what about a folder with the name `..a`?
+
+## The turning point
+
+Don't work on the text, work on the **parts**. Split at `/`, and only a few cases are left:
+
+- empty or `.`: nothing
+- `..`: take off the last folder, if there is one
+- otherwise: put the name on
+
+At the end, join everything with `/` again.
+
+## Watch it work
+
+Press **Play**. The stack is always the folder you're in.
+
+<ProblemVisualizer slug="simplify-path" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def simplifyPath(self, path: str) -> str:
+        folders: List[str] = []
+        for part in path.split("/"):
+            if part == "..":
+                if folders:
+                    folders.pop()
+            elif part and part != ".":
+                folders.append(part)
+        return "/" + "/".join(folders)
+```
+
+`split("/")` turns `//` into an empty part. So double slashes, and the one at the end, take care of themselves.
+
+If the stack is empty, `"/" + ""` gives exactly `/`, the top folder.
+
+## Why it works
+
+After each part, the stack is the simplified path of everything read so far. Each part changes at most the end of it, so you never have to look back any further.
+
+```text
+n characters
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Simplify Path → “A folder goes on, two dots take one off.”** A path is a stack of folders, written from left to right.
+
+🔁 **Try this:** now there are symbolic links. Why can't you simplify the text alone any more?
+
+Related: [Valid Parentheses](/posts/leetcode/valid-parentheses) · [Decode String](/posts/leetcode/decode-string) · [Min Stack](/posts/leetcode/min-stack)

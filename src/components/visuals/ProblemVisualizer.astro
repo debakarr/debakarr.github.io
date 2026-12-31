@@ -102,7 +102,8 @@ if (!p) throw new Error(`ProblemVisualizer: no ./problems/${slug}.ts`);
   .kit-gnode.is-alt circle { stroke: #3b82f6; fill: color-mix(in oklab, #3b82f6 25%, var(--surface)); }
   .kit-gnode.is-ok circle { stroke: var(--ok); fill: color-mix(in oklab, var(--ok) 25%, var(--surface)); }
   .kit-gnode.is-bad circle { stroke: var(--bad); fill: color-mix(in oklab, var(--bad) 25%, var(--surface)); }
-  .kit-gnode.is-out, .kit-edge.is-out { opacity: 0.35; }
+  .kit-edge.is-out, .kit-gnode.is-out text { opacity: 0.35; }
+  .kit-gnode.is-out circle { stroke-opacity: 0.35; } /* the fill stays solid, so edges do not show through */
   .kit-edge.is-on line { stroke: var(--accent); stroke-width: 3; }
   .kit-edge.is-ok line { stroke: var(--ok); stroke-width: 3; }
   .kit-edge.is-bad line { stroke: var(--bad); stroke-width: 3; }

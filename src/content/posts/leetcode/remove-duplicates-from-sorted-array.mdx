@@ -1,0 +1,83 @@
+---
+title: "[LeetCode] 26. Remove Duplicates from Sorted Array"
+date: "2026-11-27"
+description: "One finger reads, the other writes only what is new. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One reads, one writes.”
+
+## The problem — 20 seconds
+
+`nums = [1, 1, 2, 2, 3]` → `3`, and the array begins with `1, 2, 3`.
+
+The array is sorted. Move the different numbers to the front **in place**, and return how many there are. What comes after them doesn't matter.
+
+[Original on LeetCode](https://leetcode.com/problems/remove-duplicates-from-sorted-array/)
+
+The array is sorted, so equal numbers stand next to each other. **How do you recognise a new number?** It differs from the last one you kept. You needn't look any further back.
+
+## Your first instinct
+
+Delete each duplicate where you find it:
+
+```python
+for i in range(len(nums) - 1, 0, -1):
+    if nums[i] == nums[i - 1]:
+        del nums[i]
+```
+
+It works, but every `del` moves up everything behind it. With many duplicates, that is O(n²).
+
+## The turning point
+
+Don't delete anything. **Overwrite.** You need two positions:
+
+- `read` goes through all the numbers
+- `write` is where the next *new* number goes
+
+When `read` finds something new, copy it to `write` and move `write` on. Otherwise only `read` moves.
+
+## Watch it work
+
+Press **Play**. The green part is finished.
+
+<ProblemVisualizer slug="remove-duplicates-from-sorted-array" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def removeDuplicates(self, nums: List[int]) -> int:
+        write = 1
+        for read in range(1, len(nums)):
+            if nums[read] != nums[write - 1]:
+                nums[write] = nums[read]
+                write += 1
+        return write
+```
+
+Both start at 1, since the first number is always new.
+
+## Why it works
+
+Invariant: `nums[:write]` holds each different number so far exactly once, in order. As `write` is never ahead of `read`, only places are overwritten that have already been read.
+
+```text
+n numbers, one pass
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Remove Duplicates from Sorted Array → “One reads, one writes.”** The writer never overtakes the reader, so nothing is lost.
+
+🔁 **Try this:** each number may stay up to twice. Which comparison changes?
+
+Related: [Move Zeroes](/posts/leetcode/move-zeroes) · [Sort Colors](/posts/leetcode/sort-colors) · [Merge Sorted Array](/posts/leetcode/merge-sorted-array)

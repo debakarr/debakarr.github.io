@@ -1,0 +1,86 @@
+---
+title: "[LeetCode] 14. Longest Common Prefix"
+date: "2026-11-22"
+description: "Compare column by column and stop at the first letter that differs. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Read down the columns, stop at the first clash.”
+
+## The problem — 20 seconds
+
+`["flower", "flow", "flight"]` → `"fl"`.
+
+Find the longest beginning that **all** the words share. If there is none, the answer is the empty string.
+
+[Original on LeetCode](https://leetcode.com/problems/longest-common-prefix/)
+
+Write the words under each other:
+
+```text
+f l o w e r
+f l o w
+f l i g h t
+```
+
+**Where do you look?** Probably down the columns. The first is all `f`, the second all `l`, the third has an `i`. Done. You never looked at `ght`.
+
+## Your first instinct
+
+Take the first word and shorten it until it fits everywhere:
+
+```python
+prefix = words[0]
+while not all(w.startswith(prefix) for w in words):
+    prefix = prefix[:-1]
+```
+
+It works, but each round compares the whole beginning again with every word.
+
+## The turning point
+
+Compare **column by column**. A column is fine if every word has the same letter there. At the first column that isn't fine, everything before it is the answer.
+
+A word that is too short counts as a clash as well. So the shortest word sets the limit by itself.
+
+## Watch it work
+
+Press **Play**. Each step checks one column.
+
+<ProblemVisualizer slug="longest-common-prefix" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def longestCommonPrefix(self, strs: List[str]) -> str:
+        for i, column in enumerate(zip(*strs)):
+            if len(set(column)) > 1:
+                return strs[0][:i]
+        return min(strs, key=len)
+```
+
+`zip(*strs)` gives the columns and stops at the end of the shortest word. If the loop gets through without a clash, the shortest word itself is the answer.
+
+## Why it works
+
+After column `i` was fine, the first `i + 1` letters are the same in all the words. A clash can't be repaired by a later column, so the first one ends the prefix.
+
+```text
+n words, prefix of length p
+Time O(n × p), space O(n) for one column.
+```
+
+## 🧠 Remember
+
+> **Longest Common Prefix → “Read down the columns, stop at the first clash.”** The answer can never be longer than the shortest word.
+
+🔁 **Try this:** sort the words first. Why do you then have to compare only two of them?
+
+Related: [Implement Trie (Prefix Tree)](/posts/leetcode/implement-trie-prefix-tree) · [Is Subsequence](/posts/leetcode/is-subsequence) · [Group Anagrams](/posts/leetcode/group-anagrams)

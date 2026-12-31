@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 735. Asteroid Collision"
+date: "2026-12-13"
+description: "Only right-movers wait on the stack, and each left-mover fights the last of them. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Stack", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A left-mover fights the last right-mover.”
+
+## The problem — 20 seconds
+
+`[5, 10, -5]` → `[5, 10]`. `[10, 2, -5]` → `[10]`.
+
+Each number is an asteroid: the size is the value, and the sign is the direction (`+` to the right, `−` to the left). All fly at the same speed. If two collide, the smaller one explodes. If they're the same size, both do. What is left in the end?
+
+[Original on LeetCode](https://leetcode.com/problems/asteroid-collision/)
+
+`[-5, 10]`: do they ever meet? No, they fly away from each other. **When do two collide?** Only if the one on the left flies **right** and the one on the right flies **left**.
+
+## Your first instinct
+
+Look for a colliding pair, resolve it, and start again:
+
+```python
+while there_is_a_collision(asteroids):
+    i = first_collision(asteroids)
+    resolve(asteroids, i)
+```
+
+After each explosion, the search begins at the front again: O(n²).
+
+## The turning point
+
+Read from left to right. Those flying right are waiting: nobody knows yet what's coming towards them. Then a left-mover arrives. **Whom does it hit first?** The nearest one, so the last on the stack.
+
+- The one on the stack is **smaller**: it explodes, and the left-mover flies on to the next.
+- **Same size**: both explode.
+- The one on the stack is **larger**: the left-mover explodes.
+
+If nobody is left in its way, it gets through and stays for good.
+
+## Watch it work
+
+Press **Play**. One left-mover can cause several collisions.
+
+<ProblemVisualizer slug="asteroid-collision" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def asteroidCollision(self, asteroids: List[int]) -> List[int]:
+        stack: List[int] = []
+        for rock in asteroids:
+            while rock < 0 and stack and 0 < stack[-1] < -rock:
+                stack.pop()  # the smaller one explodes
+            if rock < 0 and stack and stack[-1] > 0:
+                if stack[-1] == -rock:
+                    stack.pop()  # same size: both explode
+            else:
+                stack.append(rock)
+        return stack
+```
+
+The condition `0 < stack[-1]` checks two things: the one on top flies right, and it is smaller. If the top one flies left itself, there is no collision.
+
+## Why it works
+
+Invariant: the stack holds the survivors among those read so far, and none of them will collide with each other any more. That's because left-movers always lie below right-movers. A new left-mover meets them exactly in the order in which it pops them.
+
+```text
+each asteroid goes on the stack once and comes off at most once
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Asteroid Collision → “A left-mover fights the last right-mover.”** Whoever came last is met first. That's a stack.
+
+🔁 **Try this:** each asteroid also has a speed. Why does the stack no longer work?
+
+Related: [Daily Temperatures](/posts/leetcode/daily-temperatures) · [Car Fleet](/posts/leetcode/car-fleet) · [Valid Parentheses](/posts/leetcode/valid-parentheses)

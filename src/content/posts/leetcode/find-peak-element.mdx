@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 162. Find Peak Element"
+date: "2026-12-09"
+description: "Walk uphill and you are certain to reach a peak, even in an unsorted array. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Go where it goes up.”
+
+## The problem — 20 seconds
+
+`nums = [1, 2, 1, 3, 5, 6, 4]` → `5` (the 6), or also `1` (the 2).
+
+A **peak** is larger than its neighbours. Beyond the ends, it goes down infinitely deep. Two neighbours are never equal. Return the index of any peak, in O(log n).
+
+[Original on LeetCode](https://leetcode.com/problems/find-peak-element/)
+
+You're standing in fog on a mountain ridge. You see only one step ahead, and it goes **uphill to the right**. Is there certainly a peak in that direction?
+
+Yes! Either it goes on rising to the end, and then the end is a peak. Or it falls at some point, and then the peak is right before that.
+
+## Your first instinct
+
+Go through all the numbers:
+
+```python
+for i in range(len(nums) - 1):
+    if nums[i] > nums[i + 1]:
+        return i
+return len(nums) - 1
+```
+
+It is short and right, but O(n). What's asked for is O(log n), which sounds impossible at first since the array isn't sorted.
+
+## The turning point
+
+Look at the middle and its right neighbour:
+
+- It goes **up**: there is certainly a peak on the right, after the middle.
+- It goes **down**: there is one on the left, and the middle itself may be it.
+
+On the other side there may be peaks too. But you don't need all of them, one is enough. So you can drop half each time.
+
+## Watch it work
+
+Press **Play**. Blue is the middle, orange its right neighbour.
+
+<ProblemVisualizer slug="find-peak-element" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def findPeakElement(self, nums: List[int]) -> int:
+        low, high = 0, len(nums) - 1
+        while low < high:
+            mid = (low + high) // 2
+            if nums[mid] < nums[mid + 1]:
+                low = mid + 1
+            else:
+                high = mid
+        return low
+```
+
+`nums[mid + 1]` always exists: as long as `low < high`, `mid` is smaller than `high`.
+
+## Why it works
+
+Invariant: between `low` and `high` there is always a peak, because it goes up on the left border and down on the right one. When only one position is left, it must be the peak.
+
+```text
+the range is halved in each step
+Time O(log n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Find Peak Element → “Go where it goes up.”** Binary search needs no order, only a sure reason to drop one half.
+
+🔁 **Try this:** find a peak in a grid. What do you look at in the middle column?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Find Minimum in Rotated Sorted Array](/posts/leetcode/find-minimum-in-rotated-sorted-array) · [Search in Rotated Sorted Array](/posts/leetcode/search-in-rotated-sorted-array)

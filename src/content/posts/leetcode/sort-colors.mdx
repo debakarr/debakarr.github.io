@@ -1,0 +1,94 @@
+---
+title: "[LeetCode] 75. Sort Colors"
+date: "2026-12-01"
+description: "Small ones go to the left border, large ones to the right, and the rest stays in between. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Sorting", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Zeros to the left, twos to the right.”
+
+## The problem — 20 seconds
+
+`nums = [2, 0, 2, 1, 1, 0]` → `[0, 0, 1, 1, 2, 2]`.
+
+The array contains only 0, 1 and 2. Sort it **in place**, in a single pass and without the sort function.
+
+[Original on LeetCode](https://leetcode.com/problems/sort-colors/)
+
+You hold a 2 in your hand. **Do you know where it belongs?** At the end, no matter what else is still to come. A 0 belongs at the front. And what about the 1? It ends up in the middle by itself, once the others are gone.
+
+## Your first instinct
+
+Count, then write it anew:
+
+```python
+zeros, ones = nums.count(0), nums.count(1)
+nums[:] = [0] * zeros + [1] * ones + [2] * (len(nums) - zeros - ones)
+```
+
+Correct and O(n). But it needs more than one pass. And it writes new numbers instead of moving the old ones, which doesn't work if there is more data attached to each number.
+
+## The turning point
+
+Divide the array into four zones:
+
+```text
+0 0 0 | 1 1 1 | ? ? ? ? | 2 2 2
+      low     i          high
+```
+
+Look at `nums[i]`, the first unknown:
+
+- **0**: swap with `low`. Both move on.
+- **1**: is in the right place. Only `i` moves on.
+- **2**: swap with `high`. Only `high` moves, because what you've just got from there is **still unknown**.
+
+## Watch it work
+
+Press **Play**. The unknown part between the borders gets smaller.
+
+<ProblemVisualizer slug="sort-colors" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def sortColors(self, nums: List[int]) -> None:
+        low, i, high = 0, 0, len(nums) - 1
+        while i <= high:
+            if nums[i] == 0:
+                nums[low], nums[i] = nums[i], nums[low]
+                low, i = low + 1, i + 1
+            elif nums[i] == 2:
+                nums[high], nums[i] = nums[i], nums[high]
+                high -= 1
+            else:
+                i += 1
+```
+
+Why may `i` move on after a 0 but not after a 2? From `low` you always get a 1 (or the 0 itself), and you've seen that already. From `high` comes something you haven't.
+
+The loop runs while `i <= high`, because the number at `high` is unknown too.
+
+## Why it works
+
+Invariant: before `low` there are only zeros, from `low` to `i` only ones, after `high` only twos. Each step makes the unknown part one smaller. When it's empty, everything is sorted.
+
+```text
+n numbers, one pass
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Sort Colors → “Zeros to the left, twos to the right.”** Three zones and one unknown part that shrinks with every step.
+
+🔁 **Try this:** sort by “smaller, equal, larger” than any given number. Which sorting algorithm needs that?
+
+Related: [Move Zeroes](/posts/leetcode/move-zeroes) · [Sort Array By Parity](/posts/leetcode/sort-array-by-parity) · [Kth Largest Element in an Array](/posts/leetcode/kth-largest-element-in-an-array)

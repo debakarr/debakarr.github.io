@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 135. Candy"
+date: "2026-12-05"
+description: "Look at each neighbour in its own pass, then take the larger demand. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Once from the left, once from the right.”
+
+## The problem — 20 seconds
+
+`ratings = [1, 0, 2]` → `5`, namely `2, 1, 2`.
+
+Children stand in a row, each with a rating. Everyone gets at least one sweet, and a child with a **higher** rating than a neighbour must get more than that neighbour. How many sweets do you need at least?
+
+[Original on LeetCode](https://leetcode.com/problems/candy/)
+
+The first child is better than the second, so it needs more. **How many does the second get?** That depends on the third. And the third depends on the fourth… If you look in both directions at once, you go round in circles.
+
+## Your first instinct
+
+Repeat until nobody complains:
+
+```python
+while something_changed:
+    for i in range(n):
+        if ratings[i] > ratings[i - 1] and sweets[i] <= sweets[i - 1]:
+            sweets[i] = sweets[i - 1] + 1
+        # and the same for the neighbour on the right
+```
+
+That gets there in the end. But with falling ratings, each round fixes just one child: O(n²).
+
+## The turning point
+
+Separate the two demands:
+
+1. **From left to right**, look only at the left neighbour. Better than it? Then one more than it, otherwise 1.
+2. **From right to left**, look only at the right neighbour, in the same way.
+
+Each child must satisfy **both**. So it gets the larger of the two.
+
+## Watch it work
+
+Press **Play**. First one row, then the other, then the larger of each.
+
+<ProblemVisualizer slug="candy" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def candy(self, ratings: List[int]) -> int:
+        n = len(ratings)
+        sweets = [1] * n
+        for i in range(1, n):
+            if ratings[i] > ratings[i - 1]:
+                sweets[i] = sweets[i - 1] + 1
+        for i in range(n - 2, -1, -1):
+            if ratings[i] > ratings[i + 1]:
+                sweets[i] = max(sweets[i], sweets[i + 1] + 1)
+        return sum(sweets)
+```
+
+The `max` in the second pass is the heart of it. Without it, you'd destroy what the first pass had arranged.
+
+Equal ratings make no demands. In `[1, 2, 2]` the last child is content with one sweet.
+
+## Why it works
+
+The left pass gives the smallest number that satisfies the left neighbour, the right pass the same for the other side. Nobody can get by with less than the larger of the two. And with exactly that, both conditions hold everywhere.
+
+```text
+n children, two passes
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Candy → “Once from the left, once from the right.”** Two conditions that get in each other's way are easy one at a time.
+
+🔁 **Try this:** the children stand in a circle. Where do you begin?
+
+Related: [Trapping Rain Water](/posts/leetcode/trapping-rain-water) · [Product of Array Except Self](/posts/leetcode/product-of-array-except-self) · [Jump Game](/posts/leetcode/jump-game)

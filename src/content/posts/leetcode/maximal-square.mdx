@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 221. Maximal Square"
+date: "2026-12-29"
+description: "A square can grow only as far as its weakest neighbour allows. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Matrix", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Smallest of three neighbours, plus one.”
+
+## The problem — 20 seconds
+
+```text
+1 0 1 1
+1 1 1 1      → 4, for a 2 × 2 square
+0 1 1 1
+```
+
+Find the largest square that consists only of ones, and return its **area**.
+
+[Original on LeetCode](https://leetcode.com/problems/maximal-square/)
+
+Instead of searching for squares, ask each cell: **how large is the largest square with you as the bottom right corner?** For a cell with 0, it's 0. For a 1, it depends on the neighbours above, to the left and diagonally.
+
+## Your first instinct
+
+Check every size at every position:
+
+```python
+for size in range(min(rows, cols), 0, -1):
+    for r in range(rows - size + 1):
+        for c in range(cols - size + 1):
+            if all_ones(r, c, size):
+                return size * size
+```
+
+The same cells are checked again and again. With a 300 × 300 grid that is billions of steps.
+
+## The turning point
+
+A 3 × 3 square that ends here contains three 2 × 2 squares: one ends **above** you, one on your **left**, one **diagonally**. All three are needed. If one of them reaches only 1, there's a hole somewhere, and yours reaches only 2.
+
+So: `side = 1 + min(above, left, diagonal)`.
+
+## Watch it work
+
+Press **Play**. The right-hand grid shows the side of the square that ends in each cell.
+
+<ProblemVisualizer slug="maximal-square" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def maximalSquare(self, matrix: List[List[str]]) -> int:
+        rows, cols = len(matrix), len(matrix[0])
+        side = [[0] * (cols + 1) for _ in range(rows + 1)]
+        best = 0
+        for r in range(1, rows + 1):
+            for c in range(1, cols + 1):
+                if matrix[r - 1][c - 1] == "1":
+                    side[r][c] = 1 + min(side[r - 1][c], side[r][c - 1], side[r - 1][c - 1])
+                    best = max(best, side[r][c])
+        return best * best
+```
+
+Two things to watch: the grid contains the **text** `"1"`, not the number. And what's wanted is the area, so `best * best`.
+
+The extra row and column of zeros save you the special cases at the edge.
+
+## Why it works
+
+If the smallest of the three is `m`, all cells of the square with side `m + 1` are covered by the three smaller ones and the corner itself. And it can't be larger, because then all three neighbours would have to be larger too.
+
+```text
+R × C cells, one comparison of three each
+Time O(R × C), space O(R × C), or O(C) with one row.
+```
+
+## 🧠 Remember
+
+> **Maximal Square → “Smallest of three neighbours, plus one.”** Describe a shape by its last corner and it can grow cell by cell.
+
+🔁 **Try this:** count all the squares of any size. You need just one more line.
+
+Related: [Unique Paths](/posts/leetcode/unique-paths) · [Largest Rectangle in Histogram](/posts/leetcode/largest-rectangle-in-histogram) · [Range Sum Query 2D - Immutable](/posts/leetcode/range-sum-query-2d-immutable)

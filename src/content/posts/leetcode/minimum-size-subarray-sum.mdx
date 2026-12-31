@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 209. Minimum Size Subarray Sum"
+date: "2026-12-07"
+description: "Grow the window until it is enough, then shrink it while it still is. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Sliding Window", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Enough? Then try it shorter.”
+
+## The problem — 20 seconds
+
+`target = 7`, `nums = [2, 3, 1, 2, 4, 3]` → `2`, for `[4, 3]`.
+
+All numbers are positive. How long is the **shortest** connected stretch with a sum of at least `target`? If there is none, return 0.
+
+[Original on LeetCode](https://leetcode.com/problems/minimum-size-subarray-sum/)
+
+The stretch `2, 3, 1, 2` has the sum 8. That's enough. **Is it worth adding another number?** Certainly not, it would only get longer. The only interesting question is whether you can do without the 2 at the front.
+
+## Your first instinct
+
+For each start, add up until it's enough:
+
+```python
+for i in range(len(nums)):
+    total = 0
+    for j in range(i, len(nums)):
+        total += nums[j]
+        if total >= target:
+            best = min(best, j - i + 1)
+            break
+```
+
+O(n²). And each new start adds up almost the same numbers as the one before.
+
+## The turning point
+
+Keep the sum, and change it only at the ends:
+
+- **Too little**: take in the next number on the right.
+- **Enough**: write down the length, and let go of the first number on the left. Repeat this as long as it's still enough.
+
+Both ends only ever move to the right.
+
+## Watch it work
+
+Press **Play**. Green means: the sum is large enough.
+
+<ProblemVisualizer slug="minimum-size-subarray-sum" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        best = len(nums) + 1
+        left = total = 0
+        for right, num in enumerate(nums):
+            total += num
+            while total >= target:
+                best = min(best, right - left + 1)
+                total -= nums[left]
+                left += 1
+        return best if best <= len(nums) else 0
+```
+
+It's a `while`, not an `if`. After one large number, several at the front may have become unnecessary at once.
+
+## Why it works
+
+For each right end, the loop lets go of numbers until it's no longer enough. So the last length it wrote down is the shortest one for this end. And the left border never needs to go back: a stretch that starts earlier would only be longer.
+
+```text
+each number comes in once and leaves at most once
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Minimum Size Subarray Sum → “Enough? Then try it shorter.”** With positive numbers, longer means more and shorter means less.
+
+🔁 **Try this:** the numbers may be negative now. Which step is no longer allowed?
+
+Related: [Minimum Window Substring](/posts/leetcode/minimum-window-substring) · [Subarray Sum Equals K](/posts/leetcode/subarray-sum-equals-k) · [Longest Substring Without Repeating Characters](/posts/leetcode/longest-substring-without-repeating-characters)

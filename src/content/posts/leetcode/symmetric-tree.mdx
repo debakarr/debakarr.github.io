@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 101. Symmetric Tree"
+date: "2026-12-21"
+description: "Compare outside with outside and inside with inside. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "DFS", "BFS", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Outside with outside, inside with inside.”
+
+## The problem — 20 seconds
+
+```text
+      1
+    /   \
+   2     2        → True
+  / \   / \
+ 3   4 4   3
+```
+
+Is the tree the mirror image of itself?
+
+[Original on LeetCode](https://leetcode.com/problems/symmetric-tree/)
+
+Hold a mirror to the middle. The 3 at the far left is reflected at the far right. **So with whom must the left child of the left 2 be compared?** Not with the left child of the right 2, but with the **right** one.
+
+## Your first instinct
+
+Check whether each node has two equal children:
+
+```python
+def ok(node):
+    return node.left.val == node.right.val and ok(node.left) and ok(node.right)
+```
+
+In the example above, that already fails at the left 2: its children are 3 and 4. But the tree is symmetrical. The mirror stands in the middle of the whole tree, not at each node.
+
+## The turning point
+
+Write a function that takes **two** nodes: are these two mirror images of each other? Yes, if
+
+- the values are equal
+- the **outer** children mirror each other: left of the left one, right of the right one
+- the **inner** children mirror each other: right of the left one, left of the right one
+
+If both are missing, that's fine. If only one is missing, it isn't.
+
+## Watch it work
+
+Press **Play**. The pairs move from the root outwards.
+
+<ProblemVisualizer slug="symmetric-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isSymmetric(self, root: Optional[TreeNode]) -> bool:
+        def mirror(a: Optional[TreeNode], b: Optional[TreeNode]) -> bool:
+            if a is None or b is None:
+                return a is b
+            return a.val == b.val and mirror(a.left, b.right) and mirror(a.right, b.left)
+
+        return root is None or mirror(root.left, root.right)
+```
+
+`return a is b` settles both edge cases in one: if both are `None`, it's true, and if only one is, it's false.
+
+## Why it works
+
+Two trees are mirror images exactly when the roots match and the subtrees are mirrored crosswise. That's just what the function checks, one level at a time. It reaches each node of the left half once, with its partner on the right.
+
+```text
+n nodes, height h
+Time O(n), space O(h) for the recursion.
+```
+
+## 🧠 Remember
+
+> **Symmetric Tree → “Outside with outside, inside with inside.”** One tree is asked a question about two subtrees.
+
+🔁 **Try this:** solve it level by level with a queue. In what order do you put the children in?
+
+Related: [Same Tree](/posts/leetcode/same-tree) · [Invert Binary Tree](/posts/leetcode/invert-binary-tree) · [Subtree of Another Tree](/posts/leetcode/subtree-of-another-tree)

@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 189. Rotate Array"
+date: "2026-11-29"
+description: "Reverse everything, then reverse the two parts. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Turn it all round, then each part.”
+
+## The problem — 20 seconds
+
+`nums = [1, 2, 3, 4, 5, 6, 7]`, `k = 3` → `[5, 6, 7, 1, 2, 3, 4]`.
+
+Move every number `k` places to the right. What falls off at the end comes back in at the front. Do it **in place**.
+
+[Original on LeetCode](https://leetcode.com/problems/rotate-array/)
+
+Compare the two arrays. **What has really happened?** Two blocks, `1 2 3 4` and `5 6 7`, have changed places. Inside each block, everything is as it was.
+
+## Your first instinct
+
+Move by one place, `k` times:
+
+```python
+for _ in range(k):
+    nums.insert(0, nums.pop())
+```
+
+Each `insert(0, …)` shifts the entire array. With 100,000 numbers and an equally large `k`, that's ten billion moves.
+
+## The turning point
+
+How do two blocks change places without extra memory? **Reverse the whole array:**
+
+```text
+7 6 5 4 3 2 1
+```
+
+Now the blocks are in the right place, only each is written backwards. So reverse **each block** once more:
+
+```text
+5 6 7 | 1 2 3 4
+```
+
+If `k` is larger than the length, whole rounds change nothing. So work with `k % n`.
+
+## Watch it work
+
+Press **Play**. Three reversals, nothing else.
+
+<ProblemVisualizer slug="rotate-array" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def rotate(self, nums: List[int], k: int) -> None:
+        def reverse(left: int, right: int) -> None:
+            while left < right:
+                nums[left], nums[right] = nums[right], nums[left]
+                left, right = left + 1, right - 1
+
+        n = len(nums)
+        k %= n
+        reverse(0, n - 1)
+        reverse(0, k - 1)
+        reverse(k, n - 1)
+```
+
+In everyday Python you'd write `nums[:] = nums[-k:] + nums[:-k]`. That is shorter but needs a second array, and the follow-up question is about doing without.
+
+## Why it works
+
+The first reversal takes the number at `i` to `n − 1 − i`. The second takes it, within its block, to `i + k` or `i + k − n`. That's precisely the place it should have after the rotation.
+
+```text
+each number is moved twice
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Rotate Array → “Turn it all round, then each part.”** Two reversals cancel out within a part, but the parts have changed places.
+
+🔁 **Try this:** rotate to the left instead. Which cut do you use?
+
+Related: [Reverse String](/posts/leetcode/reverse-string) · [Next Permutation](/posts/leetcode/next-permutation) · [Rotate Image](/posts/leetcode/rotate-image)

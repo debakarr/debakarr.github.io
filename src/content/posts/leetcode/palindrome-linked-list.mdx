@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 234. Palindrome Linked List"
+date: "2026-12-19"
+description: "Find the middle, turn the second half round and compare. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Middle, turn round, compare.”
+
+## The problem — 20 seconds
+
+`1 → 2 → 2 → 1` → `True`. `1 → 2 → 3` → `False`.
+
+Does the list read the same forwards and backwards? In O(n) and with constant memory.
+
+[Original on LeetCode](https://leetcode.com/problems/palindrome-linked-list/)
+
+With an array you'd compare from both ends towards the middle. **What is missing in the list?** The way back. From the last node you can't get to the one before it.
+
+## Your first instinct
+
+Copy it into an array:
+
+```python
+values = []
+while head:
+    values.append(head.val)
+    head = head.next
+return values == values[::-1]
+```
+
+Four lines, O(n) time. In an interview, a good first answer. Only the memory is O(n).
+
+## The turning point
+
+If you can't walk backwards, **turn the arrows round**, at least in the second half. You know all three parts:
+
+1. **Find the middle**: one walker takes one step at a time, the other two. When the fast one gets to the end, the slow one is in the middle.
+2. **Turn round the second half**.
+3. **Compare** from both ends towards the middle.
+
+## Watch it work
+
+Press **Play**. After turning round, both halves can be read inwards.
+
+<ProblemVisualizer slug="palindrome-linked-list" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def isPalindrome(self, head: Optional[ListNode]) -> bool:
+        slow = fast = head
+        while fast and fast.next:
+            slow, fast = slow.next, fast.next.next
+
+        tail = None
+        while slow:
+            slow.next, tail, slow = tail, slow, slow.next
+
+        while tail:
+            if head.val != tail.val:
+                return False
+            head, tail = head.next, tail.next
+        return True
+```
+
+With an odd number, the middle node belongs to the second half. It is then compared with itself, which does no harm.
+
+The last loop runs on `tail`, as the second half is the one that surely ends at `None`.
+
+## Why it works
+
+After turning round, `tail` walks the list from the end inwards while `head` walks from the front. So they compare the first with the last, the second with the second last, and so on. That is the definition of a palindrome.
+
+```text
+n nodes, each touched at most twice
+Time O(n), space O(1). The list is changed in the process.
+```
+
+## 🧠 Remember
+
+> **Palindrome Linked List → “Middle, turn round, compare.”** Three small tools you know solve one new problem.
+
+🔁 **Try this:** put the list back in its original order at the end. Which lines do you need twice?
+
+Related: [Reverse Linked List](/posts/leetcode/reverse-linked-list) · [Reorder List](/posts/leetcode/reorder-list) · [Valid Palindrome](/posts/leetcode/valid-palindrome)

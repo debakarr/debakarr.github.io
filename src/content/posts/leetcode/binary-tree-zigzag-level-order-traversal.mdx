@@ -1,0 +1,91 @@
+---
+title: "[LeetCode] 103. Binary Tree Zigzag Level Order Traversal"
+date: "2026-12-25"
+description: "Collect level by level as usual and turn round every second row. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Always walk the same way, only write differently.”
+
+## The problem — 20 seconds
+
+```text
+      3
+    /   \
+   9    20        → [[3], [20, 9], [15, 7]]
+       /  \
+      15   7
+```
+
+Return the values level by level: the first from left to right, the second from right to left, the third from left to right again, and so on.
+
+[Original on LeetCode](https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/)
+
+The levels themselves are easy with a queue. **Does the direction change the *search*?** You could put the children in from the right in every second row. But then the next row comes out in a muddle.
+
+## Your first instinct
+
+Turn round the order in the queue as well:
+
+```python
+children = (node.right, node.left) if backwards else (node.left, node.right)
+```
+
+It looks logical, but the parents are already in reverse order. So the children end up in the wrong order in the row after next. You'd have to untangle two reversals at the same time.
+
+## The turning point
+
+Separate the two things. The **search** always goes from left to right, as in any level by level traversal. Only when a row is finished do you decide **how to write it down**: as it is, or turned round.
+
+You don't even need a variable for the direction. The number of rows collected so far tells you whether it's an even or an odd one.
+
+## Watch it work
+
+Press **Play**. The queue always runs the same way, only the result changes direction.
+
+<ProblemVisualizer slug="binary-tree-zigzag-level-order-traversal" />
+
+## What the code is really saying
+
+```python
+from typing import List, Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def zigzagLevelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+        rows: List[List[int]] = []
+        level = [root] if root else []
+        while level:
+            values = [node.val for node in level]
+            rows.append(values[::-1] if len(rows) % 2 else values)
+            level = [child for node in level for child in (node.left, node.right) if child]
+        return rows
+```
+
+A plain list is enough instead of a queue, because each level is replaced as a whole.
+
+## Why it works
+
+`level` always holds exactly one level, from left to right: the children of an ordered row, taken in order, are in order again. Turning round happens on a copy, so it can't disturb the search.
+
+```text
+n nodes, each visited once and copied at most twice
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Binary Tree Zigzag Level Order Traversal → “Always walk the same way, only write differently.”** Leave the search alone and change just the output.
+
+🔁 **Try this:** do it without reversing, with a double-ended queue for each row.
+
+Related: [Binary Tree Level Order Traversal](/posts/leetcode/binary-tree-level-order-traversal) · [Binary Tree Right Side View](/posts/leetcode/binary-tree-right-side-view) · [Spiral Matrix](/posts/leetcode/spiral-matrix)

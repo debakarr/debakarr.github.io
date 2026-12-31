@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 69. Sqrt(x)"
+date: "2026-12-11"
+description: "Search for the last number whose square still fits. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Math", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The last number whose square still fits.”
+
+## The problem — 20 seconds
+
+`x = 8` → `2`, because `2 × 2 = 4` fits and `3 × 3 = 9` doesn't.
+
+Calculate the square root of `x`, rounded **down**, without a ready-made root function.
+
+[Original on LeetCode](https://leetcode.com/problems/sqrtx/)
+
+Imagine all the numbers 0, 1, 2, 3, … and for each, whether its square still fits into `x`:
+
+```text
+number   0  1  2  3  4 …
+fits     ✓  ✓  ✓  ✗  ✗ …
+```
+
+**What do you notice?** First only ticks, then only crosses. Once it's too large, it stays too large. And such a border can be found by halving.
+
+## Your first instinct
+
+Count up until it is too large:
+
+```python
+root = 0
+while (root + 1) ** 2 <= x:
+    root += 1
+return root
+```
+
+For `x = 2,000,000,000` that's about 45,000 steps. It works, but 31 are enough.
+
+## The turning point
+
+Binary search, but not in an array. In the **numbers** from 0 to `x`. Take the middle and square it:
+
+- **Fits**: that is a possible answer. Remember it and look higher.
+- **Too large**: look lower.
+
+In the end, the last number that fitted is the answer.
+
+## Watch it work
+
+Press **Play**. The range is halved in each step.
+
+<ProblemVisualizer slug="sqrtx" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def mySqrt(self, x: int) -> int:
+        low, high = 0, x
+        while low <= high:
+            mid = (low + high) // 2
+            if mid * mid <= x:
+                low = mid + 1
+            else:
+                high = mid - 1
+        return high
+```
+
+Why `high`? When the loop ends, `high` stands on the last number that fits and `low` on the first that doesn't.
+
+In languages with 32-bit numbers, `mid * mid` can overflow. There you'd compare `mid <= x / mid`.
+
+## Why it works
+
+Invariant: everything below `low` fits, everything above `high` is too large. In each round the range between them shrinks by at least half. When it's empty, the two stand directly at the border.
+
+```text
+the range from 0 to x is halved each time
+Time O(log x), space O(1).
+```
+
+## 🧠 Remember
+
+> **Sqrt(x) → “The last number whose square still fits.”** You can search in numbers just as well as in arrays.
+
+🔁 **Try this:** calculate the root to three decimal places. When do you stop?
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Koko Eating Bananas](/posts/leetcode/koko-eating-bananas) · [Pow(x, n)](/posts/leetcode/powx-n)

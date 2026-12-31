@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 41. First Missing Positive"
+date: "2026-12-03"
+description: "Put every number on its own seat, then look for the first wrong one. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Everyone to their own seat.”
+
+## The problem — 20 seconds
+
+`nums = [3, 4, -1, 1]` → `2`. `nums = [7, 8, 9]` → `1`.
+
+Find the smallest **positive** whole number that is missing. In O(n), and with only constant extra memory.
+
+[Original on LeetCode](https://leetcode.com/problems/first-missing-positive/)
+
+There are four numbers. **How large can the answer be at most?** If 1, 2, 3 and 4 are all there, it is 5. If one of them is missing, it's smaller. So numbers such as −1 or 1000 don't matter at all.
+
+## Your first instinct
+
+Use a set, and count up from 1:
+
+```python
+have = set(nums)
+n = 1
+while n in have:
+    n += 1
+return n
+```
+
+Clear and O(n). In most situations that's what you should write. Only the set needs O(n) extra memory, and that is ruled out here.
+
+## The turning point
+
+We need a table for the numbers from 1 to `n`. And there is one lying around: the **array itself** has exactly `n` places.
+
+Give each number a seat: **`x` belongs at index `x − 1`**. Swap until everyone who has a seat is sitting in it. Then walk along: the first seat with the wrong number is the answer.
+
+## Watch it work
+
+Press **Play**. Each swap puts at least one number where it belongs.
+
+<ProblemVisualizer slug="first-missing-positive" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def firstMissingPositive(self, nums: List[int]) -> int:
+        n = len(nums)
+        for i in range(n):
+            while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:
+                seat = nums[i] - 1
+                nums[i], nums[seat] = nums[seat], nums[i]
+        for i in range(n):
+            if nums[i] != i + 1:
+                return i + 1
+        return n + 1
+```
+
+The condition compares **values**, not positions. With `[1, 1]`, the second 1 finds its seat already taken by a 1, and the loop stops. If you compared `nums[i] != i + 1` instead, it would swap for ever.
+
+The variable `seat` isn't just for looks. In `nums[i], nums[nums[i] - 1] = …`, Python would change `nums[i]` first and then calculate the wrong index.
+
+## Why it works
+
+After the first part, each number from 1 to `n` that occurs is on its seat. So if seat `i` holds something else, `i + 1` is not in the array. The loop in a loop is still O(n): each swap puts one number in its final place, and that can happen at most `n` times.
+
+```text
+at most n swaps, two passes
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **First Missing Positive → “Everyone to their own seat.”** If the answer lies between 1 and n + 1, the array itself can be the table.
+
+🔁 **Try this:** find all missing numbers from 1 to n. What changes at the end?
+
+Related: [Missing Number](/posts/leetcode/missing-number) · [Find the Duplicate Number](/posts/leetcode/find-the-duplicate-number) · [Longest Consecutive Sequence](/posts/leetcode/longest-consecutive-sequence)

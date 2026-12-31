@@ -3,6 +3,7 @@
 Usage: python3 scripts/test_leetcode_solutions.py
 """
 import itertools
+import posixpath
 import random
 import re
 from collections import Counter
@@ -1853,6 +1854,199 @@ def _(m):
         nums, t = sorted(ints(0, 6, rng.randint(0, 9))), rng.randint(-1, 7)
         at = [i for i, x in enumerate(nums) if x == t]
         assert m["Solution"]().searchRange(nums, t) == ([at[0], at[-1]] if at else [-1, -1])
+
+
+@test("longest-common-prefix")
+def _(m):
+    for _ in range(1000):
+        words = [word("ab", rng.randint(0, 5)) for _ in range(rng.randint(1, 4))]
+        want = max((words[0][:i] for i in range(len(words[0]) + 1) if all(w.startswith(words[0][:i]) for w in words)), key=len)
+        assert m["Solution"]().longestCommonPrefix(words) == want
+
+
+@test("is-subsequence")
+def _(m):
+    for _ in range(1000):
+        s, t = word("abc", rng.randint(0, 3)), word("abc", rng.randint(0, 7))
+        assert m["Solution"]().isSubsequence(s, t) == any("".join(c) == s for c in itertools.combinations(t, len(s)))
+
+
+@test("remove-duplicates-from-sorted-array")
+def _(m):
+    for _ in range(500):
+        nums = sorted(ints(0, 6, rng.randint(1, 10)))
+        want = sorted(set(nums))
+        size = m["Solution"]().removeDuplicates(nums)
+        assert size == len(want) and nums[:size] == want
+
+
+@test("rotate-array")
+def _(m):
+    for _ in range(500):
+        nums, k = ints(0, 9, rng.randint(1, 8)), rng.randint(0, 20)
+        want = [nums[(i - k) % len(nums)] for i in range(len(nums))]
+        m["Solution"]().rotate(nums, k)
+        assert nums == want
+
+
+@test("sort-colors")
+def _(m):
+    for size in range(1, 7):
+        for colors in itertools.product((0, 1, 2), repeat=size):
+            nums = list(colors)
+            m["Solution"]().sortColors(nums)
+            assert nums == sorted(colors)
+
+
+@test("first-missing-positive")
+def _(m):
+    for _ in range(2000):
+        nums = ints(-2, 8, rng.randint(1, 8))
+        want = next(n for n in itertools.count(1) if n not in nums)
+        assert m["Solution"]().firstMissingPositive(nums[:]) == want
+
+
+@test("candy")
+def _(m):
+    def fewest(r):
+        fair = lambda s: all((a <= b or x > y) and (b <= a or y > x) for a, b, x, y in zip(r, r[1:], s, s[1:]))
+        return min(sum(s) for s in itertools.product(range(1, len(r) + 1), repeat=len(r)) if fair(s))
+    for _ in range(150):
+        ratings = ints(0, 4, rng.randint(1, 5))
+        assert m["Solution"]().candy(ratings) == fewest(ratings)
+
+
+@test("minimum-size-subarray-sum")
+def _(m):
+    for _ in range(1000):
+        nums, t = ints(1, 6, rng.randint(1, 8)), rng.randint(1, 25)
+        assert m["Solution"]().minSubArrayLen(t, nums) == min((len(p) for p in pieces(nums) if sum(p) >= t), default=0)
+
+
+@test("find-peak-element")
+def _(m):
+    for size in range(1, 7):
+        for nums in itertools.permutations(range(size)):
+            i = m["Solution"]().findPeakElement(list(nums))
+            assert all(nums[j] < nums[i] for j in (i - 1, i + 1) if 0 <= j < size)
+
+
+@test("sqrtx")
+def _(m):
+    for x in list(range(500)) + ints(0, 2 ** 31 - 1, 500):
+        root = m["Solution"]().mySqrt(x)
+        assert root ** 2 <= x < (root + 1) ** 2
+
+
+@test("asteroid-collision")
+def _(m):
+    def slow(rocks):
+        for i, (a, b) in enumerate(zip(rocks, rocks[1:])):
+            if a > 0 > b:
+                return slow(rocks[:i] + [x for x in (a, b) if a != -b and abs(x) == max(a, -b)] + rocks[i + 2:])
+        return rocks
+    for _ in range(1000):
+        rocks = [x * rng.choice([1, -1]) for x in ints(1, 5, rng.randint(1, 8))]
+        assert m["Solution"]().asteroidCollision(rocks) == slow(rocks)
+
+
+@test("simplify-path")
+def _(m):
+    for _ in range(1000):
+        path = "/" + "".join(rng.choice(["a", "b", ".", "..", "...", "", "/"]) + "/" for _ in range(rng.randint(0, 8)))
+        assert m["Solution"]().simplifyPath(path) == "/" + posixpath.normpath(path).lstrip("/")
+
+
+@test("intersection-of-two-linked-lists")
+def _(m):
+    for x, y, z in itertools.product(range(4), repeat=3):
+        if x + z and y + z:
+            end = linked(m["ListNode"], [0] * z)
+            heads = []
+            for size in (x, y):
+                head = linked(m["ListNode"], [0] * size)
+                last = head
+                while last and last.next:
+                    last = last.next
+                if last:
+                    last.next = end
+                heads.append(head or end)
+            assert m["Solution"]().getIntersectionNode(*heads) is end
+
+
+@test("palindrome-linked-list")
+def _(m):
+    for size in range(1, 8):
+        for values in itertools.product((1, 2), repeat=size):
+            assert m["Solution"]().isPalindrome(linked(m["ListNode"], values)) == (values == values[::-1])
+
+
+@test("symmetric-tree")
+def _(m):
+    flip = lambda s: s and (s[0], flip(s[2]), flip(s[1]))
+    seen = Counter()
+    for _ in range(1000):
+        side = random_tree(3, 1, 2)
+        root = m["TreeNode"](0, heap_tree(m["TreeNode"], side), heap_tree(m["TreeNode"], side))
+        nodes = [root.right] if rng.random() < 0.7 else []
+        for node in nodes:  # mirror the right side
+            node.left, node.right = node.right, node.left
+            nodes += [c for c in (node.left, node.right) if c]
+        want = shape(root) == flip(shape(root))
+        seen[want] += 1
+        assert m["Solution"]().isSymmetric(root) == want
+    assert min(seen.values()) > 50 and m["Solution"]().isSymmetric(None)
+
+
+@test("path-sum-iii")
+def _(m):
+    def down(node):
+        return [node.val] + [node.val + s for c in (node.left, node.right) if c for s in down(c)]
+    for _ in range(500):
+        root, t = heap_tree(m["TreeNode"], random_tree(4, -3, 3)), rng.randint(-4, 4)
+        assert m["Solution"]().pathSum(root, t) == sum(down(n).count(t) for n in nodes_of(root))
+    assert m["Solution"]().pathSum(None, 0) == 0
+
+
+@test("binary-tree-zigzag-level-order-traversal")
+def _(m):
+    for _ in range(300):
+        values = random_tree()
+        want = [[v for v in values[2 ** d - 1:2 ** (d + 1) - 1] if v is not None][::-1 if d % 2 else 1] for d in range(4)]
+        assert m["Solution"]().zigzagLevelOrder(heap_tree(m["TreeNode"], values)) == [row for row in want if row]
+    assert m["Solution"]().zigzagLevelOrder(None) == []
+
+
+@test("evaluate-division")
+def _(m):
+    for _ in range(500):
+        value = {c: 2.0 ** rng.randint(-3, 3) for c in "abcdef"}
+        pairs = [rng.sample("abcdef", 2) for _ in range(rng.randint(1, 5))]
+        group = {c: {c} for pair in pairs for c in pair}
+        for a, b in pairs:
+            joined = group[a] | group[b]
+            for c in joined:
+                group[c] = joined
+        asked = [[rng.choice("abcdefx"), rng.choice("abcdefx")] for _ in range(6)]
+        want = [value[a] / value[b] if a in group and b in group[a] else -1.0 for a, b in asked]
+        assert m["Solution"]().calcEquation(pairs, [value[a] / value[b] for a, b in pairs], asked) == want
+
+
+@test("maximal-square")
+def _(m):
+    for _ in range(500):
+        g = random_grid("0111", 1, 5)
+        full = lambda r, c, k: all(row[c:c + k] == ["1"] * k for row in g[r:r + k])
+        sizes = [k for k in range(1, min(len(g), len(g[0])) + 1) for r in range(len(g) - k + 1) for c in range(len(g[0]) - k + 1) if full(r, c, k)]
+        assert m["Solution"]().maximalSquare(g) == max(sizes, default=0) ** 2
+
+
+@test("perfect-squares")
+def _(m):
+    squares = [k * k for k in range(1, 9)]
+    for n in range(1, 65):
+        want = next(k for k in range(1, 5) if any(sum(c) == n for c in itertools.combinations_with_replacement(squares, k)))
+        assert m["Solution"]().numSquares(n) == want
 
 
 # --- more tests above this line ---

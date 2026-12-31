@@ -1,0 +1,75 @@
+---
+title: "[LeetCode] 392. Is Subsequence"
+date: "2026-11-24"
+description: "Take the first match you see, because waiting never helps. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Two Pointers", "Greedy", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Take the first match, always.”
+
+## The problem — 20 seconds
+
+`s = "abc"`, `t = "ahbgdc"` → `True`. `s = "axc"` → `False`.
+
+Can you delete letters from `t` so that `s` is left? The order must stay the same.
+
+[Original on LeetCode](https://leetcode.com/problems/is-subsequence/)
+
+You're looking for an `a` in `t`, and there are two of them. **Which one do you take?** The first. With the second you'd have less of `t` left for the other letters, and nothing gained.
+
+## Your first instinct
+
+Try every selection of letters:
+
+```python
+return any("".join(c) == s for c in combinations(t, len(s)))
+```
+
+For 5 out of 100 letters that's already 75 million selections. And yet there is nothing to decide at all.
+
+## The turning point
+
+Go through `t` once and keep one finger on the letter of `s` you need **next**. If the letter in `t` fits, move the finger on. If not, just go on in `t`.
+
+If the finger gets to the end of `s`, everything was found.
+
+## Watch it work
+
+Press **Play**. Only the upper finger waits, the lower one always moves.
+
+<ProblemVisualizer slug="is-subsequence" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def isSubsequence(self, s: str, t: str) -> bool:
+        i = 0
+        for ch in t:
+            if i < len(s) and ch == s[i]:
+                i += 1
+        return i == len(s)
+```
+
+The check `i < len(s)` is needed for when `s` is finished before `t` is. It also covers the empty string, which is contained in every text.
+
+## Why it works
+
+Suppose there is a solution that uses a later match for the first letter. Then you can swap it for the earliest one: it's further to the left, so the order still holds. The same argument works for each following letter. So taking the first match never loses a solution.
+
+```text
+t has n letters
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Is Subsequence → “Take the first match, always.”** An early match leaves more room for the rest.
+
+🔁 **Try this:** you get a billion short strings for the same long one. What can you prepare once?
+
+Related: [Longest Common Subsequence](/posts/leetcode/longest-common-subsequence) · [Distinct Subsequences](/posts/leetcode/distinct-subsequences) · [Longest Common Prefix](/posts/leetcode/longest-common-prefix)

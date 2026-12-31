@@ -1,0 +1,102 @@
+---
+title: "[LeetCode] 160. Intersection of Two Linked Lists"
+date: "2026-12-17"
+description: "Walk both lists one after the other and the difference in length disappears. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “At the end, go on in the other list.”
+
+## The problem — 20 seconds
+
+```text
+a:    1 → 2 ↘
+              8 → 9
+b: 5 → 6 → 7 ↗
+```
+
+From some node on, two lists may share the same end. Return the first shared node, or `None`. Without changing the lists, and with constant memory.
+
+It's about the same **node**, not the same value.
+
+[Original on LeetCode](https://leetcode.com/problems/intersection-of-two-linked-lists/)
+
+From the shared node on, both are the same. If two walkers were equally far from the end, they'd meet exactly there. **But the front parts have different lengths.** How do you even that out without counting?
+
+## Your first instinct
+
+Remember all the nodes of one list:
+
+```python
+seen = set()
+while a:
+    seen.add(a)
+    a = a.next
+while b and b not in seen:
+    b = b.next
+return b
+```
+
+Good, and O(n + m). But the set needs O(n) memory.
+
+## The turning point
+
+Let each walker go through **both** lists. The first walks along `a`, then along `b`. The second along `b`, then along `a`.
+
+```text
+1 2 8 9 | 5 6 7 8 9
+5 6 7 8 9 | 1 2 8 9
+              ↑ the same node in the same step
+```
+
+Both walk the same total distance, so they get to the end at the same time. And since the last part is shared, they're already together from the first shared node on.
+
+If there is no shared part, they arrive at `None` together. That ends the loop too.
+
+## Watch it work
+
+Press **Play**. Both walk at the same speed.
+
+<ProblemVisualizer slug="intersection-of-two-linked-lists" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def getIntersectionNode(self, headA: ListNode, headB: ListNode) -> Optional[ListNode]:
+        a, b = headA, headB
+        while a is not b:
+            a = a.next if a else headB
+            b = b.next if b else headA
+        return a
+```
+
+The change comes **at** `None`, not at the last node. If you skipped `None`, two separate lists would never both stand on it, and the loop would never end.
+
+## Why it works
+
+Let the front parts have lengths `x` and `y`, and the shared part `z`. The first walker takes `x + z + y` steps to the shared node, the second `y + z + x`. That's the same number. (The step onto `None` adds one for each.)
+
+```text
+lists with n and m nodes
+Time O(n + m), space O(1).
+```
+
+## 🧠 Remember
+
+> **Intersection of Two Linked Lists → “At the end, go on in the other list.”** Both walk the same distance, so they arrive together.
+
+🔁 **Try this:** solve it by the lengths instead. How many extra steps does the longer one need first?
+
+Related: [Linked List Cycle](/posts/leetcode/linked-list-cycle) · [Remove Nth Node From End of List](/posts/leetcode/remove-nth-node-from-end-of-list) · [Merge Two Sorted Lists](/posts/leetcode/merge-two-sorted-lists)

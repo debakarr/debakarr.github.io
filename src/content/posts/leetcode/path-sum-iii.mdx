@@ -1,0 +1,105 @@
+---
+title: "[LeetCode] 437. Path Sum III"
+date: "2026-12-23"
+description: "Carry the running totals of the path above you and look up total minus target. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "DFS", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Running totals, but only of your own path.”
+
+## The problem — 20 seconds
+
+How many paths have the sum `targetSum`? A path goes only **downwards**, but it can start and end anywhere.
+
+```text
+        10
+       /  \
+      5   -3        targetSum = 8
+     / \    \       → 5+3, 5+2+1, -3+11
+    3   2   11
+   / \   \
+  3  -2   1
+```
+
+[Original on LeetCode](https://leetcode.com/problems/path-sum-iii/)
+
+Follow a single path from the root: `10, 5, 2, 1`. That's just an array! **How do you count stretches with a certain sum there?** With running totals: if the total was once `total − 8`, the stretch since then is worth 8.
+
+## Your first instinct
+
+Start again at every node:
+
+```python
+def count_from(node, rest):
+    if not node:
+        return 0
+    return (node.val == rest) + count_from(node.left, rest - node.val) + count_from(node.right, rest - node.val)
+
+return sum(count_from(node, target) for node in all_nodes(root))
+```
+
+It's correct, but in a tree that is just a long chain, it's O(n²).
+
+## The turning point
+
+Go down once and carry a dictionary: **which totals have occurred on the path above me, and how often?** At each node, look up `total − target`.
+
+There is just one trap. When you go from the left subtree over to the right, the totals from the left no longer apply. So when leaving a node, **take its total back out**. That way the dictionary always holds exactly the path from the root to here.
+
+## Watch it work
+
+Press **Play**. The blue nodes are the current path, and only their totals are in the table.
+
+<ProblemVisualizer slug="path-sum-iii" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:
+        above = Counter({0: 1})
+
+        def walk(node: Optional[TreeNode], total: int) -> int:
+            if node is None:
+                return 0
+            total += node.val
+            found = above[total - targetSum]
+            above[total] += 1
+            found += walk(node.left, total) + walk(node.right, total)
+            above[total] -= 1  # leaving this node
+            return found
+
+        return walk(root, 0)
+```
+
+The entry `{0: 1}` is the empty path above the root. It's needed for paths that begin at the root itself.
+
+## Why it works
+
+Each downward path has exactly one lowest node. There, we count all the possible starts above it, namely the earlier totals of the right size. Since the dictionary holds only the current path, no two nodes from different branches are combined.
+
+```text
+n nodes, each with constant work
+Time O(n), space O(h) for the path.
+```
+
+## 🧠 Remember
+
+> **Path Sum III → “Running totals, but only of your own path.”** What you add on the way down, you take back on the way up.
+
+🔁 **Try this:** return the paths themselves. What do you store next to the totals?
+
+Related: [Subarray Sum Equals K](/posts/leetcode/subarray-sum-equals-k) · [Binary Tree Maximum Path Sum](/posts/leetcode/binary-tree-maximum-path-sum) · [Validate Binary Search Tree](/posts/leetcode/validate-binary-search-tree)

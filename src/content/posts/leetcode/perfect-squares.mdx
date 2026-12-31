@@ -1,0 +1,82 @@
+---
+title: "[LeetCode] 279. Perfect Squares"
+date: "2026-12-31"
+description: "Take away one square and look up how many the rest needs. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Dynamic Programming", "Math", "BFS", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One square off, look up the rest.”
+
+## The problem — 20 seconds
+
+`n = 12` → `3`, since `4 + 4 + 4`. `n = 13` → `2`, since `4 + 9`.
+
+How many square numbers (1, 4, 9, 16, …) do you need **at least** to reach the sum `n`?
+
+[Original on LeetCode](https://leetcode.com/problems/perfect-squares/)
+
+For 12, the largest square that fits is 9. Then 3 is left: `9 + 1 + 1 + 1`, four numbers. **But `4 + 4 + 4` is only three.** So the largest isn't always the best.
+
+## Your first instinct
+
+Always take the largest square that fits:
+
+```python
+while n:
+    n -= isqrt(n) ** 2
+    count += 1
+```
+
+Fast, but wrong for 12. Being greedy leaves behind a rest that is expensive.
+
+## The turning point
+
+Ask about the **last** square. To reach 12, it was a 1, a 4 or a 9. Then 11, 8 or 3 is left. If you know how many each of them needs, take the best and add one:
+
+`need(12) = 1 + min(need(11), need(8), need(3))`
+
+So calculate all the numbers from 1 to `n` in order. Everything you look up is smaller and therefore finished.
+
+## Watch it work
+
+Press **Play**. Blue are the rests that are looked up.
+
+<ProblemVisualizer slug="perfect-squares" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def numSquares(self, n: int) -> int:
+        need = [0] * (n + 1)
+        for total in range(1, n + 1):
+            best, root = total, 1  # total ones always work
+            while root * root <= total:
+                best = min(best, need[total - root * root] + 1)
+                root += 1
+            need[total] = best
+        return need[n]
+```
+
+`need[0] = 0` is the anchor: if the rest is nothing, you need nothing more. So a square number itself gets a 1.
+
+## Why it works
+
+Every best sum has some last square. If you take it away, the rest must be a best sum too, otherwise you could improve the whole. We try every possible last square, so the right one is among them.
+
+```text
+n numbers, up to √n squares each
+Time O(n × √n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Perfect Squares → “One square off, look up the rest.”** This is coin change, only that the coins are 1, 4, 9, 16…
+
+🔁 **Try this:** every number needs at most four squares. How can you use that for a faster solution?
+
+Related: [Coin Change](/posts/leetcode/coin-change) · [Climbing Stairs](/posts/leetcode/climbing-stairs) · [Combination Sum IV](/posts/leetcode/combination-sum-iv)

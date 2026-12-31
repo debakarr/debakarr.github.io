@@ -1,0 +1,102 @@
+---
+title: "[LeetCode] 399. Evaluate Division"
+date: "2026-12-27"
+description: "Every equation is an edge, and a chain of divisions is a path. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "BFS", "DFS", "Union Find", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Divide along the path.”
+
+## The problem — 20 seconds
+
+Known: `a / b = 2` and `b / c = 3`. Asked: `a / c`? → `6`. `b / a`? → `0.5`. `a / x`? → `-1`, because `x` is unknown.
+
+[Original on LeetCode](https://leetcode.com/problems/evaluate-division/)
+
+How did you work out `a / c` just now? `a` is 2 times `b`, and `b` is 3 times `c`. **You went from `a` by way of `b` to `c`** and multiplied on the way. That's a path in a graph.
+
+Like currencies: from euros to dollars to yen, and you multiply the rates.
+
+## Your first instinct
+
+Look for pairs that fit together:
+
+```python
+for (a, b), x in known.items():
+    for (c, d), y in known.items():
+        if b == c:
+            known[a, d] = x * y
+```
+
+A single round finds only chains of two. For longer ones you'd have to repeat until nothing new turns up.
+
+## The turning point
+
+Draw a graph. The letters are nodes, and each equation gives **two** edges:
+
+- `a → b` with the factor 2
+- `b → a` with the factor 1/2
+
+For a question, search for a path from the start to the goal and carry the product. If there is none, or if a letter is unknown, the answer is −1.
+
+## Watch it work
+
+Press **Play**. The numbers at the nodes say: start divided by this letter.
+
+<ProblemVisualizer slug="evaluate-division" />
+
+## What the code is really saying
+
+```python
+from collections import defaultdict, deque
+from typing import DefaultDict, Dict, List
+
+class Solution:
+    def calcEquation(self, equations: List[List[str]], values: List[float], queries: List[List[str]]) -> List[float]:
+        graph: DefaultDict[str, Dict[str, float]] = defaultdict(dict)
+        for (a, b), value in zip(equations, values):
+            graph[a][b] = value
+            graph[b][a] = 1 / value
+
+        def divide(start: str, goal: str) -> float:
+            if start not in graph or goal not in graph:
+                return -1.0
+            ratio = {start: 1.0}  # start divided by this letter
+            queue = deque([start])
+            while queue:
+                here = queue.popleft()
+                if here == goal:
+                    return ratio[here]
+                for near, factor in graph[here].items():
+                    if near not in ratio:
+                        ratio[near] = ratio[here] * factor
+                        queue.append(near)
+            return -1.0
+
+        return [divide(a, b) for a, b in queries]
+```
+
+The check at the beginning also covers `x / x`: for an unknown letter the answer is −1, not 1.
+
+`ratio` does two jobs. It stores the result and shows which nodes have already been visited.
+
+## Why it works
+
+When a node is reached, `ratio` holds `start / node`: `start / here × here / near = start / near`, and `here` cancels out. The equations don't contradict each other, so it doesn't matter which path you take.
+
+```text
+E equations, Q questions
+Time O(Q × E), space O(E).
+```
+
+## 🧠 Remember
+
+> **Evaluate Division → “Divide along the path.”** If facts can be chained, draw them as a graph.
+
+🔁 **Try this:** many questions are asked. How does union-find with factors answer each one almost at once?
+
+Related: [Network Delay Time](/posts/leetcode/network-delay-time) · [Clone Graph](/posts/leetcode/clone-graph) · [Number of Connected Components in an Undirected Graph](/posts/leetcode/number-of-connected-components-in-an-undirected-graph)
