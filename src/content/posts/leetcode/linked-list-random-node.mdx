@@ -1,0 +1,94 @@
+---
+title: "[LeetCode] 382. Linked List Random Node"
+date: "2026-12-31"
+description: "Keep one item and replace it with falling probability, without knowing the length. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Linked List", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The k-th item takes over with a chance of 1 in k.”
+
+## The problem — 20 seconds
+
+Given a linked list, return the value of a random node. Each node must be **equally likely**.
+
+```text
+1 → 2 → 3      each with a probability of 1/3
+```
+
+The interesting part is the follow-up question: what if the list is so long that you don't know its length and can't store it?
+
+[Original on LeetCode](https://leetcode.com/problems/linked-list-random-node/)
+
+**In AI work:** training data often arrives as a stream that doesn't fit into memory. This is how you draw a fair sample from it in one pass. The technique is called **reservoir sampling**.
+
+You've seen one item. You keep it. Now a second one comes. **With what probability do you have to swap?** With 1/2, or it wouldn't be fair. And at the third one?
+
+## Your first instinct
+
+Copy everything into a list first:
+
+```python
+return random.choice(self.values)
+```
+
+For a short list that's the best solution, and in an interview you should mention it. But it needs the entire list in memory.
+
+## The turning point
+
+Item number `k` takes over with a probability of **1/k**. That is obviously fair for the item itself. But for the earlier ones too?
+
+Before that, each had a chance of `1/(k−1)`. It survives with a probability of `(k−1)/k`. Multiply the two and you get `1/k`. So after each item, all items so far are equally likely, no matter how many are still to come.
+
+## Watch it work
+
+Press **Play**. The random numbers are fixed here. A 0 means: swap.
+
+<ProblemVisualizer slug="linked-list-random-node" />
+
+## What the code is really saying
+
+```python
+import random
+from typing import Optional
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class Solution:
+    def __init__(self, head: Optional[ListNode]) -> None:
+        self.head = head
+
+    def getRandom(self) -> int:
+        kept, node, seen = 0, self.head, 0
+        while node:
+            seen += 1
+            if random.randrange(seen) == 0:  # chance 1 in seen
+                kept = node.val
+            node = node.next
+        return kept
+```
+
+The first item is always kept, because `randrange(1)` can only be 0. So the start value of `kept` never matters.
+
+## Why it works
+
+Invariant: after `k` items, each of them is the kept one with a probability of `1/k`. For the new item that's how we chose the chance. For the old ones, `1/(k−1) × (k−1)/k = 1/k`.
+
+```text
+n nodes, one pass for each call
+Time O(n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Linked List Random Node → “The k-th item takes over with a chance of 1 in k.”** You can sample fairly from a stream whose end you don't know.
+
+🔁 **Try this:** keep a sample of 100 items instead of one. What is the chance for item number k now?
+
+Related: [Random Pick with Weight](/posts/leetcode/random-pick-with-weight) · [Implement Rand10() Using Rand7()](/posts/leetcode/implement-rand10-using-rand7) · [Shuffle an Array](/posts/leetcode/shuffle-an-array)

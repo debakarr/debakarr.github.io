@@ -1,0 +1,112 @@
+---
+title: "[LeetCode] 863. All Nodes Distance K in Binary Tree"
+date: "2026-12-31"
+description: "Give every node a way up and the tree becomes a graph. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "BFS", "Graph", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Add the way up, then spread out.”
+
+## The problem — 20 seconds
+
+Find all the nodes that are exactly `k` steps away from the `target` node. You may go down **and up**.
+
+```text
+        3
+      /   \
+     5     1        target 5, k = 2 → 7, 4, 1
+    / \   / \
+   6   2 0   8
+      / \
+     7   4
+```
+
+[Original on LeetCode](https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/)
+
+7 and 4 are easy: two steps down. **But how do you get to the 1?** From 5 up to 3, then down. And a tree node has no pointer to its parent.
+
+## Your first instinct
+
+Collect everything `k` levels below the target:
+
+```python
+def down(node, steps):
+    if node and steps == 0:
+        answer.append(node.val)
+    elif node:
+        down(node.left, steps - 1)
+        down(node.right, steps - 1)
+```
+
+It finds 7 and 4, but never the 1. Everything that leads through the parent is missing.
+
+## The turning point
+
+Go through the tree once and note **the parent of each node**. Now each node has up to three neighbours: left, right and above. That is an ordinary graph.
+
+From there, it's breadth first search: start at the target and spread out `k` times by one step. What is in the ring then is the answer.
+
+But now you could go back to where you came from. So you need `seen`, which you normally don't in a tree.
+
+## Watch it work
+
+Press **Play**. The tags show the distance from the target.
+
+<ProblemVisualizer slug="all-nodes-distance-k-in-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Dict, List, Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def distanceK(self, root: TreeNode, target: TreeNode, k: int) -> List[int]:
+        parent: Dict[TreeNode, Optional[TreeNode]] = {root: None}
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            for child in (node.left, node.right):
+                if child:
+                    parent[child] = node
+                    stack.append(child)
+
+        ring, seen = [target], {target}
+        for _ in range(k):
+            ring = [
+                near
+                for node in ring
+                for near in (node.left, node.right, parent[node])
+                if near and near not in seen
+            ]
+            seen.update(ring)
+        return [node.val for node in ring]
+```
+
+`seen` is updated only after the whole ring is finished. That's safe here: in a tree there is only one way to each node, so none can be found twice in the same ring.
+
+## Why it works
+
+With the way up, the graph contains exactly the edges of the tree, in both directions. Breadth first search reaches each node in the ring of its distance. After `k` rounds, the ring holds all those at distance `k`.
+
+```text
+n nodes, each visited at most twice
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **All Nodes Distance K in Binary Tree → “Add the way up, then spread out.”** If the structure lacks a direction, add it first.
+
+🔁 **Try this:** a fire starts at the target and spreads by one edge a minute. When is the whole tree burning?
+
+Related: [Binary Tree Level Order Traversal](/posts/leetcode/binary-tree-level-order-traversal) · [Clone Graph](/posts/leetcode/clone-graph) · [Shortest Path in Binary Matrix](/posts/leetcode/shortest-path-in-binary-matrix)

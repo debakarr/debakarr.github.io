@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 661. Image Smoother"
+date: "2026-12-31"
+description: "Slide a 3 × 3 window over the picture and take the average. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Arrays", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Each pixel becomes the average of its window.”
+
+## The problem — 20 seconds
+
+A grey picture is given as a grid of numbers. Replace each pixel by the average of itself and its up to eight neighbours, rounded down.
+
+```text
+1 1 1      0 0 0
+1 0 1  →   0 0 0
+1 1 1      0 0 0
+```
+
+At the corner that is `(1 + 1 + 1 + 0) / 4`, rounded down to 0.
+
+[Original on LeetCode](https://leetcode.com/problems/image-smoother/)
+
+**In AI work:** this is a **convolution**, the basic operation of convolutional neural networks. Here all weights in the window are equal, which blurs the picture. In a network, the weights are learned.
+
+You've just smoothed the first pixel and written the new value into the grid. **What does its neighbour see now?** Not the original any more, but a value that has already been changed.
+
+## Your first instinct
+
+Change the picture in place:
+
+```python
+img[r][c] = sum(window) // len(window)
+```
+
+The neighbour then calculates with the new value, and the error spreads over the whole picture. The result depends on where you start, which makes no sense for a blur.
+
+## The turning point
+
+Two things make it clean:
+
+- Write to a **new** grid. The old one stays untouched until the end.
+- At the edge, the window is **smaller**. Don't treat that as a special case: just cut it off at the edge with `max` and `min`, and divide by the number of cells that are left.
+
+## Watch it work
+
+Press **Play**. The window becomes smaller at the edges.
+
+<ProblemVisualizer slug="image-smoother" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def imageSmoother(self, img: List[List[int]]) -> List[List[int]]:
+        rows, cols = len(img), len(img[0])
+
+        def average(r: int, c: int) -> int:
+            window = [
+                img[y][x]
+                for y in range(max(r - 1, 0), min(r + 2, rows))
+                for x in range(max(c - 1, 0), min(c + 2, cols))
+            ]
+            return sum(window) // len(window)
+
+        return [[average(r, c) for c in range(cols)] for r in range(rows)]
+```
+
+`min(r + 2, rows)` and not `r + 1`, because `range` leaves out its end.
+
+## Why it works
+
+Each new pixel is calculated from the original only. So the order doesn't matter, and you could even calculate all pixels at the same time. That's exactly what a graphics card does.
+
+```text
+R × C pixels, at most 9 cells each
+Time O(R × C), space O(R × C) for the new picture.
+```
+
+## 🧠 Remember
+
+> **Image Smoother → “Each pixel becomes the average of its window.”** Read from the old picture, write to a new one.
+
+🔁 **Try this:** how do you do it for a 101 × 101 window without adding 10,201 numbers per pixel?
+
+Related: [Range Sum Query 2D - Immutable](/posts/leetcode/range-sum-query-2d-immutable) · [Moving Average from Data Stream](/posts/leetcode/moving-average-from-data-stream) · [Rotate Image](/posts/leetcode/rotate-image)

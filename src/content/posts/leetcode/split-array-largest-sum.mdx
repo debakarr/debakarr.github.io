@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 410. Split Array Largest Sum"
+date: "2026-12-31"
+description: "Don't search for the cuts. Guess the limit and check whether it is enough. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Binary Search", "Greedy", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Guess the limit, count the parts.”
+
+## The problem — 20 seconds
+
+`nums = [7, 2, 5, 10, 8]`, `k = 2` → `18`, for the parts `[7, 2, 5]` and `[10, 8]`.
+
+Cut the array into `k` connected parts. The **largest** sum of any part should be as small as possible. How small can it get?
+
+[Original on LeetCode](https://leetcode.com/problems/split-array-largest-sum/)
+
+**In AI work:** a model that is too large for one graphics card is cut into stages, each on its own card. The layers keep their order, and the slowest stage sets the pace for all. So you want to make the largest part as small as possible.
+
+It's hard to find the best cuts. But an easier question: **someone tells you that no part may exceed 18. Are two parts enough?** Just fill up the parts from left to right and see.
+
+## Your first instinct
+
+Try every way to make `k − 1` cuts:
+
+```python
+for cuts in combinations(range(1, len(nums)), k - 1):
+    best = min(best, largest_sum(nums, cuts))
+```
+
+With 1,000 numbers and 5 parts, that is about 41 billion ways.
+
+## The turning point
+
+Check a **limit** instead of the cuts: go from left to right and begin a new part only when the next number doesn't fit any more. This gives the fewest parts possible for this limit.
+
+And limits have an order: if 18 is enough, so is 19. If 17 isn't, neither is 16. In between lies exactly one border, and you find it with **binary search**.
+
+The answer lies between the largest number (which has to fit somewhere) and the sum of all (one single part).
+
+## Watch it work
+
+Press **Play**. Each step tries out one limit.
+
+<ProblemVisualizer slug="split-array-largest-sum" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def splitArray(self, nums: List[int], k: int) -> int:
+        def parts_needed(limit: int) -> int:
+            parts, load = 1, 0
+            for num in nums:
+                if load + num > limit:
+                    parts, load = parts + 1, 0
+                load += num
+            return parts
+
+        low, high = max(nums), sum(nums)
+        while low < high:
+            mid = (low + high) // 2
+            if parts_needed(mid) <= k:
+                high = mid
+            else:
+                low = mid + 1
+        return low
+```
+
+`<= k` and not `== k`: if you need fewer parts than allowed, you can always cut one of them again, and no sum grows as a result.
+
+## Why it works
+
+Invariant: the answer always lies between `low` and `high`. The check is reliable, because filling a part as far as possible never leaves more work for the next ones. Is the smallest working limit really the sum of a part? Yes, otherwise a limit one lower would work as well.
+
+```text
+n numbers with the sum S
+Time O(n log S), space O(1).
+```
+
+## 🧠 Remember
+
+> **Split Array Largest Sum → “Guess the limit, count the parts.”** If a limit works, every larger one does too. That's all binary search needs.
+
+🔁 **Try this:** print the parts themselves. What changes in the check?
+
+Related: [Koko Eating Bananas](/posts/leetcode/koko-eating-bananas) · [Binary Search](/posts/leetcode/binary-search) · [Partition Equal Subset Sum](/posts/leetcode/partition-equal-subset-sum)

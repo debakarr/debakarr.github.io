@@ -33,6 +33,9 @@ The highest-yield family. Core moves: complement lookup, running accumulators, s
 - [Group Anagrams](/posts/leetcode/group-anagrams) — same letters, same label
 - [Longest Consecutive Sequence](/posts/leetcode/longest-consecutive-sequence) — only count from the start of a run
 - [Valid Sudoku](/posts/leetcode/valid-sudoku) — has this row, column or box seen it?
+- [Subarray Sum Equals K](/posts/leetcode/subarray-sum-equals-k) — have I seen this total minus k?
+- [Insert Delete GetRandom O(1)](/posts/leetcode/insert-delete-getrandom-o1) — fill the gap with the last one
+- [Next Permutation](/posts/leetcode/next-permutation) — raise the last place that can still grow
 
 ## Two pointers
 
@@ -64,6 +67,7 @@ Sorted input means one look can rule out half. Core move: keep a range that must
 - [Search in Rotated Sorted Array](/posts/leetcode/search-in-rotated-sorted-array) — one half is always sorted. Ask that one
 - [Time Based Key-Value Store](/posts/leetcode/time-based-key-value-store) — the last entry that is not too late
 - [Median of Two Sorted Arrays](/posts/leetcode/median-of-two-sorted-arrays) — find the cut, not the median
+- [Find First and Last Position of Element in Sorted Array](/posts/leetcode/find-first-and-last-position-of-element-in-sorted-array) — search for the borders, not for the number
 
 ## Strings & numbers
 
@@ -101,6 +105,9 @@ The newest item must be handled first. Core move: push what is waiting, pop when
 - [Daily Temperatures](/posts/leetcode/daily-temperatures) — cold days wait for a warmer one
 - [Car Fleet](/posts/leetcode/car-fleet) — start from the front and compare arrival times
 - [Largest Rectangle in Histogram](/posts/leetcode/largest-rectangle-in-histogram) — a lower bar closes the taller ones
+- [Decode String](/posts/leetcode/decode-string) — opening bracket: put it aside. Closing: pick it up again
+- [Basic Calculator II](/posts/leetcode/basic-calculator-ii) — times acts at once, plus waits
+- [Minimum Remove to Make Valid Parentheses](/posts/leetcode/minimum-remove-to-make-valid-parentheses) — delete whoever finds no partner
 
 ## Intervals
 
@@ -136,6 +143,8 @@ Traversal + recursion depth. Core moves: inorder structure, level tracking, divi
 - [Construct Binary Tree from Preorder and Inorder Traversal](/posts/leetcode/construct-binary-tree-from-preorder-and-inorder-traversal) — preorder picks the root, inorder splits the rest
 - [Binary Tree Maximum Path Sum](/posts/leetcode/binary-tree-maximum-path-sum) — bend here, but pass up only one arm
 - [Serialize and Deserialize Binary Tree](/posts/leetcode/serialize-and-deserialize-binary-tree) — write down the empty spots too
+- [Lowest Common Ancestor of a Binary Tree](/posts/leetcode/lowest-common-ancestor-of-a-binary-tree) — found on both sides? Then it's me
+- [All Nodes Distance K in Binary Tree](/posts/leetcode/all-nodes-distance-k-in-binary-tree) — add the way up, then spread out
 
 ## Tries
 
@@ -180,6 +189,8 @@ A grid is a graph in disguise. Core move: flood everything connected, marking ce
 - [Network Delay Time](/posts/leetcode/network-delay-time) — the earliest arrival is final
 - [Swim in Rising Water](/posts/leetcode/swim-in-rising-water) — take the lowest cell you can reach
 - [Cheapest Flights Within K Stops](/posts/leetcode/cheapest-flights-within-k-stops) — one round per flight, prices from the last round
+- [Accounts Merge](/posts/leetcode/accounts-merge) — a shared address joins two accounts
+- [Shortest Path in Binary Matrix](/posts/leetcode/shortest-path-in-binary-matrix) — the first ring to touch the goal wins
 
 ## Backtracking
 
@@ -261,6 +272,24 @@ Pointer surgery. Core moves: prev/curr rewiring, fast-slow spacing.
 - [LRU Cache](/posts/leetcode/lru-cache) — touched goes to the front, the last one goes out
 - [Merge k Sorted Lists](/posts/leetcode/merge-k-sorted-lists) — a heap holds one head per list
 - [Reverse Nodes in k-Group](/posts/leetcode/reverse-nodes-in-k-group) — count first, then turn, then hook up
+
+## Ideas behind AI systems
+
+Sparse data, sampling, text prediction, convolution, caching: small problems whose core idea turns up in machine learning. Each post says where.
+
+- [Dot Product of Two Sparse Vectors](/posts/leetcode/dot-product-of-two-sparse-vectors) — store what isn't zero
+- [Sparse Matrix Multiplication](/posts/leetcode/sparse-matrix-multiplication) — one zero skips a whole row
+- [Random Pick with Weight](/posts/leetcode/random-pick-with-weight) — lay the weights in a line and throw a dart
+- [Implement Rand10() Using Rand7()](/posts/leetcode/implement-rand10-using-rand7) — doesn't fit? Throw again
+- [Linked List Random Node](/posts/leetcode/linked-list-random-node) — the k-th item takes over with a chance of 1 in k
+- [Top K Frequent Words](/posts/leetcode/top-k-frequent-words) — most frequent first, then by alphabet
+- [Word Break II](/posts/leetcode/word-break-ii) — first word, times every sentence of the rest
+- [Design Search Autocomplete System](/posts/leetcode/design-search-autocomplete-system) — each letter filters the last list
+- [Image Smoother](/posts/leetcode/image-smoother) — each pixel becomes the average of its window
+- [Range Sum Query 2D - Immutable](/posts/leetcode/range-sum-query-2d-immutable) — big minus top minus left plus corner
+- [Moving Average from Data Stream](/posts/leetcode/moving-average-from-data-stream) — one in, one out, sum updated
+- [LFU Cache](/posts/leetcode/lfu-cache) — one shelf for each count
+- [Split Array Largest Sum](/posts/leetcode/split-array-largest-sum) — guess the limit, count the parts
 
 ## 🧠 Remember
 

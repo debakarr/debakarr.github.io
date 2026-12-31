@@ -1,0 +1,110 @@
+---
+title: "[LeetCode] 460. LFU Cache"
+date: "2026-12-31"
+description: "Sort the keys into shelves by how often they were used, and clear the lowest shelf from the front. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "HashMap", "Linked List", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One shelf for each count.”
+
+## The problem — 20 seconds
+
+Build a cache with a fixed capacity. When it is full, throw out the key that was used **least often**. If several were used equally often, throw out the one that hasn't been used for the longest time. `get` and `put` both count as use and must take O(1).
+
+```text
+capacity 2: put(1), put(2), get(1), put(3)
+→ 2 is thrown out: used once, while 1 was used twice
+```
+
+[Original on LeetCode](https://leetcode.com/problems/lfu-cache/)
+
+**In AI work:** systems that serve models keep results they expect to need again, for example embeddings or the processed beginning of a prompt. What to throw out when memory is full is exactly this question.
+
+You know the version that throws out the *oldest*. **What changes when the count decides?** You need the lowest count, and among those, the oldest.
+
+## Your first instinct
+
+Store a count and a time for each key, and search for the smallest when you need space:
+
+```python
+victim = min(self.cache, key=lambda k: (self.count[k], self.time[k]))
+```
+
+Easy to write, and right. But each time something is thrown out, you go through all the keys: O(n).
+
+## The turning point
+
+Put up **shelves**: one for each count. On each shelf, the keys stand in the order of their last use.
+
+- **Used**: take the key from shelf `c` and put it at the back of shelf `c + 1`.
+- **Throw out**: from the lowest shelf, the one at the front.
+
+And which is the lowest shelf? You don't have to search. If it becomes empty because a key moved up, the next one is `c + 1`, since that's where the key now stands. And a new key always starts on shelf 1.
+
+## Watch it work
+
+Press **Play**. Keys move up when they're used.
+
+<ProblemVisualizer slug="lfu-cache" />
+
+## What the code is really saying
+
+```python
+from collections import OrderedDict, defaultdict
+from typing import DefaultDict, Dict
+
+class LFUCache:
+    def __init__(self, capacity: int) -> None:
+        self.capacity = capacity
+        self.count: Dict[int, int] = {}  # key -> how often used
+        self.shelves: DefaultDict[int, OrderedDict] = defaultdict(OrderedDict)
+        self.lowest = 0
+
+    def get(self, key: int) -> int:
+        if key not in self.count:
+            return -1
+        uses = self.count[key]
+        value = self.shelves[uses].pop(key)
+        if uses == self.lowest and not self.shelves[uses]:
+            self.lowest += 1
+        self.count[key] = uses + 1
+        self.shelves[uses + 1][key] = value
+        return value
+
+    def put(self, key: int, value: int) -> None:
+        if self.capacity == 0:
+            return
+        if key in self.count:
+            self.get(key)  # counts as a use
+            self.shelves[self.count[key]][key] = value
+            return
+        if len(self.count) == self.capacity:
+            old, _ = self.shelves[self.lowest].popitem(last=False)
+            del self.count[old]
+        self.count[key] = 1
+        self.shelves[1][key] = value
+        self.lowest = 1
+```
+
+Throw out **before** you add the new key. Otherwise the new one, with its count of 1, could be the first to go.
+
+## Why it works
+
+Each key is on exactly the shelf of its count, and on each shelf the order is that of the last use. So the front of the lowest shelf is the key we're looking for. `lowest` can only rise by one when a shelf becomes empty, or jump back to 1.
+
+```text
+every step is a dictionary operation
+Time O(1) per call, space O(capacity).
+```
+
+## 🧠 Remember
+
+> **LFU Cache → “One shelf for each count.”** Buckets with an order inside replace a heap.
+
+🔁 **Try this:** a key that was popular last year is never thrown out. How would you let old counts fade?
+
+Related: [LRU Cache](/posts/leetcode/lru-cache) · [Min Stack](/posts/leetcode/min-stack) · [Insert Delete GetRandom O(1)](/posts/leetcode/insert-delete-getrandom-o1)

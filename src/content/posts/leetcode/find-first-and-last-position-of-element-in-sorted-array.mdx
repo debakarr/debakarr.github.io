@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 34. Find First and Last Position of Element in Sorted Array"
+date: "2026-12-31"
+description: "Search twice for a border instead of once for the number. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Binary Search", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Search for the borders, not for the number.”
+
+## The problem — 20 seconds
+
+`nums = [5, 7, 7, 8, 8, 10]`, `target = 8` → `[3, 4]`.
+
+The array is sorted. Where does `target` appear for the first time and where for the last? If it isn't there, return `[-1, -1]`. It has to be O(log n).
+
+[Original on LeetCode](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/)
+
+An ordinary binary search finds *some* 8. **Is it the first?** You can't tell. And if you go on from there step by step to the left, then in an array full of 8s you walk through half of it.
+
+## Your first instinct
+
+Search, then spread out in both directions:
+
+```python
+i = j = binary_search(nums, target)
+while i > 0 and nums[i - 1] == target:
+    i -= 1
+while j < len(nums) - 1 and nums[j + 1] == target:
+    j += 1
+```
+
+This looks like O(log n), but with many equal numbers it is O(n).
+
+## The turning point
+
+Ask a different question: **where is the first number that is at least `x`?** That is a border. Everything to the left is smaller, everything to the right is not. Binary search finds it exactly, even with duplicates, because it never stops early.
+
+You need two borders:
+
+- start: the first number `>= 8`
+- end: the first number `>= 9`, minus one
+
+The same function, used twice.
+
+## Watch it work
+
+Press **Play**. First the border for `target`, then the one for `target + 1`.
+
+<ProblemVisualizer slug="find-first-and-last-position-of-element-in-sorted-array" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def searchRange(self, nums: List[int], target: int) -> List[int]:
+        def first_at_least(x: int) -> int:
+            low, high = 0, len(nums)
+            while low < high:
+                mid = (low + high) // 2
+                if nums[mid] < x:
+                    low = mid + 1
+                else:
+                    high = mid
+            return low
+
+        start, end = first_at_least(target), first_at_least(target + 1) - 1
+        return [start, end] if start <= end else [-1, -1]
+```
+
+`high` starts at `len(nums)`, not at the last index. If all numbers are smaller than `x`, the border lies behind the end.
+
+The function is in the standard library too: `bisect_left`. In an interview, write it yourself and then mention it.
+
+## Why it works
+
+Invariant: everything before `low` is smaller than `x`, everything from `high` on is at least `x`. When the two meet, that is the border. If `target` is missing, both borders are at the same place, and `end` is one before `start`.
+
+```text
+two searches, each halving n numbers
+Time O(log n), space O(1).
+```
+
+## 🧠 Remember
+
+> **Find First and Last Position of Element in Sorted Array → “Search for the borders, not for the number.”** “First place that is at least x” answers almost every binary search question.
+
+🔁 **Try this:** count how often a number occurs in a sorted array, in one line.
+
+Related: [Binary Search](/posts/leetcode/binary-search) · [Search in Rotated Sorted Array](/posts/leetcode/search-in-rotated-sorted-array) · [Random Pick with Weight](/posts/leetcode/random-pick-with-weight)

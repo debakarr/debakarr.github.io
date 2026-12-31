@@ -1,0 +1,92 @@
+---
+title: "[LeetCode] 227. Basic Calculator II"
+date: "2026-12-31"
+description: "Plus and minus wait on a stack, times and divide act at once. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Stack", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Times acts at once, plus waits.”
+
+## The problem — 20 seconds
+
+`"3+2*2"` → `7`. `"14-3/2"` → `13`.
+
+Calculate the value of a text with `+ − * /` and spaces, without brackets. Division drops everything after the decimal point. `eval` isn't allowed.
+
+[Original on LeetCode](https://leetcode.com/problems/basic-calculator-ii/)
+
+You've read `3+2`. **Can you already write down 5?** Better not: a `*` could follow, and then the 2 belongs to the multiplication. But if you've read `2*2`, you can go ahead. Nothing that comes later can change that.
+
+## Your first instinct
+
+Calculate strictly from left to right:
+
+```python
+if op == "+":
+    result += num
+elif op == "*":
+    result *= num
+```
+
+For `3+2*2` this gives 10 rather than 7. The plus was carried out too early.
+
+## The turning point
+
+Keep a stack of numbers that will simply be **added up** at the end:
+
+- `+ num`: put `num` on it.
+- `− num`: put `−num` on it. So subtraction becomes addition.
+- `* num` and `/ num`: take the top number, calculate, put it back.
+
+Multiplication is thus always carried out at once with its direct neighbour, and addition waits for the end.
+
+## Watch it work
+
+Press **Play**. The stack holds the pieces that will be added up.
+
+<ProblemVisualizer slug="basic-calculator-ii" />
+
+## What the code is really saying
+
+```python
+import re
+from typing import List
+
+class Solution:
+    def calculate(self, s: str) -> int:
+        stack: List[int] = []
+        for op, digits in re.findall(r"([-+*/]?)\s*(\d+)", s):
+            num = int(digits)
+            if op == "*":
+                stack.append(stack.pop() * num)
+            elif op == "/":
+                stack.append(int(stack.pop() / num))
+            else:
+                stack.append(-num if op == "-" else num)
+        return sum(stack)
+```
+
+`int(a / b)` and not `a // b`: `-3 // 2` is `-2` in Python because it rounds down. What's wanted here is `-1`.
+
+The regular expression reads one operator and one number at a time. Only the first number has no operator, and it is treated like a plus.
+
+## Why it works
+
+A sum such as `3 + 2*2 − 8/4` consists of pieces with plus or minus between them. Each piece is finished on the stack before the next begins. Adding the finished pieces is all that's left.
+
+```text
+n characters, each read once
+Time O(n), space O(n). Since only the top changes, two variables would do as well.
+```
+
+## 🧠 Remember
+
+> **Basic Calculator II → “Times acts at once, plus waits.”** Finish what binds tightly, and put off everything else.
+
+🔁 **Try this:** add brackets. What do you put on the stack at an opening one?
+
+Related: [Evaluate Reverse Polish Notation](/posts/leetcode/evaluate-reverse-polish-notation) · [Decode String](/posts/leetcode/decode-string) · [Valid Parentheses](/posts/leetcode/valid-parentheses)

@@ -1,0 +1,95 @@
+---
+title: "[LeetCode] 346. Moving Average from Data Stream"
+date: "2026-12-31"
+description: "Add the new value, drop the oldest, and never add up the window again. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "Sliding Window", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One in, one out, sum updated.”
+
+## The problem — 20 seconds
+
+```text
+size = 3
+next(1)  → 1.0
+next(10) → 5.5       (1 + 10) / 2
+next(3)  → 4.66667   (1 + 10 + 3) / 3
+next(5)  → 6.0       (10 + 3 + 5) / 3
+```
+
+Numbers arrive one at a time. After each, return the average of the last `size` numbers.
+
+[Original on LeetCode](https://leetcode.com/problems/moving-average-from-data-stream/) (needs a LeetCode subscription)
+
+**In AI work:** the training loss jumps up and down from batch to batch. The curve you look at is usually smoothed with a moving average like this one.
+
+You have the sum of `1, 10, 3`. Now the 5 comes. **Which numbers do you need for the new sum?** Not all three. Only the one that comes in and the one that drops out.
+
+## Your first instinct
+
+Store everything and add up the last few:
+
+```python
+self.values.append(val)
+window = self.values[-self.size:]
+return sum(window) / len(window)
+```
+
+Two weaknesses: with a window of 10,000 you add 10,000 numbers at each step, and the list grows without end.
+
+## The turning point
+
+Between two steps, only **two** numbers change. So keep the sum and correct it: `+ new − oldest`.
+
+To know which one is the oldest, you need a queue: new values in at the back, old ones out at the front. It never holds more than `size` numbers.
+
+## Watch it work
+
+Press **Play**. The window slides by one place each time.
+
+<ProblemVisualizer slug="moving-average-from-data-stream" />
+
+## What the code is really saying
+
+```python
+from collections import deque
+from typing import Deque
+
+class MovingAverage:
+    def __init__(self, size: int) -> None:
+        self.size = size
+        self.window: Deque[int] = deque()
+        self.total = 0
+
+    def next(self, val: int) -> float:
+        self.window.append(val)
+        self.total += val
+        if len(self.window) > self.size:
+            self.total -= self.window.popleft()
+        return self.total / len(self.window)
+```
+
+At the beginning the window isn't full yet. So divide by `len(self.window)`, not by `self.size`.
+
+With a plain list, `pop(0)` would move all the remaining values. That's why it is a `deque`.
+
+## Why it works
+
+Invariant: `total` is always the sum of the window. Each step adds what comes in and takes away what goes out, so it stays true.
+
+```text
+window of k numbers
+Time O(1) per value, space O(k).
+```
+
+## 🧠 Remember
+
+> **Moving Average from Data Stream → “One in, one out, sum updated.”** Update a running result instead of calculating it anew.
+
+🔁 **Try this:** give recent values more weight, with a single number of memory and no queue at all.
+
+Related: [Sliding Window Maximum](/posts/leetcode/sliding-window-maximum) · [Find Median from Data Stream](/posts/leetcode/find-median-from-data-stream) · [Image Smoother](/posts/leetcode/image-smoother)

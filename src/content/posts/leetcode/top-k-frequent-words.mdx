@@ -1,0 +1,81 @@
+---
+title: "[LeetCode] 692. Top K Frequent Words"
+date: "2026-12-31"
+description: "One sort key with a minus sign handles both rules at once. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "HashMap", "Sorting", "Heap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Most frequent first, then by alphabet.”
+
+## The problem — 20 seconds
+
+`words = ["the", "cat", "the", "dog", "cat", "sun"]`, `k = 3` → `["cat", "the", "dog"]`.
+
+Return the `k` most frequent words, the most frequent first. Words with the same count are sorted **alphabetically**. That's why `cat` comes before `the`: both occur twice.
+
+[Original on LeetCode](https://leetcode.com/problems/top-k-frequent-words/)
+
+**In AI work:** the simplest vocabulary for a language model is made like this. Count all words, keep the most frequent ones, and replace the rest by a placeholder for unknown words.
+
+There are two rules, and they run in **opposite directions**: the count from large to small, the alphabet from a to z. How do you sort by both at once?
+
+## Your first instinct
+
+Count, then sort by the count:
+
+```python
+counts = Counter(words)
+return sorted(counts, key=counts.get, reverse=True)[:k]
+```
+
+The counts are right. But ties are left in the order in which the words appeared. And if you added the word to the key, `reverse=True` would turn the alphabet round too.
+
+## The turning point
+
+Give each word a **pair** as its key: `(−count, word)`. Python compares pairs from left to right.
+
+The minus sign turns the count round, so that a plain ascending sort puts the most frequent first. The word itself stays as it is, and the alphabet runs forwards.
+
+Since you want only `k` of them, you don't have to sort all: `heapq.nsmallest` picks the `k` smallest keys.
+
+## Watch it work
+
+Press **Play**. First count, then compare the keys.
+
+<ProblemVisualizer slug="top-k-frequent-words" />
+
+## What the code is really saying
+
+```python
+import heapq
+from collections import Counter
+from typing import List
+
+class Solution:
+    def topKFrequent(self, words: List[str], k: int) -> List[str]:
+        counts = Counter(words)
+        return heapq.nsmallest(k, counts, key=lambda word: (-counts[word], word))
+```
+
+`Counter.most_common(k)` looks tempting, but it breaks ties by the order of appearance, not by the alphabet.
+
+## Why it works
+
+The key contains both rules in the order in which they apply. Two different words never have the same key, so there is exactly one correct order, and the first `k` of it are the answer.
+
+```text
+n words, d of them different
+Time O(n + d log k), space O(d).
+```
+
+## 🧠 Remember
+
+> **Top K Frequent Words → “Most frequent first, then by alphabet.”** Put the tie-break into the key, not into the loop.
+
+🔁 **Try this:** use a heap that never holds more than k words. Why does the alphabet become awkward?
+
+Related: [Top K Frequent Elements](/posts/leetcode/top-k-frequent-elements) · [Group Anagrams](/posts/leetcode/group-anagrams) · [Design Search Autocomplete System](/posts/leetcode/design-search-autocomplete-system)

@@ -1,0 +1,98 @@
+---
+title: "[LeetCode] 1091. Shortest Path in Binary Matrix"
+date: "2026-12-31"
+description: "Spread out in rings, and the ring that touches the goal is the answer. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "BFS", "Matrix", "Graph", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “The first ring to touch the goal wins.”
+
+## The problem — 20 seconds
+
+```text
+0 0 0
+1 1 0      → 4 cells: (0,0), (0,1), (1,2), (2,2)
+1 1 0
+```
+
+Go from the top left to the bottom right, only over zeros. You may move in all **eight** directions. How many cells does the shortest path have, including both ends? Return `-1` if there is none.
+
+[Original on LeetCode](https://leetcode.com/problems/shortest-path-in-binary-matrix/)
+
+Drop a stone into the water at the start. The wave reaches all cells that are one step away, then those that are two steps away, and so on. **When it touches the goal for the first time, could there be a shorter way?** No, or the wave would have been there earlier.
+
+## Your first instinct
+
+Follow a path as far as it goes, and go back at dead ends:
+
+```python
+def walk(r, c, length):
+    if (r, c) == goal:
+        best = min(best, length)
+    for cell in free_neighbours(r, c):
+        walk(*cell, length + 1)
+```
+
+Depth first search finds *a* way, but not at once the shortest. To be sure, you'd have to try them all, and there can be an exponential number.
+
+## The turning point
+
+Go in **rings**: first all the cells at distance 1, then all at distance 2. A queue does this by itself, because what is discovered first is also dealt with first.
+
+Mark a cell as visited **when you put it into the queue**, not when you take it out. Otherwise several neighbours put the same cell in.
+
+## Watch it work
+
+Press **Play**. The numbers show in which ring a cell was reached.
+
+<ProblemVisualizer slug="shortest-path-in-binary-matrix" />
+
+## What the code is really saying
+
+```python
+from collections import deque
+from typing import List
+
+class Solution:
+    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:
+        n = len(grid)
+        if grid[0][0] or grid[-1][-1]:
+            return -1
+        queue = deque([(0, 0, 1)])
+        seen = {(0, 0)}
+        while queue:
+            r, c, length = queue.popleft()
+            if r == c == n - 1:
+                return length
+            for y in range(max(r - 1, 0), min(r + 2, n)):
+                for x in range(max(c - 1, 0), min(c + 2, n)):
+                    if not grid[y][x] and (y, x) not in seen:
+                        seen.add((y, x))
+                        queue.append((y, x, length + 1))
+        return -1
+```
+
+The two loops also visit the cell itself. That does no harm, as it is already in `seen`.
+
+Start or goal blocked? You have to check that at the beginning. The start never goes through the check for neighbours.
+
+## Why it works
+
+The queue is always sorted by distance: first the rest of the current ring, then the beginning of the next. So each cell is reached for the first time by a shortest path, and the same goes for the goal.
+
+```text
+n × n cells, eight neighbours each
+Time O(n²), space O(n²).
+```
+
+## 🧠 Remember
+
+> **Shortest Path in Binary Matrix → “The first ring to touch the goal wins.”** All steps cost the same? Then breadth first search finds the shortest way.
+
+🔁 **Try this:** diagonal steps now cost more than straight ones. Which algorithm do you need?
+
+Related: [Rotting Oranges](/posts/leetcode/rotting-oranges) · [Number of Islands](/posts/leetcode/number-of-islands) · [Word Ladder](/posts/leetcode/word-ladder)

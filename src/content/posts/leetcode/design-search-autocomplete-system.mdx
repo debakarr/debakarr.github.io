@@ -1,0 +1,96 @@
+---
+title: "[LeetCode] 642. Design Search Autocomplete System"
+date: "2026-12-31"
+description: "With every letter the list of matches can only shrink, so filter the last list. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Design", "Strings", "HashMap", "Heap", "Trie", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Each letter filters the last list.”
+
+## The problem — 20 seconds
+
+Build the suggestions under a search box. You get sentences and how often each has been typed. Then the user types letter by letter:
+
+- `input(c)` returns the **three** most frequent sentences that begin with what has been typed so far. Ties are sorted alphabetically.
+- `input("#")` ends the sentence. It is saved, and the next one begins.
+
+[Original on LeetCode](https://leetcode.com/problems/design-search-autocomplete-system/) (needs a LeetCode subscription)
+
+**In AI work:** this is the oldest form of predicting text: suggest what has most often followed this beginning. It's also a popular design question, because you have to weigh up memory against speed.
+
+The user has typed `i` and sees the matches. Now comes a space. **Do you have to search all sentences again?** What doesn't begin with `i` certainly doesn't begin with `i␣`.
+
+## Your first instinct
+
+Search everything at each letter:
+
+```python
+self.typed += c
+matches = [s for s in self.counts if s.startswith(self.typed)]
+```
+
+It's correct. But with a million sentences, you go through all of them again at every key press, even if only ten still match.
+
+## The turning point
+
+Keep the matches **from the last letter**. The new letter only has to be compared at **one** place: position `len(typed)`. The list shrinks with each letter, and usually very fast.
+
+At `#` you add one to the count of the sentence and start again with the full list.
+
+## Watch it work
+
+Press **Play**. The matches become fewer and fewer.
+
+<ProblemVisualizer slug="design-search-autocomplete-system" />
+
+## What the code is really saying
+
+```python
+import heapq
+from collections import Counter
+from typing import List
+
+class AutocompleteSystem:
+    def __init__(self, sentences: List[str], times: List[int]) -> None:
+        self.counts = Counter(dict(zip(sentences, times)))
+        self.reset()
+
+    def reset(self) -> None:
+        self.typed = ""
+        self.matches = list(self.counts)
+
+    def input(self, c: str) -> List[str]:
+        if c == "#":
+            self.counts[self.typed] += 1
+            self.reset()
+            return []
+        at = len(self.typed)
+        self.matches = [s for s in self.matches if len(s) > at and s[at] == c]
+        self.typed += c
+        return heapq.nsmallest(3, self.matches, key=lambda s: (-self.counts[s], s))
+```
+
+`len(s) > at` protects against sentences that are already over. Without it, `s[at]` would fail at `"i"` when the user types a second letter.
+
+A **trie** avoids the search at the first letter as well. It's the usual next step in the interview, at the price of more memory and code.
+
+## Why it works
+
+Invariant: `matches` holds exactly the sentences that begin with `typed`. A sentence begins with the longer text if it began with the shorter one and has the right letter at the next place. That's all we check.
+
+```text
+n sentences, m matches so far
+Time O(m) per letter, O(n) for the first letter and for #. Space O(n) sentences.
+```
+
+## 🧠 Remember
+
+> **Design Search Autocomplete System → “Each letter filters the last list.”** Carry the state between calls and do only the new part of the work.
+
+🔁 **Try this:** store the sentences in a trie, with the best three at each node. What becomes faster, and what slower?
+
+Related: [Implement Trie (Prefix Tree)](/posts/leetcode/implement-trie-prefix-tree) · [Top K Frequent Words](/posts/leetcode/top-k-frequent-words) · [Design Add and Search Words Data Structure](/posts/leetcode/design-add-and-search-words-data-structure)

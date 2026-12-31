@@ -1,0 +1,87 @@
+---
+title: "[LeetCode] 311. Sparse Matrix Multiplication"
+date: "2026-12-31"
+description: "Change the order of the loops and every zero lets you skip a whole row. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "HashMap", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “One zero skips a whole row.”
+
+## The problem — 20 seconds
+
+```text
+[1 0 0]   [7 0 0]   [ 7 0 0]
+[-1 0 3] × [0 0 0] = [-7 0 3]
+          [0 0 1]
+```
+
+Multiply two matrices that contain mostly zeros.
+
+[Original on LeetCode](https://leetcode.com/problems/sparse-matrix-multiplication/) (needs a LeetCode subscription)
+
+**In AI work:** graph neural networks multiply by an adjacency matrix in each layer. In a graph with a million nodes, almost every entry of it is zero.
+
+Take the `3` at the bottom right of the first matrix. **What is it multiplied with?** With every number in *row 2* of the second matrix, and nothing else. And a zero in the first matrix? It would be multiplied with a whole row too, for nothing.
+
+## Your first instinct
+
+Calculate each result cell as row times column:
+
+```python
+out[r][c] = sum(mat1[r][k] * mat2[k][c] for k in range(len(mat2)))
+```
+
+You see a zero only when you're already in the innermost loop. By then it saves you one multiplication at most, and the loop goes on.
+
+## The turning point
+
+Turn the question round. Don't ask “what does this result cell need?” but “**where does this number go?**”
+
+`mat1[r][k]` is multiplied with row `k` of the second matrix, and the products are added to row `r` of the result. If the number is zero, the whole row falls away. And if you store only the non-zero entries of the rows in the second matrix, you skip those zeros too.
+
+## Watch it work
+
+Press **Play**. Each number of the first matrix sends one row into the result.
+
+<ProblemVisualizer slug="sparse-matrix-multiplication" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def multiply(self, mat1: List[List[int]], mat2: List[List[int]]) -> List[List[int]]:
+        rows = [[(c, x) for c, x in enumerate(row) if x] for row in mat2]
+        out = [[0] * len(mat2[0]) for _ in mat1]
+        for r, row in enumerate(mat1):
+            for k, a in enumerate(row):
+                if a:
+                    for c, b in rows[k]:
+                        out[r][c] += a * b
+        return out
+```
+
+The result cells aren't finished one after the other. They grow as more rows arrive. That's why it says `+=`.
+
+## Why it works
+
+The result cell `(r, c)` is the sum of all `mat1[r][k] × mat2[k][c]`. We calculate exactly these products, only in a different order, and leave out those with a zero in them.
+
+```text
+m × n times n × p, with z non-zeros in the first matrix
+Time O(m × n + n × p) to look at the inputs, plus at most O(z × p) products.
+Space O(n × p) for the packed rows.
+```
+
+## 🧠 Remember
+
+> **Sparse Matrix Multiplication → “One zero skips a whole row.”** Ask who needs this number, instead of what this result needs.
+
+🔁 **Try this:** both matrices are dense. Why can the same loop order still be faster in C?
+
+Related: [Dot Product of Two Sparse Vectors](/posts/leetcode/dot-product-of-two-sparse-vectors) · [Rotate Image](/posts/leetcode/rotate-image) · [Set Matrix Zeroes](/posts/leetcode/set-matrix-zeroes)

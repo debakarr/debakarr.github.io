@@ -1,0 +1,100 @@
+---
+title: "[LeetCode] 236. Lowest Common Ancestor of a Binary Tree"
+date: "2026-12-31"
+description: "Each node asks both sides, and the one that hears yes twice is the answer. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Binary Tree", "DFS", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Found on both sides? Then it's me.”
+
+## The problem — 20 seconds
+
+Find the lowest node that has both `p` and `q` below it. A node counts as being below itself. The values are in **no particular order**, and both nodes are in the tree.
+
+```text
+        3
+      /   \
+     5     1        5 and 1 → 3
+    / \   / \       6 and 4 → 5
+   6   2 0   8      5 and 4 → 5
+      / \
+     7   4
+```
+
+[Original on LeetCode](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)
+
+In a search tree, the values would tell you which way to go. Not here. So you have to look everywhere. **What would you like your two subtrees to tell you?** Just this: “did you find one of them?”
+
+## Your first instinct
+
+Write down the path from the root to each node, and compare:
+
+```python
+for a, b in zip(path_to(root, p), path_to(root, q)):
+    if a is b:
+        answer = a
+```
+
+That is correct and takes O(n) too. But you need two searches, two lists and a function for the paths.
+
+## The turning point
+
+One pass is enough if each node reports to its parent:
+
+- I **am** `p` or `q`: report myself.
+- **Both** sides report something: one node is on the left and one on the right. The paths meet at **me**.
+- **One** side reports something: pass it on.
+- Nobody: report nothing.
+
+What arrives at the root is the answer.
+
+## Watch it work
+
+Press **Play**. The tags show what each node reports upwards.
+
+<ProblemVisualizer slug="lowest-common-ancestor-of-a-binary-tree" />
+
+## What the code is really saying
+
+```python
+from typing import Optional
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def lowestCommonAncestor(self, root: Optional[TreeNode], p: TreeNode, q: TreeNode) -> Optional[TreeNode]:
+        if root is None or root is p or root is q:
+            return root
+        left = self.lowestCommonAncestor(root.left, p, q)
+        right = self.lowestCommonAncestor(root.right, p, q)
+        if left and right:
+            return root
+        return left or right
+```
+
+If `root` is `p`, we don't look any deeper. What if `q` is below it? Then `p` is the answer anyway, and that is just what it reports.
+
+## Why it works
+
+A node reports the answer if it lies in its subtree, otherwise whichever of the two is there. At the lowest common ancestor, both sides report for the first time. Above it only one side has something to report, so the result is passed up unchanged.
+
+```text
+n nodes, height h
+Time O(n), space O(h) for the recursion.
+```
+
+## 🧠 Remember
+
+> **Lowest Common Ancestor of a Binary Tree → “Found on both sides? Then it's me.”** Let the children report, and decide on the way back up.
+
+🔁 **Try this:** each node also knows its parent. Which linked list problem do you get then?
+
+Related: [Lowest Common Ancestor of a Binary Search Tree](/posts/leetcode/lowest-common-ancestor-of-a-binary-search-tree) · [Diameter of Binary Tree](/posts/leetcode/diameter-of-binary-tree) · [Binary Tree Maximum Path Sum](/posts/leetcode/binary-tree-maximum-path-sum)

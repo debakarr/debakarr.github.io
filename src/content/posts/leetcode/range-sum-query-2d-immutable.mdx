@@ -1,0 +1,90 @@
+---
+title: "[LeetCode] 304. Range Sum Query 2D - Immutable"
+date: "2026-12-31"
+description: "Four corner values give the sum of any rectangle. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Matrix", "Design", "Dynamic Programming", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Big minus top minus left plus corner.”
+
+## The problem — 20 seconds
+
+Given a matrix that never changes, answer many questions of the kind: what is the sum of the rectangle from `(r1, c1)` to `(r2, c2)`?
+
+[Original on LeetCode](https://leetcode.com/problems/range-sum-query-2d-immutable/)
+
+**In AI work:** in image processing this table is called an **integral image**. Classic face detectors compared thousands of rectangles per image, and it made each of them cost the same, whatever its size.
+
+In one dimension you'd use running sums: the sum from 3 to 7 is “everything up to 7” minus “everything before 3”. **And in a rectangle?** What do you have to take away from the big corner piece, and what have you then taken away twice?
+
+## Your first instinct
+
+Add up all cells for each question:
+
+```python
+return sum(matrix[r][c] for r in range(r1, r2 + 1) for c in range(c1, c2 + 1))
+```
+
+One question is no problem. With 10,000 questions on a 200 × 200 matrix, that can be 400 million additions, mostly the same ones.
+
+## The turning point
+
+Prepare a table where each cell holds the sum of **everything above and to the left** of it. Then any rectangle consists of four such corner pieces:
+
+```text
+  big piece
+− strip above
+− strip on the left
++ corner (it was taken away twice)
+```
+
+The table itself is built with the same trick, cell by cell.
+
+## Watch it work
+
+Press **Play**. Follow the four corners in the table of sums.
+
+<ProblemVisualizer slug="range-sum-query-2d-immutable" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class NumMatrix:
+    def __init__(self, matrix: List[List[int]]) -> None:
+        rows, cols = len(matrix), len(matrix[0])
+        self.sums = [[0] * (cols + 1) for _ in range(rows + 1)]
+        for r in range(rows):
+            for c in range(cols):
+                self.sums[r + 1][c + 1] = (
+                    matrix[r][c] + self.sums[r][c + 1] + self.sums[r + 1][c] - self.sums[r][c]
+                )
+
+    def sumRegion(self, row1: int, col1: int, row2: int, col2: int) -> int:
+        s = self.sums
+        return s[row2 + 1][col2 + 1] - s[row1][col2 + 1] - s[row2 + 1][col1] + s[row1][col1]
+```
+
+The table has one extra row and column of zeros. Without them you'd need special cases for rectangles that touch the edge.
+
+## Why it works
+
+`sums[r][c]` covers the first `r` rows and `c` columns. If you take away the strip above and the strip on the left, their overlap is gone twice, so you add it back once. What is left is exactly the rectangle.
+
+```text
+R × C cells
+Build O(R × C), each question O(1), space O(R × C).
+```
+
+## 🧠 Remember
+
+> **Range Sum Query 2D - Immutable → “Big minus top minus left plus corner.”** Prepare once and every question becomes four lookups.
+
+🔁 **Try this:** the cells can change between questions. What does an update cost now, and how can you do better?
+
+Related: [Subarray Sum Equals K](/posts/leetcode/subarray-sum-equals-k) · [Product of Array Except Self](/posts/leetcode/product-of-array-except-self) · [Image Smoother](/posts/leetcode/image-smoother)

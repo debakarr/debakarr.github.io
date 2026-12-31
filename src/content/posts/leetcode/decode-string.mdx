@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 394. Decode String"
+date: "2026-12-31"
+description: "Put the unfinished text on a stack at every opening bracket. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Stack", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Opening bracket: put it aside. Closing: pick it up again.”
+
+## The problem — 20 seconds
+
+`"3[a2[c]]"` → `"accaccacc"`.
+
+`k[text]` means: repeat the text `k` times. The brackets can be nested, and numbers can have several digits.
+
+[Original on LeetCode](https://leetcode.com/problems/decode-string/)
+
+You're reading `3[a2[c]]`. You have an `a`, and then comes `2[`. **What do you do with the `a`?** It isn't finished: something is still to come after it. But first you have to deal with what's inside the new bracket. So put it aside, and remember the 2 as well.
+
+## Your first instinct
+
+Find the innermost bracket with a regular expression, replace it, and repeat:
+
+```python
+while "[" in s:
+    s = re.sub(r"(\d+)\[([a-z]*)\]", lambda m: int(m[1]) * m[2], s)
+```
+
+Surprisingly short, and it works. But each round goes through the whole string again. In an interview, the next question is how to do it in one pass.
+
+## The turning point
+
+Carry two things: the text you're building right now, and the number you're reading.
+
+- **Digit**: append it to the number.
+- **Letter**: append it to the text.
+- **`[`**: put the text and the number on the stack. Start again with both empty.
+- **`]`**: the inner text is finished. Take the old text and the number from the stack: `old + number × inner`.
+
+The bracket opened last is closed first. That's precisely the order of a stack.
+
+## Watch it work
+
+Press **Play**. The stack holds everything that was interrupted.
+
+<ProblemVisualizer slug="decode-string" />
+
+## What the code is really saying
+
+```python
+from typing import List, Tuple
+
+class Solution:
+    def decodeString(self, s: str) -> str:
+        stack: List[Tuple[str, int]] = []
+        text, times = "", 0
+        for ch in s:
+            if ch.isdigit():
+                times = times * 10 + int(ch)
+            elif ch == "[":
+                stack.append((text, times))
+                text, times = "", 0
+            elif ch == "]":
+                before, count = stack.pop()
+                text = before + text * count
+            else:
+                text += ch
+        return text
+```
+
+`times * 10 + int(ch)` is for numbers such as 12. If you just wrote `times = int(ch)`, you'd repeat only twice.
+
+## Why it works
+
+Invariant: `text` is the decoded text since the last bracket that is still open. When it closes, the text is complete, so it can be repeated and added to what came before.
+
+```text
+n characters in, m characters out
+Time O(n + m) if the brackets aren't nested. With nesting, inner text is copied
+once more for each level. Space O(n + m).
+```
+
+## 🧠 Remember
+
+> **Decode String → “Opening bracket: put it aside. Closing: pick it up again.”** Nested tasks want a stack for whatever was interrupted.
+
+🔁 **Try this:** go the other way. How do you find the shortest code for a given text?
+
+Related: [Valid Parentheses](/posts/leetcode/valid-parentheses) · [Basic Calculator II](/posts/leetcode/basic-calculator-ii) · [Evaluate Reverse Polish Notation](/posts/leetcode/evaluate-reverse-polish-notation)

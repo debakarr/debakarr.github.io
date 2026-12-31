@@ -1,0 +1,93 @@
+---
+title: "[LeetCode] 140. Word Break II"
+date: "2026-12-31"
+description: "Cut off one word, ask the rest for all its sentences and remember the answer. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Strings", "Dynamic Programming", "Backtracking", "Recursion", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “First word, times every sentence of the rest.”
+
+## The problem — 20 seconds
+
+`s = "catsanddog"`, words `cat, cats, and, sand, dog` → `"cats and dog"` and `"cat sand dog"`.
+
+Insert spaces so that every piece is a word from the list. Return **all** the ways. Words may be used more than once.
+
+[Original on LeetCode](https://leetcode.com/problems/word-break-ii/)
+
+**In AI work:** a tokenizer faces the same question. A text can usually be cut into known pieces in several ways, and it has to choose one of them.
+
+Start at the front: `cat` fits, and so does `cats`. **What do you do next in each case?** The same thing with a shorter string: find all sentences for `sanddog` or for `anddog`.
+
+## Your first instinct
+
+Try every position for a space and check the result at the end:
+
+```python
+for cuts in every_choice_of_cuts(s):
+    if all(piece in words for piece in pieces(s, cuts)):
+        answer.append(" ".join(pieces(s, cuts)))
+```
+
+There are 2ⁿ⁻¹ ways to cut. Most have already gone wrong at the first word, but are finished anyway.
+
+## The turning point
+
+Two ideas:
+
+- **Only cut where a word ends.** For each word that the rest begins with, ask for all sentences of what comes after it, and put the word in front.
+- **Remember the answers.** Both `cat sand` and `cats and` lead to the same rest, `dog`. What can be made from it depends only on the position, not on how you got there.
+
+The end of the string has exactly **one** sentence: the empty one. That is where everything begins.
+
+## Watch it work
+
+Press **Play**. The answers come in from the back.
+
+<ProblemVisualizer slug="word-break-ii" />
+
+## What the code is really saying
+
+```python
+from functools import lru_cache
+from typing import List
+
+class Solution:
+    def wordBreak(self, s: str, wordDict: List[str]) -> List[str]:
+        @lru_cache(maxsize=None)
+        def sentences(start: int) -> List[str]:
+            if start == len(s):
+                return [""]
+            return [
+                (word + " " + rest).strip()
+                for word in wordDict
+                if s.startswith(word, start)
+                for rest in sentences(start + len(word))
+            ]
+
+        return sentences(0)
+```
+
+`[""]` and `[]` mean opposite things. `[""]`: done, there is one way. `[]`: a dead end, so nothing is put together.
+
+## Why it works
+
+Each sentence begins with exactly one word. We go through all the words that fit, and combine each with every sentence of the rest. So none is missing, and none appears twice.
+
+```text
+n letters. There can be 2ⁿ⁻¹ sentences, for example with "aaaa" and the words a, aa, aaa…
+Time and space are exponential at worst, as the answer itself is that long.
+The memory helps most when there are many dead ends.
+```
+
+## 🧠 Remember
+
+> **Word Break II → “First word, times every sentence of the rest.”** Remember the answers of the rest, since many beginnings lead to it.
+
+🔁 **Try this:** return only the sentence with the fewest words. How much smaller does the work become?
+
+Related: [Word Break](/posts/leetcode/word-break) · [Palindrome Partitioning](/posts/leetcode/palindrome-partitioning) · [Combination Sum](/posts/leetcode/combination-sum)

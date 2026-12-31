@@ -1,0 +1,84 @@
+---
+title: "[LeetCode] 560. Subarray Sum Equals K"
+date: "2026-12-31"
+description: "A stretch sums to k when two running totals differ by k. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "HashMap", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Have I seen this total minus k?”
+
+## The problem — 20 seconds
+
+`nums = [1, 2, 3, -3, 3]`, `k = 3` → `5`.
+
+How many connected stretches add up to exactly `k`? The numbers can be negative.
+
+[Original on LeetCode](https://leetcode.com/problems/subarray-sum-equals-k/)
+
+You're walking along and adding up as you go. Now your total is 10, and `k` is 3. **What must your total have been earlier**, so that the stretch since then is worth 3? Exactly 7. And if it was 7 at two different places, there are two such stretches.
+
+## Your first instinct
+
+A sliding window: too small, then extend it. Too large, then shrink it.
+
+```python
+while total > k:
+    total -= nums[left]
+    left += 1
+```
+
+With positive numbers only, that would work. But with negative ones, a sum that is too large can still come down by *extending* the window. There is no right moment to shrink any more.
+
+## The turning point
+
+Each stretch is a difference: total at the end minus total before the start. You want that to be `k`. So at each position, ask:
+
+**How often have I already seen `total − k`?**
+
+A dictionary counts how often each total has occurred. It begins with `{0: 1}`, the total before the first number. Without it you'd miss every stretch that starts at the very front.
+
+## Watch it work
+
+Press **Play**. The table counts the totals seen so far.
+
+<ProblemVisualizer slug="subarray-sum-equals-k" />
+
+## What the code is really saying
+
+```python
+from collections import Counter
+from typing import List
+
+class Solution:
+    def subarraySum(self, nums: List[int], k: int) -> int:
+        seen = Counter({0: 1})  # the total before the first number
+        total = found = 0
+        for num in nums:
+            total += num
+            found += seen[total - k]
+            seen[total] += 1
+        return found
+```
+
+**First** look up, **then** add your own total. The other way round, with `k = 0`, every position would find itself: an empty stretch.
+
+## Why it works
+
+Each stretch has exactly one end. At that end, we count all the starts that fit, namely the earlier totals with the value `total − k`. So each stretch is counted exactly once.
+
+```text
+n numbers, one lookup each
+Time O(n), space O(n).
+```
+
+## 🧠 Remember
+
+> **Subarray Sum Equals K → “Have I seen this total minus k?”** A sum of a stretch is a difference of two running totals.
+
+🔁 **Try this:** find the longest such stretch instead of the number of them. What do you store now?
+
+Related: [Two Sum](/posts/leetcode/two-sum) · [Maximum Subarray](/posts/leetcode/maximum-subarray) · [Range Sum Query 2D - Immutable](/posts/leetcode/range-sum-query-2d-immutable)

@@ -1,0 +1,79 @@
+---
+title: "[LeetCode] 1570. Dot Product of Two Sparse Vectors"
+date: "2026-12-31"
+description: "Zeros never change a dot product, so don't store them. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "HashMap", "Design", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Store what isn't zero.”
+
+## The problem — 20 seconds
+
+`[1, 0, 0, 2, 3]` · `[0, 3, 0, 4, 0]` → `8`, since only `2 × 4` is not zero.
+
+Build a class that stores a vector with **very many zeros** and computes the dot product with another one: multiply position by position and add everything up.
+
+[Original on LeetCode](https://leetcode.com/problems/dot-product-of-two-sparse-vectors/) (needs a LeetCode subscription)
+
+**In AI work:** keyword search represents a document as a vector with one place for each word of the vocabulary. Of 50,000 places, perhaps 200 are used. The score of a document is exactly this dot product.
+
+Look at the five products: `0, 0, 0, 8, 0`. **Which of them did you have to calculate?** Only the one where *both* sides have something.
+
+## Your first instinct
+
+Go through all positions:
+
+```python
+return sum(a * b for a, b in zip(self.nums, other.nums))
+```
+
+Correct, and fine for short vectors. With 50,000 places and 200 values, more than 99% of the work is multiplying by zero.
+
+## The turning point
+
+Keep a dictionary `index → value` with only the values that aren't zero. For the product, go through one dictionary and look up each index in the other.
+
+Which one do you go through? The **shorter** one. If a query has 3 words and a document has 5,000, then 3 lookups are enough.
+
+## Watch it work
+
+Press **Play**. The dictionaries hold everything that matters.
+
+<ProblemVisualizer slug="dot-product-of-two-sparse-vectors" />
+
+## What the code is really saying
+
+```python
+from typing import Dict, List
+
+class SparseVector:
+    def __init__(self, nums: List[int]) -> None:
+        self.values: Dict[int, int] = {i: x for i, x in enumerate(nums) if x}
+
+    def dotProduct(self, vec: "SparseVector") -> int:
+        short, long = sorted((self.values, vec.values), key=len)
+        return sum(x * long.get(i, 0) for i, x in short.items())
+```
+
+`long.get(i, 0)` does the job of the zero: if an index is missing, its product adds nothing.
+
+## Why it works
+
+A product is different from zero only if both factors are. Each such index is in both dictionaries, so it is also in the shorter one. We therefore meet every product that counts.
+
+```text
+n places, of which a and b are not zero
+Build O(n), product O(min(a, b)), space O(a) per vector.
+```
+
+## 🧠 Remember
+
+> **Dot Product of Two Sparse Vectors → “Store what isn't zero.”** The work should depend on the data you have, not on the space it could fill.
+
+🔁 **Try this:** store sorted `(index, value)` pairs instead of a dictionary. How do two pointers walk through both?
+
+Related: [Sparse Matrix Multiplication](/posts/leetcode/sparse-matrix-multiplication) · [Two Sum](/posts/leetcode/two-sum) · [Moving Average from Data Stream](/posts/leetcode/moving-average-from-data-stream)

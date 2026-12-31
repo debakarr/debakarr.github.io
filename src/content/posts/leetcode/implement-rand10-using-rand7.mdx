@@ -1,0 +1,74 @@
+---
+title: "[LeetCode] 470. Implement Rand10() Using Rand7()"
+date: "2026-12-31"
+description: "Build a larger fair range, and throw again whenever the result doesn't fit. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Math", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Doesn't fit? Throw again.”
+
+## The problem — 20 seconds
+
+You have only `rand7()`, which returns 1 to 7 with equal chances. Write `rand10()`, which returns **1 to 10** with equal chances.
+
+[Original on LeetCode](https://leetcode.com/problems/implement-rand10-using-rand7/)
+
+**In AI work:** the idea behind it is called **rejection sampling**. You draw from a simple distribution and throw away whatever doesn't fit, so that what is left follows the distribution you want.
+
+One throw has 7 results. That's too few. **How many do two throws have?** 7 × 7 = 49, and all of them are equally likely. Can you share 49 results fairly among 10 numbers? Not quite. But 40 you can.
+
+## Your first instinct
+
+Add two throws and take the remainder:
+
+```python
+return (rand7() + rand7()) % 10 + 1
+```
+
+It gives numbers from 1 to 10, but not fairly. As with two dice, sums in the middle are much more frequent than those at the edges.
+
+## The turning point
+
+Don't add, but **number** the pairs. The first throw chooses the row, the second the column: `(row − 1) × 7 + column` gives each number from 1 to 49 exactly once.
+
+Give each result four of the numbers from 1 to 40. And with 41 to 49? **Throw again.** That isn't cheating: among the 40 that remain, each is still equally likely.
+
+## Watch it work
+
+Press **Play**. Red cells are thrown away.
+
+<ProblemVisualizer slug="implement-rand10-using-rand7" />
+
+## What the code is really saying
+
+```python
+class Solution:
+    def rand10(self) -> int:
+        while True:
+            number = (rand7() - 1) * 7 + rand7()  # 1 to 49, all equally likely
+            if number <= 40:
+                return number % 10 + 1
+```
+
+`rand7()` is supplied by LeetCode. In theory the loop could run for ever, but the chance of being rejected ten times in a row is below 1 in 20 million.
+
+## Why it works
+
+Each number from 1 to 40 has the same chance in each round. Each remainder `0` to `9` occurs exactly four times among them. So all ten results are equally likely, whichever round they come from.
+
+```text
+a round succeeds with 40/49, so on average 49/40 rounds with 2 throws each
+Expected about 2.45 throws, space O(1).
+```
+
+## 🧠 Remember
+
+> **Implement Rand10() Using Rand7() → “Doesn't fit? Throw again.”** Throwing away unfair results keeps the rest fair.
+
+🔁 **Try this:** a rejected 41 to 49 still holds some randomness. Can you reuse it?
+
+Related: [Random Pick with Weight](/posts/leetcode/random-pick-with-weight) · [Linked List Random Node](/posts/leetcode/linked-list-random-node) · [Shuffle an Array](/posts/leetcode/shuffle-an-array)

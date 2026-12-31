@@ -7,6 +7,7 @@ import random
 import re
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 POSTS = Path(__file__).resolve().parent.parent / "src/content/posts/leetcode"
 rng = random.Random(7)
@@ -1574,6 +1575,284 @@ def _(m):
             if back >= 0:
                 nodes[-1].next = nodes[back]
             assert m["Solution"]().hasCycle(nodes[0]) is (back >= 0)
+
+
+@test("dot-product-of-two-sparse-vectors")
+def _(m):
+    for _ in range(500):
+        n = rng.randint(1, 8)
+        a, b = ([x * rng.randint(0, 1) for x in ints(-5, 5, n)] for _ in range(2))
+        assert m["SparseVector"](a).dotProduct(m["SparseVector"](b)) == sum(x * y for x, y in zip(a, b))
+
+
+@test("sparse-matrix-multiplication")
+def _(m):
+    for _ in range(300):
+        r, n, c = ints(1, 4, 3)
+        a, b = ([[rng.choice([0, 0, 1, -2, 3]) for _ in range(w)] for _ in range(h)] for h, w in ((r, n), (n, c)))
+        assert m["Solution"]().multiply(a, b) == [[sum(a[i][k] * b[k][j] for k in range(n)) for j in range(c)] for i in range(r)]
+
+
+@test("random-pick-with-weight")
+def _(m):
+    draws = iter(range(1, 7))  # every possible draw exactly once
+    m["random"] = SimpleNamespace(randint=lambda low, high: next(draws) if (low, high) == (1, 6) else None)
+    box = m["Solution"]([1, 3, 2])
+    assert Counter(box.pickIndex() for _ in range(6)) == {0: 1, 1: 3, 2: 2}
+
+
+@test("linked-list-random-node")
+def _(m):
+    m["random"].seed(1)
+    box = m["Solution"](linked(m["ListNode"], [4, 5, 6, 7]))
+    seen = Counter(box.getRandom() for _ in range(20000))
+    assert set(seen) == {4, 5, 6, 7} and all(abs(c / 20000 - 0.25) < 0.02 for c in seen.values())
+
+
+@test("implement-rand10-using-rand7")
+def _(m):
+    seen = Counter()
+    for pair in itertools.product(range(1, 8), repeat=2):
+        rolls = iter(pair)
+        m["rand7"] = lambda: next(rolls)
+        try:
+            seen[m["Solution"]().rand10()] += 1
+        except StopIteration:  # rejected: it asked for a third roll
+            seen["again"] += 1
+    assert seen == {**{n: 4 for n in range(1, 11)}, "again": 9}
+
+
+@test("range-sum-query-2d-immutable")
+def _(m):
+    for _ in range(300):
+        g = random_grid(range(-5, 6), 1, 5)
+        (r1, r2), (c1, c2) = (sorted(ints(0, size - 1, 2)) for size in (len(g), len(g[0])))
+        assert m["NumMatrix"](g).sumRegion(r1, c1, r2, c2) == sum(sum(row[c1:c2 + 1]) for row in g[r1:r2 + 1])
+
+
+@test("image-smoother")
+def _(m):
+    for _ in range(300):
+        g = random_grid(range(256), 1, 5)
+        near = lambda r, c: [g[y][x] for y in range(len(g)) for x in range(len(g[0])) if abs(y - r) < 2 and abs(x - c) < 2]
+        want = [[sum(near(r, c)) // len(near(r, c)) for c in range(len(g[0]))] for r in range(len(g))]
+        assert m["Solution"]().imageSmoother(g) == want
+
+
+@test("moving-average-from-data-stream")
+def _(m):
+    for _ in range(300):
+        size, nums = rng.randint(1, 5), ints(-9, 9, 10)
+        box = m["MovingAverage"](size)
+        for i, x in enumerate(nums):
+            last = nums[max(0, i + 1 - size):i + 1]
+            assert abs(box.next(x) - sum(last) / len(last)) < 1e-9
+
+
+@test("top-k-frequent-words")
+def _(m):
+    for _ in range(500):
+        words = [word("abc", rng.randint(1, 2)) for _ in range(rng.randint(1, 12))]
+        k = rng.randint(1, len(set(words)))
+        assert m["Solution"]().topKFrequent(words, k) == sorted(set(words), key=lambda w: (-words.count(w), w))[:k]
+
+
+@test("design-search-autocomplete-system")
+def _(m):
+    for _ in range(200):
+        have = {word("ab ", rng.randint(1, 4)): rng.randint(1, 4) for _ in range(6)}
+        box, typed = m["AutocompleteSystem"](list(have), list(have.values())), ""
+        for _ in range(25):
+            c = rng.choice("ab #") if typed else rng.choice("ab ")
+            typed += c
+            want = sorted((s for s in have if s.startswith(typed)), key=lambda s: (-have[s], s))[:3]
+            assert box.input(c) == want
+            if c == "#":
+                have[typed[:-1]] = have.get(typed[:-1], 0) + 1
+                typed = ""
+
+
+@test("word-break-ii")
+def _(m):
+    for _ in range(500):
+        s, words = word("ab", rng.randint(1, 7)), list({word("ab", rng.randint(1, 3)) for _ in range(4)})
+        want = []
+        for cuts in itertools.product((0, 1), repeat=len(s) - 1):
+            text = "".join(ch + " " * cut for ch, cut in zip(s, cuts + (0,)))
+            if all(part in words for part in text.split()):
+                want.append(text)
+        assert sorted(m["Solution"]().wordBreak(s, words)) == sorted(want)
+
+
+@test("lfu-cache")
+def _(m):
+    for _ in range(500):
+        cap = rng.randint(0, 3)
+        box, have = m["LFUCache"](cap), {}  # key -> [uses, last used, value]
+        for now in range(30):
+            key = rng.randint(1, 5)
+            if rng.random() < 0.5:
+                assert box.get(key) == (have[key][2] if key in have else -1)
+                if key in have:
+                    have[key][:2] = have[key][0] + 1, now
+            elif cap:
+                box.put(key, now)
+                if key not in have and len(have) == cap:
+                    del have[min(have, key=have.get)]
+                have[key] = [have.get(key, [0])[0] + 1, now, now]
+            else:
+                box.put(key, now)
+
+
+@test("split-array-largest-sum")
+def _(m):
+    for _ in range(500):
+        nums = ints(0, 9, rng.randint(1, 8))
+        k = rng.randint(1, len(nums))
+        want = min(
+            max(sum(nums[a:b]) for a, b in zip((0,) + cuts, cuts + (len(nums),)))
+            for cuts in itertools.combinations(range(1, len(nums)), k - 1)
+        )
+        assert m["Solution"]().splitArray(nums, k) == want
+
+
+@test("subarray-sum-equals-k")
+def _(m):
+    for _ in range(1000):
+        nums, k = ints(-3, 3, rng.randint(1, 9)), rng.randint(-4, 4)
+        assert m["Solution"]().subarraySum(nums, k) == sum(sum(p) == k for p in pieces(nums))
+
+
+@test("insert-delete-getrandom-o1")
+def _(m):
+    for _ in range(200):
+        box, have = m["RandomizedSet"](), set()
+        for _ in range(30):
+            x = rng.randint(1, 5)
+            if rng.random() < 0.5:
+                assert box.insert(x) == (x not in have)
+                have.add(x)
+            else:
+                assert box.remove(x) == (x in have)
+                have.discard(x)
+            assert sorted(box.values) == sorted(have)
+            assert not have or box.getRandom() in have
+
+
+@test("lowest-common-ancestor-of-a-binary-tree")
+def _(m):
+    for _ in range(500):
+        root = heap_tree(m["TreeNode"], random_tree())
+        p, q = rng.choice(nodes_of(root)), rng.choice(nodes_of(root))
+        shared = [n for n in nodes_of(root) if {id(p), id(q)} <= {id(x) for x in nodes_of(n)}]
+        assert m["Solution"]().lowestCommonAncestor(root, p, q) is min(shared, key=lambda n: len(nodes_of(n)))
+
+
+@test("accounts-merge")
+def _(m):
+    for _ in range(500):
+        have = [["Ann"] + rng.sample("abcdefgh", rng.randint(1, 3)) for _ in range(rng.randint(1, 6))]
+        groups = []
+        for _, *mails in have:
+            touching = [g for g in groups if g & set(mails)]
+            groups = [g for g in groups if g not in touching] + [set(mails).union(*touching)]
+        assert sorted(m["Solution"]().accountsMerge(have)) == sorted(["Ann"] + sorted(g) for g in groups)
+
+
+@test("decode-string")
+def _(m):
+    def make(depth):
+        code = text = ""
+        for _ in range(rng.randint(1, 3)):
+            if depth and rng.random() < 0.6:
+                k, (c, t) = rng.choice([1, 2, 3, 11]), make(depth - 1)
+                code, text = code + f"{k}[{c}]", text + k * t
+            else:
+                w = word("abc", rng.randint(1, 2))
+                code, text = code + w, text + w
+        return code, text
+    for _ in range(500):
+        code, text = make(3)
+        assert m["Solution"]().decodeString(code) == text
+
+
+@test("basic-calculator-ii")
+def _(m):
+    for _ in range(1000):
+        s = str(rng.randint(0, 99))
+        for _ in range(rng.randint(0, 5)):
+            s += rng.choice(["+", "-", "*", "/", " + ", " / "]) + str(rng.randint(1, 20))
+        total = 0
+        for sign, term in re.findall(r"([-+]?)([^-+]+)", s.replace(" ", "")):
+            value = 1
+            for op, n in re.findall(r"([*/]?)(\d+)", term):
+                value = value // int(n) if op == "/" else value * int(n)
+            total += -value if sign == "-" else value
+        assert m["Solution"]().calculate(s) == total, s
+
+
+@test("next-permutation")
+def _(m):
+    for _ in range(500):
+        nums = ints(1, 4, rng.randint(1, 5))
+        order = sorted(set(itertools.permutations(nums)))
+        want = order[(order.index(tuple(nums)) + 1) % len(order)]
+        m["Solution"]().nextPermutation(nums)
+        assert tuple(nums) == want
+
+
+@test("shortest-path-in-binary-matrix")
+def _(m):
+    seen = Counter()
+    for _ in range(500):
+        n = rng.randint(1, 5)
+        g = [[int(rng.random() < 0.35) for _ in range(n)] for _ in range(n)]
+        far = {(0, 0): 1} if not g[0][0] else {}
+        for _ in range(n * n):  # relax until nothing can change any more
+            for r, c in cells_with(g, 0):
+                near = [far[y, x] + 1 for y in (r - 1, r, r + 1) for x in (c - 1, c, c + 1) if (y, x) in far]
+                if near:
+                    far[r, c] = min(far.get((r, c), 99), *near, 99)
+        want = far.get((n - 1, n - 1), -1)
+        seen[want > 0] += 1
+        assert m["Solution"]().shortestPathBinaryMatrix(g) == want
+    assert min(seen.values()) > 50
+
+
+@test("all-nodes-distance-k-in-binary-tree")
+def _(m):
+    for _ in range(500):
+        values = [None if v is None else i for i, v in enumerate(random_tree())]
+        root, k = heap_tree(m["TreeNode"], values), rng.randint(0, 5)
+        target = rng.choice(nodes_of(root))
+        def line(i):
+            return [i] + (line((i - 1) // 2) if i else [])
+        def gap(a, b):
+            return len(set(line(a)) ^ set(line(b)))
+        want = [v for v in values if v is not None and gap(v, target.val) == k]
+        assert sorted(m["Solution"]().distanceK(root, target, k)) == want
+
+
+@test("minimum-remove-to-make-valid-parentheses")
+def _(m):
+    def valid(s):
+        s = s.replace("a", "")
+        while "()" in s:
+            s = s.replace("()", "")
+        return not s
+    for _ in range(1000):
+        s = word("()a", rng.randint(1, 8))
+        options = {t for t in map("".join, subsequences(s)) if valid(t) and t.count("a") == s.count("a")} | ({""} if "a" not in s else set())
+        out = m["Solution"]().minRemoveToMakeValid(s)
+        assert out in options and len(out) == max(map(len, options)), s
+
+
+@test("find-first-and-last-position-of-element-in-sorted-array")
+def _(m):
+    for _ in range(1000):
+        nums, t = sorted(ints(0, 6, rng.randint(0, 9))), rng.randint(-1, 7)
+        at = [i for i, x in enumerate(nums) if x == t]
+        assert m["Solution"]().searchRange(nums, t) == ([at[0], at[-1]] if at else [-1, -1])
 
 
 # --- more tests above this line ---

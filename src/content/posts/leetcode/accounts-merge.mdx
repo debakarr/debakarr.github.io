@@ -1,0 +1,100 @@
+---
+title: "[LeetCode] 721. Accounts Merge"
+date: "2026-12-31"
+description: "The first account to use an address owns it, and every other one joins it. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Graph", "Union Find", "HashMap", "Strings", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “A shared address joins two accounts.”
+
+## The problem — 20 seconds
+
+```text
+Ann: a@x, b@x
+Ann: c@x
+Ann: b@x, d@x
+Bob: e@x
+→ Ann: a@x, b@x, d@x     Ann: c@x     Bob: e@x
+```
+
+Each account has a name and some e-mail addresses. If two accounts share an address, they belong to the same person. Merge them, with the addresses sorted. The same **name** proves nothing: two people can both be called Ann.
+
+[Original on LeetCode](https://leetcode.com/problems/accounts-merge/)
+
+Accounts 0 and 2 share `b@x`. Suppose a further account shares `d@x` with account 2 and nothing with account 0. **Does it belong to account 0?** Yes, by way of account 2. So it isn't enough to compare two at a time.
+
+## Your first instinct
+
+Compare each account with each other one, and merge if they overlap:
+
+```python
+for a, b in combinations(accounts, 2):
+    if set(a[1:]) & set(b[1:]):
+        merge(a, b)
+```
+
+One pass isn't enough. After a merge, the new account may overlap with one you've already checked. You would have to repeat until nothing changes.
+
+## The turning point
+
+Look at it as a graph: the accounts are nodes, and a shared address is an edge. You're looking for the **connected groups**, and that is the job of union-find.
+
+How do you find the edges without comparing all pairs? A dictionary `address → first account that had it`. If an address turns up again, join the two accounts.
+
+At the end, each address goes to the leader of its group.
+
+## Watch it work
+
+Press **Play**. The small number under each account is its leader.
+
+<ProblemVisualizer slug="accounts-merge" />
+
+## What the code is really saying
+
+```python
+from collections import defaultdict
+from typing import DefaultDict, Dict, List
+
+class Solution:
+    def accountsMerge(self, accounts: List[List[str]]) -> List[List[str]]:
+        leader = list(range(len(accounts)))
+
+        def find(i: int) -> int:
+            while leader[i] != i:
+                leader[i] = leader[leader[i]]
+                i = leader[i]
+            return i
+
+        owner: Dict[str, int] = {}  # address -> first account that had it
+        for i, (_, *emails) in enumerate(accounts):
+            for email in emails:
+                leader[find(i)] = find(owner.setdefault(email, i))
+
+        groups: DefaultDict[int, List[str]] = defaultdict(list)
+        for email, i in owner.items():
+            groups[find(i)].append(email)
+        return [[accounts[i][0], *sorted(emails)] for i, emails in groups.items()]
+```
+
+`owner.setdefault(email, i)` does two things: if the address is new, it enters `i`. In any case it returns the owner. With a new address, the account is joined with itself, and nothing happens.
+
+## Why it works
+
+Two accounts end up in the same group exactly when there is a chain of shared addresses between them. Each address is in `owner` just once, so there are no duplicates in the result.
+
+```text
+n addresses in total
+Time O(n log n), mostly for sorting. Space O(n).
+```
+
+## 🧠 Remember
+
+> **Accounts Merge → “A shared address joins two accounts.”** Things that belong together through others: that's a graph.
+
+🔁 **Try this:** solve it with a depth first search. What are the nodes and what are the edges?
+
+Related: [Number of Connected Components in an Undirected Graph](/posts/leetcode/number-of-connected-components-in-an-undirected-graph) · [Redundant Connection](/posts/leetcode/redundant-connection) · [Group Anagrams](/posts/leetcode/group-anagrams)

@@ -1,0 +1,88 @@
+---
+title: "[LeetCode] 31. Next Permutation"
+date: "2026-12-31"
+description: "Find the last place that can still grow, raise it a little and make the rest as small as possible. Interactive walkthrough + typed Python."
+categories: ["Algorithms", "Programming", "LeetCode"]
+tags: ["Algorithms", "Arrays", "Two Pointers", "Programming"]
+draft: false
+---
+
+import ProblemVisualizer from '../../../components/visuals/ProblemVisualizer.astro';
+
+> 🧠 **Remember:** “Raise the last place that can still grow.”
+
+## The problem — 20 seconds
+
+`[1, 3, 5, 4, 2]` → `[1, 4, 2, 3, 5]`.
+
+Imagine all the arrangements of these numbers in a dictionary, sorted. Change the array **in place** into the one that comes next. After the last comes the first again: `[3, 2, 1]` → `[1, 2, 3]`.
+
+[Original on LeetCode](https://leetcode.com/problems/next-permutation/)
+
+Look at the end: `5, 4, 2` is falling. **Can you make it larger by rearranging it?** No, falling is already the largest arrangement. So the 3 in front of it has to change.
+
+## Your first instinct
+
+Produce all the arrangements, sort them and look for the next one:
+
+```python
+order = sorted(set(permutations(nums)))
+return order[(order.index(tuple(nums)) + 1) % len(order)]
+```
+
+With 10 numbers that's 3.6 million arrangements, all for a single step.
+
+## The turning point
+
+Three steps:
+
+1. **Find the drop point**: from the right, the first number that is **smaller** than the one after it. Here, the 3.
+2. **Raise it as little as possible**: swap it with the smallest number to its right that is larger. Here, the 4. That gives `1, 4, 5, 3, 2`.
+3. **Make the rest as small as possible.** It is still falling after the swap, so just turn it round: `2, 3, 5`.
+
+If there is no drop point, everything is falling, and turning it round gives the very first arrangement.
+
+## Watch it work
+
+Press **Play**. The green end is falling, so it can't grow any more.
+
+<ProblemVisualizer slug="next-permutation" />
+
+## What the code is really saying
+
+```python
+from typing import List
+
+class Solution:
+    def nextPermutation(self, nums: List[int]) -> None:
+        drop = len(nums) - 2
+        while drop >= 0 and nums[drop] >= nums[drop + 1]:
+            drop -= 1
+        if drop >= 0:
+            swap = len(nums) - 1
+            while nums[swap] <= nums[drop]:
+                swap -= 1
+            nums[drop], nums[swap] = nums[swap], nums[drop]
+        nums[drop + 1:] = reversed(nums[drop + 1:])
+```
+
+As the end is falling, the first larger number **from the right** is also the smallest larger one. No search for a minimum is needed.
+
+If there is no drop point, `drop` is −1. Then `nums[0:]` turns the whole array round, without a special case.
+
+## Why it works
+
+The next larger arrangement should differ as far back as possible. Behind the drop point nothing can grow, so the drop point is the last place that can. We raise it by the smallest amount and sort the rest in ascending order. Nothing fits in between.
+
+```text
+n numbers, at most three passes
+Time O(n), space O(1), apart from the slice, which you can replace by two pointers.
+```
+
+## 🧠 Remember
+
+> **Next Permutation → “Raise the last place that can still grow.”** The next larger one shares the longest possible beginning.
+
+🔁 **Try this:** write the previous permutation. Which signs have to be turned round?
+
+Related: [Permutations](/posts/leetcode/permutations) · [Daily Temperatures](/posts/leetcode/daily-temperatures) · [Merge Sorted Array](/posts/leetcode/merge-sorted-array)
