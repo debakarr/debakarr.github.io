@@ -42,6 +42,7 @@ export default defineConfig({
     '/games/rainline': '/play/rainline/',
     '/games/lakewind': '/play/lakewind/',
     '/games/tabletop-express': '/play/tabletop-express/',
+    '/games/sol-luna': '/play/sol-luna/',
     '/games/assets': '/play/assets/',
     '/games/wildborn': '/play/lumiquest/',
     '/games/lumiquest': '/play/lumiquest/',

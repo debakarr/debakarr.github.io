@@ -640,4 +640,25 @@ export const games: GameEntry[] = [
     clipMp4: '/games/clips/tabletop-express.mp4',
     engine: 'Three.js · Web Audio',
   },
+  {
+    index: '29',
+    slug: 'sol-luna',
+    title: 'Chronicles of Sol & Luna',
+    tagline: 'Tread softly. The tall grass is listening.',
+    description:
+      'Cosy creature-catching adventure on one map with no loading screens. Choose a partner at the telescope, sneak through tall grass, battle where you stand and catch new friends with Prisms. Walk from Maple Town through the forest to the beach, then swim down to a coral reef. Sixteen species, eight elements, a bakery, and two rare creatures: one comes by day, one by night.',
+    href: '/play/sol-luna/',
+    status: 'playable',
+    genreLabel: '3D Creature Adventure',
+    categories: ['3d'],
+    tags: ['3D', 'RPG', 'Creature catching', 'Turn-based', 'Exploration', 'Single player'],
+    accent: '#f0a030',
+    banner: 'image',
+    image: '/games/sol-luna.webp',
+    imageAlt:
+      'Girl in a wide straw hat and red scarf throwing a golden Prism over tall green grass at a small yellow bird, with an orange fox cub with a flame-tipped tail beside them, in Chronicles of Sol & Luna',
+    clipWebm: '/games/clips/sol-luna.webm',
+    clipMp4: '/games/clips/sol-luna.mp4',
+    engine: 'Three.js · Web Audio',
+  },
 ];
